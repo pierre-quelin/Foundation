@@ -18,6 +18,8 @@
 #include <array>
 #include <cctype>
 #include <iostream>
+#include <limits>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -33,336 +35,22 @@ namespace
 
 using TcpSocket = tools::os::socket::TcpSocket;
 
-bool sendTelnetOut(const TcpSocket& socket, const std::string& data)
+std::uint16_t commandPortFor(std::uint16_t tracePort)
 {
-    return socket.sendAll(normalizeCrLf(data));
-}
-
-bool redrawInputLine(const TcpSocket& socket, const std::string& prompt, const std::string& line)
-{
-    return socket.sendAll("\033[2K\r" + prompt + line);
-}
-
-bool sendTelnetOption(const TcpSocket& socket, unsigned char command, unsigned char option)
-{
-    const char bytes[3] = {static_cast<char>(255), static_cast<char>(command), static_cast<char>(option)};
-    return socket.sendAll(bytes, 3);
-}
-
-void negotiateTelnet(const TcpSocket& socket, bool& serverEcho)
-{
-    (void)sendTelnetOption(socket, 252, 34); // WONT LINEMODE
-    (void)sendTelnetOption(socket, 251, 1);  // WILL ECHO
-    (void)sendTelnetOption(socket, 251, 3);  // WILL SGA
-    serverEcho = true;
-}
-
-void handleTelnetOption(const TcpSocket& socket, unsigned char command, unsigned char option, bool& serverEcho)
-{
-    auto reply = [&](unsigned char replyCommand, unsigned char replyOption)
+    if (tracePort == 0 || tracePort == std::numeric_limits<std::uint16_t>::max())
     {
-        (void)sendTelnetOption(socket, replyCommand, replyOption);
-    };
-
-    if (command == 253) // DO
-    {
-        if (option == 1)
-        {
-            reply(251, 1);
-            serverEcho = true;
-        }
-        else if (option == 3)
-        {
-            reply(251, 3);
-        }
-        else if (option == 34)
-        {
-            reply(252, 34);
-        }
-        else
-        {
-            reply(252, option);
-        }
+        throw std::invalid_argument("TcpLoggerHub trace port must be between 1 and 65534");
     }
-    else if (command == 251) // WILL
-    {
-        if (option == 1)
-        {
-            reply(254, 1);
-            serverEcho = true;
-        }
-        else if (option == 34)
-        {
-            reply(254, 34);
-        }
-        else
-        {
-            reply(254, option);
-        }
-    }
+    return static_cast<std::uint16_t>(tracePort + 1);
 }
 
-void historyUp(std::size_t& historyIndex, const std::vector<std::string>& history, std::string& line)
+std::string uppercase(std::string value)
 {
-    if (historyIndex > 0)
+    for (char& ch : value)
     {
-        --historyIndex;
-        line = history[historyIndex];
+        ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
     }
-}
-
-void historyDown(std::size_t& historyIndex, const std::vector<std::string>& history, std::string& line)
-{
-    if (historyIndex < history.size())
-    {
-        ++historyIndex;
-        line = (historyIndex >= history.size()) ? std::string{} : history[historyIndex];
-    }
-}
-
-bool readLine(const TcpSocket& socket, bool& connected, const std::string& prompt, std::vector<std::string>& history, std::string& line, bool& serverEcho)
-{
-    line.clear();
-    connected = true;
-
-    std::size_t historyIndex = history.size();
-
-    enum class TelnetParse
-    {
-        Normal,
-        Iac,
-        IacOption,
-        SubNeg,
-        SubNegIac
-    };
-    TelnetParse telnetParse  = TelnetParse::Normal;
-    unsigned char iacCommand = 0;
-
-    enum class EscapeParse
-    {
-        Normal,
-        Escape,
-        Csi,
-        Ss3
-    };
-    EscapeParse escapeParse = EscapeParse::Normal;
-    enum class LeadIn
-    {
-        None,
-        Nul,
-        Ext
-    };
-    LeadIn leadIn = LeadIn::None;
-
-    auto applyHistory = [&]() -> bool
-    {
-        return redrawInputLine(socket, prompt, line);
-    };
-
-    auto handleArrow = [&](unsigned char arrowByte)
-    {
-        if (arrowByte == 0x48 || arrowByte == 'H')
-        {
-            historyUp(historyIndex, history, line);
-            applyHistory();
-        }
-        else if (arrowByte == 0x50 || arrowByte == 'P')
-        {
-            historyDown(historyIndex, history, line);
-            applyHistory();
-        }
-    };
-
-    auto echoBackspace = [&]() -> bool
-    {
-        return serverEcho && socket.sendAll("\b \b");
-    };
-
-    auto echoChar = [&](char ch) -> bool
-    {
-        return !serverEcho || socket.sendAll(std::string(1, ch));
-    };
-
-    std::array<char, 1> byte{};
-
-    while (true)
-    {
-        const int received = socket.recv(byte.data(), byte.size());
-        if (received <= 0)
-        {
-            connected = false;
-            return false;
-        }
-
-        const unsigned char c = static_cast<unsigned char>(byte[0]);
-
-        if (telnetParse != TelnetParse::Normal)
-        {
-            switch (telnetParse)
-            {
-                case TelnetParse::Iac:
-                    if (c == 255)
-                    {
-                        telnetParse = TelnetParse::Normal;
-                        break;
-                    }
-                    if (c == 250)
-                    {
-                        telnetParse = TelnetParse::SubNeg;
-                        break;
-                    }
-                    if (c == 240)
-                    {
-                        telnetParse = TelnetParse::Normal;
-                        break;
-                    }
-                    if (c == 251 || c == 252 || c == 253 || c == 254)
-                    {
-                        iacCommand  = c;
-                        telnetParse = TelnetParse::IacOption;
-                        break;
-                    }
-                    telnetParse = TelnetParse::Normal;
-                    break;
-                case TelnetParse::IacOption:
-                    handleTelnetOption(socket, iacCommand, c, serverEcho);
-                    telnetParse = TelnetParse::Normal;
-                    break;
-                case TelnetParse::SubNeg:
-                    if (c == 255)
-                    {
-                        telnetParse = TelnetParse::SubNegIac;
-                    }
-                    break;
-                case TelnetParse::SubNegIac:
-                    telnetParse = (c == 240) ? TelnetParse::Normal : TelnetParse::SubNeg;
-                    break;
-                default:
-                    telnetParse = TelnetParse::Normal;
-                    break;
-            }
-            continue;
-        }
-
-        if (c == 255)
-        {
-            telnetParse = TelnetParse::Iac;
-            continue;
-        }
-
-        if (escapeParse != EscapeParse::Normal)
-        {
-            switch (escapeParse)
-            {
-                case EscapeParse::Escape:
-                    if (c == '[')
-                    {
-                        escapeParse = EscapeParse::Csi;
-                    }
-                    else if (c == 'O')
-                    {
-                        escapeParse = EscapeParse::Ss3;
-                    }
-                    else
-                    {
-                        escapeParse = EscapeParse::Normal;
-                    }
-                    break;
-                case EscapeParse::Csi:
-                    if (c >= 0x40 && c <= 0x7E)
-                    {
-                        if (c == 'A')
-                        {
-                            historyUp(historyIndex, history, line);
-                            applyHistory();
-                        }
-                        else if (c == 'B')
-                        {
-                            historyDown(historyIndex, history, line);
-                            applyHistory();
-                        }
-                        escapeParse = EscapeParse::Normal;
-                    }
-                    break;
-                case EscapeParse::Ss3:
-                    if (c == 'A')
-                    {
-                        historyUp(historyIndex, history, line);
-                        applyHistory();
-                    }
-                    else if (c == 'B')
-                    {
-                        historyDown(historyIndex, history, line);
-                        applyHistory();
-                    }
-                    escapeParse = EscapeParse::Normal;
-                    break;
-                default:
-                    escapeParse = EscapeParse::Normal;
-                    break;
-            }
-            continue;
-        }
-
-        if (c == 0x1B)
-        {
-            escapeParse = EscapeParse::Escape;
-            continue;
-        }
-
-        if (leadIn == LeadIn::Nul)
-        {
-            leadIn = LeadIn::None;
-            if (c == 0x48 || c == 0x50 || c == 'H' || c == 'P')
-            {
-                handleArrow(c);
-                continue;
-            }
-        }
-        else if (leadIn == LeadIn::Ext)
-        {
-            leadIn = LeadIn::None;
-            continue;
-        }
-
-        if (c == 0)
-        {
-            leadIn = LeadIn::Nul;
-            continue;
-        }
-        if (c == 0xE0)
-        {
-            leadIn = LeadIn::Ext;
-            continue;
-        }
-
-        if (c == '\r')
-        {
-            continue;
-        }
-        if (c == '\n')
-        {
-            if (serverEcho)
-            {
-                (void)socket.sendAll("\r\n");
-            }
-            return true;
-        }
-        if (c == 0x7F || c == 0x08)
-        {
-            if (!line.empty())
-            {
-                line.pop_back();
-                (void)echoBackspace();
-            }
-            continue;
-        }
-        if (c >= 32 && c < 127)
-        {
-            line.push_back(static_cast<char>(c));
-            (void)echoChar(static_cast<char>(c));
-        }
-    }
+    return value;
 }
 
 } // namespace
@@ -372,9 +60,13 @@ struct TcpLoggerHub::Session
     TcpSocket socket;
     std::mutex writeMutex;
     std::unique_ptr<tools::os::thread::Thread> thread;
+    bool traceStream{false};
+    bool connected{true};
 };
 
-TcpLoggerHub::TcpLoggerHub(std::uint16_t port) : _port(port)
+TcpLoggerHub::TcpLoggerHub(std::uint16_t port) :
+    _port(port),
+    _commandPort(commandPortFor(port))
 {
     start();
 }
@@ -393,7 +85,9 @@ void TcpLoggerHub::setLogService(std::shared_ptr<LogService> logs)
 std::size_t TcpLoggerHub::clientCount() const
 {
     std::lock_guard<std::mutex> lock(_sessionsMutex);
-    return _sessions.size();
+    return static_cast<std::size_t>(std::count_if(
+        _sessions.begin(), _sessions.end(), [](const auto& session)
+        { return session->connected; }));
 }
 
 void TcpLoggerHub::start()
@@ -413,19 +107,35 @@ void TcpLoggerHub::start()
     _listener = TcpSocket::listen(_port, 8);
     if (!_listener.valid())
     {
-        std::cerr << "TcpLoggerHub: bind() failed on port " << _port << " (error "
+        std::cerr << "TcpLoggerHub: bind() failed on trace port " << _port << " (error "
                   << tools::os::socket::Socket::lastError() << ")\n";
         return;
     }
 
+    _commandListener = TcpSocket::listen(_commandPort, 8);
+    if (!_commandListener.valid())
+    {
+        std::cerr << "TcpLoggerHub: bind() failed on command port " << _commandPort << " (error "
+                  << tools::os::socket::Socket::lastError() << ")\n";
+        _listener.close();
+        return;
+    }
+
     _running.store(true);
-    _acceptThread = std::make_unique<tools::os::thread::Thread>(
+    _traceAcceptThread = std::make_unique<tools::os::thread::Thread>(
         [this]()
-        { acceptLoop(); },
-        "TcpLoggerHub.Accept");
-    _acceptThread->start();
-    std::cerr << "TcpLoggerHub: listening on port " << _port
-              << " (logs + commands; connect: telnet/nc 127.0.0.1 " << _port << ")\n";
+        { acceptLoop(_listener, true); },
+        "TcpLoggerHub.TraceAccept");
+    _commandAcceptThread = std::make_unique<tools::os::thread::Thread>(
+        [this]()
+        { acceptLoop(_commandListener, false); },
+        "TcpLoggerHub.CommandAccept");
+    _traceAcceptThread->start();
+    _commandAcceptThread->start();
+
+    std::cerr << "TcpLoggerHub: trace stream listening on port " << _port
+              << ", commands on port " << _commandPort
+              << " (connect: nc 127.0.0.1 " << _port << ")\n";
 }
 
 void TcpLoggerHub::stop()
@@ -436,7 +146,9 @@ void TcpLoggerHub::stop()
     }
 
     _listener.shutdownBoth();
+    _commandListener.shutdownBoth();
     _listener.close();
+    _commandListener.close();
 
     std::vector<std::shared_ptr<Session>> sessions;
     {
@@ -447,15 +159,20 @@ void TcpLoggerHub::stop()
     {
         if (session)
         {
+            std::lock_guard<std::mutex> lock(session->writeMutex);
             session->socket.shutdownBoth();
-            session->socket.close();
         }
     }
 
-    if (_acceptThread)
+    if (_traceAcceptThread)
     {
-        _acceptThread->join();
-        _acceptThread.reset();
+        _traceAcceptThread->join();
+        _traceAcceptThread.reset();
+    }
+    if (_commandAcceptThread)
+    {
+        _commandAcceptThread->join();
+        _commandAcceptThread.reset();
     }
 
     for (auto& session : sessions)
@@ -465,6 +182,10 @@ void TcpLoggerHub::stop()
             session->thread->join();
             session->thread.reset();
         }
+        if (session)
+        {
+            session->socket.close();
+        }
     }
 }
 
@@ -473,11 +194,11 @@ bool TcpLoggerHub::isRunning() const
     return _running.load();
 }
 
-void TcpLoggerHub::acceptLoop()
+void TcpLoggerHub::acceptLoop(TcpSocket& listener, bool traceStream)
 {
     while (_running.load())
     {
-        TcpSocket client = _listener.accept();
+        TcpSocket client = listener.accept();
         if (!client.valid())
         {
             if (_running.load())
@@ -487,86 +208,94 @@ void TcpLoggerHub::acceptLoop()
             break;
         }
 
-        auto session    = std::make_shared<Session>();
-        session->socket = std::move(client);
-
+        auto session          = std::make_shared<Session>();
+        session->socket       = std::move(client);
+        session->traceStream  = traceStream;
+        reapSessions();
+        std::lock_guard<std::mutex> lock(_sessionsMutex);
+        if (!_running.load())
         {
-            std::lock_guard<std::mutex> lock(_sessionsMutex);
-            _sessions.push_back(session);
+            session->socket.close();
+            break;
         }
 
+        _sessions.push_back(session);
         session->thread = std::make_unique<tools::os::thread::Thread>(
             [this, session]()
-            { runSession(session); },
-            "TcpLoggerHub.Session");
+            {
+                if (session->traceStream)
+                {
+                    runTraceSession(session);
+                }
+                else
+                {
+                    runCommandSession(session);
+                }
+            },
+            traceStream ? "TcpLoggerHub.Trace" : "TcpLoggerHub.Command");
         session->thread->start();
     }
 }
 
-void TcpLoggerHub::runSession(const std::shared_ptr<Session>& session)
+void TcpLoggerHub::runTraceSession(const std::shared_ptr<Session>& session)
 {
-    const std::string prompt = "> ";
-    const std::string banner =
-        "Logger hub ready on port " + std::to_string(_port) + ".\n"
-                                                              "Live traces are streamed here. Type help for commands.\n" +
-        prompt;
-
-    bool serverEcho = false;
-    negotiateTelnet(session->socket, serverEcho);
-
-    if (!sendToSession(*session, banner))
+    std::array<char, 1024> buffer{};
+    while (_running.load())
     {
-        removeSession(session);
-        return;
+        if (session->socket.recv(buffer.data(), buffer.size()) <= 0)
+        {
+            break;
+        }
     }
+    removeSession(session);
+}
 
-    std::vector<std::string> history;
+void TcpLoggerHub::runCommandSession(const std::shared_ptr<Session>& session)
+{
+    std::array<char, 1024> buffer{};
+    std::string line;
 
     while (_running.load())
     {
-        bool connected = true;
-        std::string line;
-        if (!readLine(session->socket, connected, prompt, history, line, serverEcho))
+        const int received = session->socket.recv(buffer.data(), buffer.size());
+        if (received <= 0)
         {
             break;
         }
 
-        if (line.empty())
+        for (int i = 0; i < received; ++i)
         {
-            if (!sendToSession(*session, prompt))
+            if (buffer[static_cast<std::size_t>(i)] != '\n')
             {
-                break;
+                line.push_back(buffer[static_cast<std::size_t>(i)]);
+                continue;
             }
-            continue;
-        }
 
-        if (history.empty() || history.back() != line)
-        {
-            history.push_back(line);
-        }
+            if (!line.empty() && line.back() == '\r')
+            {
+                line.pop_back();
+            }
+            const std::string command = uppercase(line);
+            if (command == "QUIT" || command == "EXIT")
+            {
+                (void)sendToSession(*session, "Bye.\n.\n");
+                removeSession(session);
+                return;
+            }
 
-        std::string upperLine = line;
-        for (char& c : upperLine)
-        {
-            c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-        }
-
-        if (upperLine == "QUIT" || upperLine == "EXIT")
-        {
-            (void)sendToSession(*session, "Bye.\n");
-            break;
-        }
-
-        std::shared_ptr<LogService> logs;
-        {
-            std::lock_guard<std::mutex> lock(_sessionsMutex);
-            logs = _logs;
-        }
-        const std::string response =
-            logs ? processLoggerCommand(*logs, line) : "LogService not configured.\n";
-        if (!sendToSession(*session, response + '\n' + prompt))
-        {
-            break;
+            std::shared_ptr<LogService> logs;
+            {
+                std::lock_guard<std::mutex> lock(_sessionsMutex);
+                logs = _logs;
+            }
+            const std::string response =
+                logs ? processLoggerCommand(*logs, line) : "LogService not configured.";
+            if (!sendToSession(*session, response + "\n.\n"))
+            {
+                removeSession(session);
+                return;
+            }
+            line.clear();
         }
     }
 
@@ -575,14 +304,47 @@ void TcpLoggerHub::runSession(const std::shared_ptr<Session>& session)
 
 void TcpLoggerHub::removeSession(const std::shared_ptr<Session>& session)
 {
-    std::lock_guard<std::mutex> lock(_sessionsMutex);
-    _sessions.erase(std::remove(_sessions.begin(), _sessions.end(), session), _sessions.end());
+    {
+        std::lock_guard<std::mutex> lock(_sessionsMutex);
+        session->connected = false;
+    }
+    std::lock_guard<std::mutex> lock(session->writeMutex);
+    session->socket.close();
+}
+
+void TcpLoggerHub::reapSessions()
+{
+    std::vector<std::shared_ptr<Session>> finished;
+    {
+        std::lock_guard<std::mutex> lock(_sessionsMutex);
+        for (auto it = _sessions.begin(); it != _sessions.end();)
+        {
+            if (!(*it)->connected)
+            {
+                finished.push_back(std::move(*it));
+                it = _sessions.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+    }
+
+    for (auto& session : finished)
+    {
+        if (session->thread)
+        {
+            session->thread->join();
+            session->thread.reset();
+        }
+    }
 }
 
 bool TcpLoggerHub::sendToSession(Session& session, std::string_view data)
 {
     std::lock_guard<std::mutex> lock(session.writeMutex);
-    return sendTelnetOut(session.socket, std::string{data});
+    return sendStreamText(session.socket, data);
 }
 
 void TcpLoggerHub::broadcast(const char* data, std::size_t size)
@@ -592,19 +354,21 @@ void TcpLoggerHub::broadcast(const char* data, std::size_t size)
     std::vector<std::shared_ptr<Session>> sessions;
     {
         std::lock_guard<std::mutex> lock(_sessionsMutex);
-        sessions = _sessions;
+        for (const auto& session : _sessions)
+        {
+            if (session->traceStream && session->connected)
+            {
+                sessions.push_back(session);
+            }
+        }
     }
 
     for (auto& session : sessions)
     {
-        if (!session)
-        {
-            continue;
-        }
         std::lock_guard<std::mutex> lock(session->writeMutex);
         if (!session->socket.sendAll(payload))
         {
-            session->socket.close();
+            session->socket.shutdownBoth();
         }
     }
 }

@@ -34,8 +34,9 @@ struct LoggerBoot
  * @brief Map logger tokens to sinks (fail-fast on unknown tokens).
  * @param tokens From MainIni::loggerTokens ("console", "tcp:<port>", …).
  *
+ * The port in @c tcp:<port> is the trace port; commands listen on the next port.
  * After @c LogService is constructed, call @c setLogService on each hub so
- * control commands (sll, …) are available on the same TCP port as the stream.
+ * control commands (gll, sll, …) are available on the command port.
  */
 [[nodiscard]] LoggerBoot makeLoggerBoot(const std::vector<std::string>& tokens);
 

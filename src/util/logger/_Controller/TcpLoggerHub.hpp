@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file TcpLoggerHub.hpp
- * @brief Single TCP port: live log stream + logger control commands.
+ * @brief Separate TCP ports for live logs and logger control commands.
  */
 #pragma once
 
@@ -32,15 +32,25 @@ namespace logger
 {
 
 /**
- * @brief spdlog sink + @c ILoggerCtrl on one listening port.
+ * @brief spdlog sink + @c ILoggerCtrl with adjacent trace and command ports.
  *
- * Each client receives live traces and can issue control commands (e.g. @c sll).
- * Connect with telnet/netcat, e.g. @c telnet localhost 8023
+ * Protocol contract:
+ * - UTF-8 text over TCP, with LF or CRLF line endings; no Telnet negotiation.
+ * - Trace clients connect to @c port() and receive log lines only.
+ * - Command clients connect to @c commandPort() and send one command per line.
+ * - Each command response is one or more text lines followed by a line
+ *   containing only @c .; connections may be reused for multiple commands.
+ * - Supported commands include @c gll, @c sll, and @c help.
+ *
+ * By default, traces listen on port 8023 and commands on port 8024. This
+ * unauthenticated, unencrypted protocol should only be exposed to trusted
+ * networks. The wire format is specified in @c _docs/LoggerProtocol.abnf.
  */
 class TcpLoggerHub : public spdlog::sinks::base_sink<std::mutex>, public ILoggerCtrl
 {
 public:
     static constexpr std::uint16_t DefaultPort = 8023;
+    static constexpr std::uint16_t DefaultCommandPort = DefaultPort + 1;
 
     explicit TcpLoggerHub(std::uint16_t port = DefaultPort);
     ~TcpLoggerHub() override;
@@ -51,7 +61,9 @@ public:
     /** @brief Enables command processing (optional until set). */
     void setLogService(std::shared_ptr<LogService> logs);
 
+    /** @brief Trace stream port. The command port is always the next port. */
     [[nodiscard]] std::uint16_t port() const { return _port; }
+    [[nodiscard]] std::uint16_t commandPort() const { return _commandPort; }
     [[nodiscard]] std::size_t clientCount() const;
 
     void start() override;
@@ -65,18 +77,23 @@ protected:
 private:
     struct Session;
 
-    void acceptLoop();
-    void runSession(const std::shared_ptr<Session>& session);
+    void acceptLoop(tools::os::socket::TcpSocket& listener, bool traceStream);
+    void runTraceSession(const std::shared_ptr<Session>& session);
+    void runCommandSession(const std::shared_ptr<Session>& session);
     void removeSession(const std::shared_ptr<Session>& session);
+    void reapSessions();
     void broadcast(const char* data, std::size_t size);
     [[nodiscard]] bool sendToSession(Session& session, std::string_view data);
 
     tools::os::socket::Runtime _socketRuntime;
     std::uint16_t _port;
+    std::uint16_t _commandPort;
     std::shared_ptr<LogService> _logs;
     std::atomic<bool> _running{false};
-    std::unique_ptr<tools::os::thread::Thread> _acceptThread;
+    std::unique_ptr<tools::os::thread::Thread> _traceAcceptThread;
+    std::unique_ptr<tools::os::thread::Thread> _commandAcceptThread;
     tools::os::socket::TcpSocket _listener;
+    tools::os::socket::TcpSocket _commandListener;
     mutable std::mutex _sessionsMutex;
     std::vector<std::shared_ptr<Session>> _sessions;
 };
@@ -84,7 +101,7 @@ private:
 namespace sinks
 {
 
-/** @return TCP logger hub sink (stream + commands; call setLogService after LogService exists). */
+/** @return TCP logger hub sink (separate stream and command ports). */
 inline spdlog::sink_ptr tcpStream(std::uint16_t port = TcpLoggerHub::DefaultPort)
 {
     return std::make_shared<TcpLoggerHub>(port);
