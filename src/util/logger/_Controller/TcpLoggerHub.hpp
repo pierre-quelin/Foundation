@@ -44,7 +44,7 @@ namespace logger
  *
  * By default, traces listen on port 8023 and commands on port 8024. This
  * unauthenticated, unencrypted protocol should only be exposed to trusted
- * networks. The wire format is specified in @c LoggerProtocol.abnf.
+ * networks. The wire format is specified in @c _docs/LoggerProtocol.abnf.
  */
 class TcpLoggerHub : public spdlog::sinks::base_sink<std::mutex>, public ILoggerCtrl
 {
