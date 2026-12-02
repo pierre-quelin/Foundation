@@ -30,7 +30,7 @@ namespace util
 namespace logger
 {
 
-/** @brief LF → CRLF for Telnet / TCP log stream clients (existing CRLF unchanged). */
+/** @brief LF → CRLF for TCP text clients (existing CRLF unchanged). */
 [[nodiscard]] std::string normalizeCrLf(std::string_view data);
 
 /** @brief Send line-oriented logger control or log stream text over a TCP socket. */

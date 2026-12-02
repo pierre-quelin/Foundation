@@ -43,37 +43,38 @@ set(UTEST_PACKAGE_SRCS ${ALL_SRCS})
 set(ALL_SRCS ${_FOUNDATION_ALL_SRCS_SAVED})
 
 set(FOUNDATION_UTEST_SRCS
+    actsens/solenoid/solenoid_test.cpp
+    driver/board/esplora_board_test.cpp
+    io/in/in_eventbus_test.cpp
+    io/out/out_eventbus_test.cpp
     main.cpp
-    util/chrono/chrono_test.cpp
-    util/chrono/local_test.cpp
+    tools/design/config/config_test.cpp
+    tools/design/db/database_factory_test.cpp
+    tools/design/db/db_api_test.cpp
+    tools/design/db/schema_migrator_test.cpp
+    tools/design/db/sqlite_database_test.cpp
+    tools/design/factory/factory_test.cpp
+    tools/design/ipc/event_bus_test.cpp
+    tools/design/ipc/eventbus_factory_test.cpp
+    tools/design/ipc/topic_scheme_test.cpp
+    tools/design/ipc/transport_loopback_test.cpp
+    tools/design/ipc/transport_mqtt_test.cpp
+    tools/design/objkit/objkit_test.cpp
+    tools/design/scheduler/scheduler_service_test.cpp
+    tools/design/scheduler/scheduler_test.cpp
+    tools/design/statemachine/frontend_integration_test.cpp
+    tools/design/statemachine/smd_generator_test.cpp
+    tools/design/statemachine/smd_parser_test.cpp
+    tools/design/statemachine/smd_plantuml_test.cpp
+    tools/design/time/time_test.cpp
+    tools/os/serport/serport_eventbus_test.cpp
+    tools/os/startup/main_ini_test.cpp
     tools/os/sync/sync_test.cpp
     tools/os/thread/thread_test.cpp
     tools/os/timer/timer_test.cpp
-    tools/os/startup/main_ini_test.cpp
-    tools/os/serport/serport_eventbus_test.cpp
-    io/in/in_eventbus_test.cpp
-    io/out/out_eventbus_test.cpp
-    driver/board/esplora_board_test.cpp
-    tools/design/config/config_test.cpp
-    tools/design/factory/factory_test.cpp
-    tools/design/db/db_api_test.cpp
-    tools/design/db/sqlite_database_test.cpp
-    tools/design/db/schema_migrator_test.cpp
-    tools/design/db/database_factory_test.cpp
-    tools/design/ipc/topic_scheme_test.cpp
-    tools/design/ipc/transport_loopback_test.cpp
-    tools/design/ipc/event_bus_test.cpp
-    tools/design/ipc/transport_mqtt_test.cpp
-    tools/design/ipc/eventbus_factory_test.cpp
-    tools/design/scheduler/scheduler_test.cpp
-    tools/design/scheduler/scheduler_service_test.cpp
-    tools/design/time/time_test.cpp
-    tools/design/statemachine/frontend_integration_test.cpp
-    tools/design/statemachine/smd_parser_test.cpp
-    tools/design/statemachine/smd_generator_test.cpp
-    tools/design/statemachine/smd_plantuml_test.cpp
-    tools/design/objkit/objkit_test.cpp
-    actsens/solenoid/solenoid_test.cpp
+    util/chrono/chrono_test.cpp
+    util/chrono/local_test.cpp
+    util/logger/tcp_logger_hub_test.cpp
 )
 
 add_executable(foundation_utests

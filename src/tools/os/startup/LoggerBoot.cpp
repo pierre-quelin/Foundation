@@ -33,7 +33,7 @@ namespace
     try
     {
         const int port = std::stoi(std::string{portStr});
-        if (port <= 0 || port > 65535)
+        if (port <= 0 || port > 65534)
         {
             throw std::out_of_range("port");
         }

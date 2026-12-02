@@ -19,7 +19,7 @@ namespace logger
 /**
  * @brief Transport interface for remote LogService control.
  *
- * Concrete implementations (Telnet, HTTP, serial, …) expose runtime commands
+ * Concrete implementations (TCP, HTTP, serial, …) expose runtime commands
  * that delegate to LogService. Logging policy itself lives in LogService.
  */
 class ILoggerCtrl

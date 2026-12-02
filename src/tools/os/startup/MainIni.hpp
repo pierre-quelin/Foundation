@@ -25,7 +25,7 @@ namespace tools::os::startup
 struct MainIni
 {
     std::string platformName;
-    std::vector<std::string> loggerTokens; ///< e.g. "console", "tcp:8023"
+    std::vector<std::string> loggerTokens; ///< e.g. "console", "tcp:8023" (commands use 8024)
     std::filesystem::path cfgPath;
 };
 
