@@ -1,3 +1,5 @@
+**:gb: English** · [:fr: Français](README.fr.md)
+
 # Foundation
 
 Foundation provides a configuration-oriented C++ framework for building applications.

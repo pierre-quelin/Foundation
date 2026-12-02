@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE(smd_plantuml_my_device_logical_structure)
     const std::string puml = StateMachinePlantUmlExporter::emit(doc, options);
 
     BOOST_CHECK(contains(puml, "@startuml MyDevice"));
-    BOOST_CHECK(contains(puml, "title MyDevice (foundation-smd-4)"));
+    BOOST_CHECK(contains(puml, "title MyDevice (foundation-smd-5)"));
     BOOST_CHECK(contains(puml, "state Ready {"));
     BOOST_CHECK(contains(puml, "state Idle"));
     BOOST_CHECK(contains(puml, "[*] --> Idle"));
@@ -66,8 +66,8 @@ BOOST_AUTO_TEST_CASE(smd_plantuml_my_device_logical_structure)
     BOOST_CHECK(contains(puml, "NotReady : entry / ^check"));
     BOOST_CHECK(contains(puml, "Idle : entry / " + entryHandlerName("Idle")));
     BOOST_CHECK(contains(puml, "Idle : heartbeat / " + transitionHandlerName("Idle", "heartbeat")));
-    BOOST_CHECK(contains(puml, "/ [isReady()]"));
-    BOOST_CHECK(contains(puml, "Ready --> NotReady : / [!isReady()]"));
+    BOOST_CHECK(contains(puml, "/ [isReady]"));
+    BOOST_CHECK(contains(puml, "Ready --> NotReady : / [!isReady]"));
     BOOST_CHECK(!contains(puml, "<<check>>"));
     BOOST_CHECK(contains(puml, "@enduml"));
 }
@@ -80,9 +80,9 @@ BOOST_AUTO_TEST_CASE(smd_plantuml_my_device_logical_border_dedup)
     options.mode           = PlantUmlDiagramMode::Logical;
     const std::string puml = StateMachinePlantUmlExporter::emit(doc, options);
 
-    BOOST_CHECK_EQUAL(countOccurrences(puml, "Ready --> NotReady : / [!isReady()]"), 1U);
-    BOOST_CHECK(!contains(puml, "Idle --> NotReady : / [!isReady()]"));
-    BOOST_CHECK(!contains(puml, "WaitingTray --> NotReady : / [!isReady()]"));
+    BOOST_CHECK_EQUAL(countOccurrences(puml, "Ready --> NotReady : / [!isReady]"), 1U);
+    BOOST_CHECK(!contains(puml, "Idle --> NotReady : / [!isReady]"));
+    BOOST_CHECK(!contains(puml, "WaitingTray --> NotReady : / [!isReady]"));
 }
 
 BOOST_AUTO_TEST_CASE(smd_plantuml_my_device_expanded_border)
@@ -93,7 +93,7 @@ BOOST_AUTO_TEST_CASE(smd_plantuml_my_device_expanded_border)
     options.mode           = PlantUmlDiagramMode::Expanded;
     const std::string puml = StateMachinePlantUmlExporter::emit(doc, options);
 
-    BOOST_CHECK_EQUAL(countOccurrences(puml, "/ [!isReady()]"), 5U);
+    BOOST_CHECK_EQUAL(countOccurrences(puml, "/ [!isReady]"), 5U);
 }
 
 BOOST_AUTO_TEST_CASE(smd_plantuml_my_device_check_and_handlers)
@@ -104,13 +104,13 @@ BOOST_AUTO_TEST_CASE(smd_plantuml_my_device_check_and_handlers)
     options.mode           = PlantUmlDiagramMode::Logical;
     const std::string puml = StateMachinePlantUmlExporter::emit(doc, options);
 
-    BOOST_CHECK(contains(puml, "Idle --> WaitingTray : transfer / [canTransfer()]"));
-    BOOST_CHECK(contains(puml, "Idle --> NoTray : transfer / [else canTransfer()]"));
+    BOOST_CHECK(contains(puml, "Idle --> WaitingTray : transfer / [canTransfer]"));
+    BOOST_CHECK(contains(puml, "Idle --> NoTray : transfer / [else canTransfer]"));
     BOOST_CHECK(contains(puml, "Idle : transfer / ^check"));
     BOOST_CHECK(contains(puml, "Jam : reset / ^check"));
-    BOOST_CHECK(contains(puml, "Jam --> Idle : reset / [canTransfer()]"));
-    BOOST_CHECK(contains(puml, "Jam --> NoTray : reset / [else canTransfer()]"));
-    BOOST_CHECK(contains(puml, "Tray --> WaitingTray : transfer / [canTransfer()]"));
+    BOOST_CHECK(contains(puml, "Jam --> Idle : reset / [canTransfer]"));
+    BOOST_CHECK(contains(puml, "Jam --> NoTray : reset / [else canTransfer]"));
+    BOOST_CHECK(contains(puml, "Tray --> WaitingTray : transfer / [canTransfer]"));
     BOOST_CHECK(!contains(puml, "<<trigger check>>"));
     BOOST_CHECK(!contains(puml, "triggerCheck_"));
     BOOST_CHECK(contains(puml, "note right of WaitingTray"));

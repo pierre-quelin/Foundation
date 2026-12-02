@@ -75,7 +75,10 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
     {
         if (!tr.guard.empty())
         {
-            appendUnique(methods, seen, tr.guard, true);
+            for (const auto& guard : parseGuardExpression(tr.guard).methods)
+            {
+                appendUnique(methods, seen, guard, true);
+            }
         }
         if (!tr.actionHandler.empty())
         {

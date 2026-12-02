@@ -89,7 +89,7 @@ namespace
 
 [[nodiscard]] bool transitionsMatch(const Transition& a, const Transition& b)
 {
-    return a.kind == b.kind && a.on == b.on && a.guard == b.guard && a.guardNegated == b.guardNegated && a.to == b.to && a.elseTo == b.elseTo && a.triggerEvent == b.triggerEvent && a.hasAction == b.hasAction && a.actionHandler == b.actionHandler;
+    return a.kind == b.kind && a.on == b.on && a.guard == b.guard && a.to == b.to && a.elseTo == b.elseTo && a.triggerEvent == b.triggerEvent && a.hasAction == b.hasAction && a.actionHandler == b.actionHandler;
 }
 
 [[nodiscard]] bool isDuplicateOnAllLeaves(const Document& doc, const std::string& compositeQualified, const Transition& tr)
@@ -148,7 +148,6 @@ namespace
 
         std::ostringstream key;
         key << parent << '|' << static_cast<int>(tr.kind) << '|' << tr.on << '|' << tr.guard << '|'
-            << tr.guardNegated << '|'
             << tr.to << '|' << tr.elseTo << '|' << tr.triggerEvent << '|' << tr.hasAction << '|'
             << tr.actionHandler;
         if (!emittedBorder.insert(key.str()).second)
@@ -246,13 +245,13 @@ namespace
     return std::string(static_cast<std::size_t>(level) * 2U, ' ') + text;
 }
 
-[[nodiscard]] std::string guardPostcondition(const std::string& guard, const std::string& qualifier, const bool negated)
+[[nodiscard]] std::string guardPostcondition(const std::string& guard, const std::string& qualifier)
 {
     if (guard.empty())
     {
         return {};
     }
-    return "/ [" + qualifier + (negated ? "!" : "") + guard + "()]";
+    return "/ [" + qualifier + guard + "]";
 }
 
 [[nodiscard]] std::string transitionLabel(const Transition& tr)
@@ -267,12 +266,12 @@ namespace
                 label << tr.triggerEvent;
                 if (!tr.guard.empty())
                 {
-                    label << ' ' << guardPostcondition(tr.guard, {}, tr.guardNegated);
+                    label << ' ' << guardPostcondition(tr.guard, {});
                 }
             }
             else if (!tr.guard.empty())
             {
-                label << guardPostcondition(tr.guard, {}, tr.guardNegated);
+                label << guardPostcondition(tr.guard, {});
             }
             if (tr.hasAction && !tr.actionHandler.empty())
             {
@@ -283,7 +282,7 @@ namespace
             label << tr.on;
             if (!tr.guard.empty())
             {
-                label << ' ' << guardPostcondition(tr.guard, {}, tr.guardNegated);
+                label << ' ' << guardPostcondition(tr.guard, {});
             }
             if (tr.hasAction && !tr.actionHandler.empty())
             {
@@ -307,11 +306,11 @@ namespace
         {
             label << tr.triggerEvent << ' ';
         }
-        label << guardPostcondition(tr.guard, "else ", tr.guardNegated);
+        label << guardPostcondition(tr.guard, "else ");
     }
     else
     {
-        label << tr.on << ' ' << guardPostcondition(tr.guard, "else ", tr.guardNegated);
+        label << tr.on << ' ' << guardPostcondition(tr.guard, "else ");
     }
 
     if (tr.hasAction && !tr.actionHandler.empty())

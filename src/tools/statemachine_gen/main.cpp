@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file main.cpp
- * @brief CLI for the @c statemachine-cpp generator (@c foundation-smd-4).
+ * @brief CLI for the @c statemachine-cpp generator (@c foundation-smd-5).
  */
 
 #include "tools/design/statemachine/SmdParser.hpp"

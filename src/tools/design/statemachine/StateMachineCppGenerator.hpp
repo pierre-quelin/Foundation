@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file StateMachineCppGenerator.hpp
- * @brief C++ code generator (Boost.MSM) from @c foundation-smd-4 documents.
+ * @brief C++ code generator (Boost.MSM) from @c foundation-smd-5 documents.
  */
 #pragma once
 

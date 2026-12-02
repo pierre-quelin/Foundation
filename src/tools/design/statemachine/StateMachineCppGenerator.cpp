@@ -171,13 +171,8 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
     return "boost::mpl::vector";
 }
 
-void appendBindingCall(std::ostringstream& out, const std::string& indent, const std::string& binding, const std::string& call)
+void appendScheduledCall(std::ostringstream& out, const std::string& indent, const std::string& call)
 {
-    if (binding == "bound")
-    {
-        out << indent << call << ";\n";
-        return;
-    }
     out << indent << "frontEnd().schedule([this]() { " << call << "; });\n";
 }
 
@@ -200,26 +195,8 @@ void appendCancelCalls(std::ostringstream& out, const State& state)
 void appendEntryBody(std::ostringstream& out, const Document& doc, const State& state)
 {
     const bool hasHandler = state.hasEntry && !state.onEntry.empty();
-    const std::string binding =
-        hasHandler ? state.onEntry.front().binding : state.entryBinding;
-
     if (state.entryCheck)
     {
-        if (binding == "bound")
-        {
-            if (hasHandler)
-            {
-                out << "    " << state.onEntry.front().handler << "();\n";
-            }
-            if (doc.smTrace)
-            {
-                out << "    frontEnd().logger().log(util::logger::LogService::LogLevel::DEBUG,\"" << smTraceTag(doc) << "-> check (entry "
-                    << state.name << ")\");\n";
-            }
-            out << "    _stateMachine->process_event(" << msmEventName(CheckEvent) << "{});\n";
-            appendArmCalls(out, state);
-            return;
-        }
         out << "    frontEnd().schedule([this]() {\n";
         if (hasHandler)
         {
@@ -238,7 +215,7 @@ void appendEntryBody(std::ostringstream& out, const Document& doc, const State& 
 
     if (hasHandler)
     {
-        appendBindingCall(out, "    ", binding, state.onEntry.front().handler + "()");
+        appendScheduledCall(out, "    ", state.onEntry.front().handler + "()");
     }
     appendArmCalls(out, state);
 }
@@ -251,14 +228,15 @@ enum class GuardBranch
 
 struct GuardAdapterKey
 {
+    std::size_t guardGroup{0};
     std::string guard;
     std::string event;
     GuardBranch branch;
-    bool guardNegated{false};
 
     bool operator==(const GuardAdapterKey& other) const
     {
-        return guard == other.guard && event == other.event && branch == other.branch && guardNegated == other.guardNegated;
+        return guardGroup == other.guardGroup && guard == other.guard &&
+               event == other.event && branch == other.branch;
     }
 };
 
@@ -266,9 +244,22 @@ struct GuardAdapterKeyHash
 {
     std::size_t operator()(const GuardAdapterKey& key) const
     {
-        return std::hash<std::string>{}(key.guard + '\0' + key.event + (key.branch == GuardBranch::WhenTrue ? 'T' : 'F') + (key.guardNegated ? 'N' : 'P'));
+        return std::hash<std::string>{}(std::to_string(key.guardGroup) + '\0' +
+                                        key.guard + '\0' + key.event +
+                                        (key.branch == GuardBranch::WhenTrue ? 'T' : 'F'));
     }
 };
+
+struct GuardEvaluator
+{
+    std::size_t group{0};
+    std::string expression;
+};
+
+[[nodiscard]] std::string guardEvaluatorMethodName(const std::size_t group)
+{
+    return "evaluateGuard_" + std::to_string(group);
+}
 
 struct TriggerCheckKey
 {
@@ -363,9 +354,10 @@ struct ActionAdapterKeyHash
 {
     if (key.branch == GuardBranch::WhenFalse)
     {
-        return smGuardElseMethodName(key.guard, key.event, key.guardNegated);
+        return "guard_else_" + std::to_string(key.guardGroup) + "_" +
+               eventPascal(key.event);
     }
-    return smGuardMethodName(key.guard, key.event, key.guardNegated);
+    return "guard_" + std::to_string(key.guardGroup) + "_" + eventPascal(key.event);
 }
 
 [[nodiscard]] std::vector<GuardAdapterKey> collectGuardAdapters(const Document& doc)
@@ -378,14 +370,14 @@ struct ActionAdapterKeyHash
         {
             continue;
         }
-        GuardAdapterKey whenTrue{tr.guard, tr.on, GuardBranch::WhenTrue, tr.guardNegated};
+        GuardAdapterKey whenTrue{tr.guardGroup, tr.guard, tr.on, GuardBranch::WhenTrue};
         if (seen.insert(whenTrue).second)
         {
             adapters.push_back(std::move(whenTrue));
         }
         if (!tr.elseTo.empty())
         {
-            GuardAdapterKey whenFalse{tr.guard, tr.on, GuardBranch::WhenFalse, tr.guardNegated};
+            GuardAdapterKey whenFalse{tr.guardGroup, tr.guard, tr.on, GuardBranch::WhenFalse};
             if (seen.insert(whenFalse).second)
             {
                 adapters.push_back(std::move(whenFalse));
@@ -393,6 +385,26 @@ struct ActionAdapterKeyHash
         }
     }
     return adapters;
+}
+
+[[nodiscard]] std::vector<GuardEvaluator> collectGuardEvaluators(const Document& doc)
+{
+    std::vector<GuardEvaluator> evaluators;
+    std::unordered_set<std::size_t> seen;
+    for (const auto& transition : doc.transitions)
+    {
+        if (!transition.guard.empty() && seen.insert(transition.guardGroup).second)
+        {
+            evaluators.push_back(GuardEvaluator{transition.guardGroup, transition.guard});
+        }
+    }
+    return evaluators;
+}
+
+[[nodiscard]] GuardAdapterKey guardAdapterKey(const Transition& transition,
+                                             const GuardBranch branch)
+{
+    return GuardAdapterKey{transition.guardGroup, transition.guard, transition.on, branch};
 }
 
 [[nodiscard]] std::string smRowStructName(const std::string& prefix, const std::string& from, const std::string& evt, const std::string& to, const std::string& suffix = {})
@@ -495,19 +507,22 @@ void appendTransitionRows(std::ostringstream& structOut, std::vector<std::string
         {
             const std::string trueName =
                 smRowStructName("SmGRow", tr.from, evt, tr.to);
-            emitGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to, smGuardMethodName(tr.guard, tr.on, tr.guardNegated));
+            emitGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to,
+                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
             rowRefs.push_back(trueName);
 
             const std::string falseName =
                 smRowStructName("SmGRow", tr.from, evt, tr.elseTo, "_else");
-            emitGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo, smGuardElseMethodName(tr.guard, tr.on, tr.guardNegated));
+            emitGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
+                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
             rowRefs.push_back(falseName);
             return;
         }
         if (!tr.guard.empty())
         {
             const std::string name = smRowStructName("SmGRow", tr.from, evt, tr.to);
-            emitGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to, smGuardMethodName(tr.guard, tr.on, tr.guardNegated));
+            emitGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to,
+                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
             rowRefs.push_back(name);
             return;
         }
@@ -528,18 +543,32 @@ void appendTransitionRows(std::ostringstream& structOut, std::vector<std::string
     if (!tr.guard.empty() && !tr.elseTo.empty())
     {
         const std::string trueName = smRowStructName("SmRow", tr.from, evt, tr.to);
-        emitActionGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to, actionMethod, smGuardMethodName(tr.guard, tr.on, tr.guardNegated));
+        emitActionGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to, actionMethod,
+                                 guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
         rowRefs.push_back(trueName);
 
-        const std::string falseName = smRowStructName("SmRow", tr.from, evt, tr.elseTo, "_else");
-        emitActionGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo, actionMethod, smGuardElseMethodName(tr.guard, tr.on, tr.guardNegated));
+        const std::string falseName = smRowStructName(
+            tr.kind == TransitionKind::OnCheck ? "SmGRow" : "SmRow",
+            tr.from, evt, tr.elseTo, "_else");
+        if (tr.kind == TransitionKind::OnCheck)
+        {
+            emitGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
+                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
+        }
+        else
+        {
+            emitActionGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
+                                     actionMethod,
+                                     guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
+        }
         rowRefs.push_back(falseName);
         return;
     }
     if (!tr.guard.empty())
     {
         const std::string name = smRowStructName("SmRow", tr.from, evt, tr.to);
-        emitActionGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to, actionMethod, smGuardMethodName(tr.guard, tr.on, tr.guardNegated));
+        emitActionGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to, actionMethod,
+                                 guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
         rowRefs.push_back(name);
         return;
     }
@@ -595,7 +624,8 @@ void validateTransitionRowCount(const Document& doc)
     out << "#endif\n\n";
     out << "#include <boost/msm/back/state_machine.hpp>\n";
     out << "#include <boost/msm/front/state_machine_def.hpp>\n";
-    out << "#include <boost/mpl/vector.hpp>\n\n";
+    out << "#include <boost/mpl/vector.hpp>\n";
+    out << "#include <cstddef>\n\n";
     out << "namespace " << doc.ns << "\n{\n\n";
     out << "class " << doc.machine << ";\n\n";
 
@@ -608,6 +638,20 @@ void validateTransitionRowCount(const Document& doc)
     out << "struct " << smStruct << " : public boost::msm::front::state_machine_def<" << smStruct
         << ">\n{\n";
     out << "    " << doc.machine << "* owner{nullptr};\n\n";
+
+    for (const auto& evaluator : collectGuardEvaluators(doc))
+    {
+        out << "    bool _guardEvaluated_" << evaluator.group << "{false};\n";
+        out << "    bool _guardValue_" << evaluator.group << "{false};\n";
+        out << "    bool " << guardEvaluatorMethodName(evaluator.group) << "();\n";
+    }
+    out << "    void resetGuardEvaluations()\n";
+    out << "    {\n";
+    for (const auto& evaluator : collectGuardEvaluators(doc))
+    {
+        out << "        _guardEvaluated_" << evaluator.group << " = false;\n";
+    }
+    out << "    }\n\n";
 
     for (const auto& state : doc.states)
     {
@@ -668,9 +712,10 @@ void validateTransitionRowCount(const Document& doc)
         << "u;\n\n";
     out << "    using initial_state = " << doc.initial << ";\n\n";
     out << "    using transition_table = " << mplVectorType(transitionRows.size()) << "<\n";
+    // Boost.MSM evaluates matching rows in reverse transition-table order.
     for (std::size_t i = 0; i < transitionRows.size(); ++i)
     {
-        out << "        " << transitionRows[i];
+        out << "        " << transitionRows[transitionRows.size() - i - 1U];
         if (i + 1 < transitionRows.size())
         {
             out << ",";
@@ -685,7 +730,14 @@ void validateTransitionRowCount(const Document& doc)
     out << "class " << smType << " : public boost::msm::back::state_machine<" << smStruct << ">\n";
     out << "{\n";
     out << "public:\n";
-    out << "    using boost::msm::back::state_machine<" << smStruct << ">::state_machine;\n";
+    out << "    using Base = boost::msm::back::state_machine<" << smStruct << ">;\n";
+    out << "    using Base::Base;\n";
+    out << "    template<class Event>\n";
+    out << "    decltype(auto) process_event(const Event& event)\n";
+    out << "    {\n";
+    out << "        this->resetGuardEvaluations();\n";
+    out << "        return Base::process_event(event);\n";
+    out << "    }\n";
     out << "};\n\n";
     out << "} // namespace " << doc.ns << "\n";
     return out.str();
@@ -772,47 +824,45 @@ void validateTransitionRowCount(const Document& doc)
         out << "}\n\n";
     }
 
+    for (const auto& evaluator : collectGuardEvaluators(doc))
+    {
+        const auto expression = parseGuardExpression(evaluator.expression);
+        out << "bool " << smStruct << "::" << guardEvaluatorMethodName(evaluator.group)
+            << "()\n";
+        out << "{\n";
+        out << "    if (!_guardEvaluated_" << evaluator.group << ")\n";
+        out << "    {\n";
+        out << "        _guardValue_" << evaluator.group << " = "
+            << expression.cppExpression << ";\n";
+        out << "        _guardEvaluated_" << evaluator.group << " = true;\n";
+        out << "    }\n";
+        out << "    return _guardValue_" << evaluator.group << ";\n";
+        out << "}\n\n";
+    }
+
     for (const auto& adapter : collectGuardAdapters(doc))
     {
         out << "bool " << smStruct << "::" << guardAdapterMethodName(adapter) << "("
             << msmEventName(adapter.event) << " const&)\n";
         out << "{\n";
+        out << "    const bool value = " << guardEvaluatorMethodName(adapter.guardGroup)
+            << "();\n";
+        const bool whenFalse = adapter.branch == GuardBranch::WhenFalse;
         if (doc.smTrace)
         {
-            out << "    bool ok = owner->" << adapter.guard << "();\n";
-            if (adapter.guardNegated)
-            {
-                out << "    ok = !ok;\n";
-            }
-            if (adapter.branch == GuardBranch::WhenFalse)
-            {
-                out << "    ok = !ok;\n";
-            }
+            out << "    const bool ok = " << (whenFalse ? "!value" : "value") << ";\n";
             out << "    owner->frontEnd().logger().log(util::logger::LogService::LogLevel::DEBUG,\""
                 << smTraceTag(doc) << "guard ";
-            if (adapter.branch == GuardBranch::WhenFalse)
+            if (whenFalse)
             {
                 out << "else ";
-            }
-            if (adapter.guardNegated)
-            {
-                out << '!';
             }
             out << adapter.guard << " (" << adapter.event << ") = {}\", ok);\n";
             out << "    return ok;\n";
         }
         else
         {
-            out << "    bool ok = owner->" << adapter.guard << "();\n";
-            if (adapter.guardNegated)
-            {
-                out << "    ok = !ok;\n";
-            }
-            if (adapter.branch == GuardBranch::WhenFalse)
-            {
-                out << "    ok = !ok;\n";
-            }
-            out << "    return ok;\n";
+            out << "    return " << (whenFalse ? "!value" : "value") << ";\n";
         }
         out << "}\n\n";
     }
@@ -871,7 +921,7 @@ void validateTransitionRowCount(const Document& doc)
         if (state.hasExit && !state.onExit.empty())
         {
             const auto& handler = state.onExit.front();
-            appendBindingCall(out, "    ", handler.binding, handler.handler + "()");
+            appendScheduledCall(out, "    ", handler.handler + "()");
         }
         appendCancelCalls(out, state);
         out << "}\n\n";
@@ -986,7 +1036,10 @@ void validateTransitionRowCount(const Document& doc)
     {
         if (!tr.guard.empty())
         {
-            guards.insert(tr.guard);
+            for (const auto& guard : parseGuardExpression(tr.guard).methods)
+            {
+                guards.insert(guard);
+            }
         }
     }
     if (!guards.empty())
@@ -1037,7 +1090,10 @@ void validateTransitionRowCount(const Document& doc)
     {
         if (!tr.guard.empty())
         {
-            guards.insert(tr.guard);
+            for (const auto& guard : parseGuardExpression(tr.guard).methods)
+            {
+                guards.insert(guard);
+            }
         }
         if (!tr.actionHandler.empty())
         {

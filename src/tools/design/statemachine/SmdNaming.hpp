@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file SmdNaming.hpp
- * @brief UML2 / Foundation naming conventions deduced from @c .smd regions.
+ * @brief UML2 / Foundation naming conventions deduced from @c .smd states.
  */
 #pragma once
 
@@ -65,24 +65,6 @@ namespace tools::design::statemachine::smd
 [[nodiscard]] inline std::string msmEventName(std::string_view event)
 {
     return eventPascal(event) + "Evt";
-}
-
-/** @brief MSM guard token: @c isReady or @c !isReady → @c isReady / @c not_isReady in adapter names. */
-[[nodiscard]] inline std::string guardAdapterToken(std::string_view guard, const bool negated)
-{
-    return negated ? ("not_" + std::string{guard}) : std::string{guard};
-}
-
-/** @brief MSM guard (@c else branch): @c isBlocked + @c transfer → @c guard_else_isBlocked_Transfer. */
-[[nodiscard]] inline std::string smGuardElseMethodName(std::string_view guard, std::string_view event, const bool negated = false)
-{
-    return "guard_else_" + guardAdapterToken(guard, negated) + "_" + eventPascal(event);
-}
-
-/** @brief MSM guard method: @c isBlocked + @c transfer → @c guard_isBlocked_Transfer. */
-[[nodiscard]] inline std::string smGuardMethodName(std::string_view guard, std::string_view event, const bool negated = false)
-{
-    return "guard_" + guardAdapterToken(guard, negated) + "_" + eventPascal(event);
 }
 
 /** @brief Internal action: @c transfer → @c triggerCheck_Transfer (arms @c check). */

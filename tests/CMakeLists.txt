@@ -39,6 +39,19 @@ set(PKG_NAME io/led)
 set(INC_FILE IRGBWLed.h)
 configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/led/IRGBWLed.h)
 add_package(driver/board/_EsploraBoard)
+
+set(PKG_NAME tests/tools/design/statemachine)
+set_inc_path(tests/statemachine)
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/include/tests/statemachine")
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/design/statemachine/GuardRuntime.h"
+    "${CMAKE_BINARY_DIR}/include/tests/statemachine/GuardRuntime.h"
+    COPYONLY
+)
+foundation_add_smd_statemachine(
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/design/statemachine/GuardRuntime.smd"
+)
+
 set(UTEST_PACKAGE_SRCS ${ALL_SRCS})
 set(ALL_SRCS ${_FOUNDATION_ALL_SRCS_SAVED})
 
@@ -62,7 +75,9 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/objkit/objkit_test.cpp
     tools/design/scheduler/scheduler_service_test.cpp
     tools/design/scheduler/scheduler_test.cpp
+    tools/design/statemachine/GuardRuntime.cpp
     tools/design/statemachine/frontend_integration_test.cpp
+    tools/design/statemachine/guard_runtime_test.cpp
     tools/design/statemachine/smd_generator_test.cpp
     tools/design/statemachine/smd_parser_test.cpp
     tools/design/statemachine/smd_plantuml_test.cpp

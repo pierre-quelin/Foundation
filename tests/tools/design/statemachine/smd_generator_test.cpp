@@ -18,12 +18,10 @@
 
 using namespace tools::design::statemachine::smd;
 
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_my_device_sm_header)
+BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_smd5_my_device)
 {
     const auto doc = SmdParser::loadFile(
         std::string{FOUNDATION_SOURCE_DIR} + "/src/sample/statemachine/MyDevice.smd");
-    SmdParser::validate(doc);
-
     const auto files = StateMachineCppGenerator::emit(doc);
     BOOST_REQUIRE(files.count(smHeaderFile("MyDevice")) != 0);
     BOOST_REQUIRE(files.count(smSourceFile("MyDevice")) != 0);
@@ -38,26 +36,23 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_my_device_sm_header)
     BOOST_CHECK(smh.find("callEntry_Ready_WaitingTray") != std::string::npos);
     BOOST_CHECK(smh.find("callExit_Ready_WaitingTray") != std::string::npos);
     BOOST_CHECK(smh.find("_row<Ready_WaitingTray, TrayPresentEvt, Ready_Tray>") != std::string::npos);
-    BOOST_CHECK(smh.find("callEntry_Ready_Tray") != std::string::npos);
     BOOST_CHECK(smh.find("SmAiRow_Ready_Idle_HeartbeatEvt") != std::string::npos);
     BOOST_CHECK(smh.find("SmRow_Ready_WaitingTray_BlockedEvt_Ready_Jam") != std::string::npos);
     BOOST_CHECK(smh.find("SmGRow_Ready_Tray_TransferEvt_Ready_WaitingTray") != std::string::npos);
     BOOST_CHECK(smh.find("SmARow_Ready_Tray_TrayAbsentEvt_Ready_NoTray") != std::string::npos);
-    BOOST_CHECK(smh.find("SmGRow_NotReady_CheckEvt_Ready_Idle") != std::string::npos);
-    BOOST_CHECK(smh.find("SmGRow_Ready_Idle_CheckEvt_NotReady") != std::string::npos);
-    BOOST_CHECK(smh.find("static_cast<MyDeviceSm_&>(fsm).guard_canTransfer_Check(evt)") != std::string::npos);
     BOOST_CHECK(smh.find("TransitionRowCount = 22u") != std::string::npos);
-    BOOST_CHECK(smh.find("static_assert(TransitionRowCount <= " + std::to_string(MsmMaxTransitionRows)) != std::string::npos);
+    BOOST_CHECK(smh.find("static_assert(TransitionRowCount <= " +
+                         std::to_string(MsmMaxTransitionRows)) != std::string::npos);
+    BOOST_CHECK(smh.find("resetGuardEvaluations()") != std::string::npos);
 
     const auto& smcpp = files.at(smSourceFile("MyDevice"));
     BOOST_CHECK(smcpp.find("void MyDeviceSm_::callEntry_Ready_WaitingTray") != std::string::npos);
     BOOST_CHECK(smcpp.find("self.owner->enterReady_WaitingTray") != std::string::npos);
-    BOOST_CHECK(smcpp.find("void MyDevice::idleEntry()") == std::string::npos);
     BOOST_CHECK(smcpp.find("idleEntry();") != std::string::npos);
     BOOST_CHECK(smcpp.find("waitingTrayExit();") != std::string::npos);
     BOOST_CHECK(smcpp.find("void MyDeviceSm_::triggerCheck_Transfer(TransferEvt const&)") != std::string::npos);
     BOOST_CHECK(smcpp.find("syncComposites({\"Ready\"})") != std::string::npos);
-    BOOST_CHECK(smcpp.find("readyEntry();") != std::string::npos);
+    BOOST_CHECK(smcpp.find("owner->isReady();") != std::string::npos);
 
     const auto& decl = files.at(smDeclFile("MyDevice"));
     BOOST_CHECK(decl.find("friend struct MyDeviceSm_;") != std::string::npos);
@@ -67,45 +62,105 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_my_device_sm_header)
     BOOST_CHECK(decl.find("std::unique_ptr<MyDeviceSm>") != std::string::npos);
 }
 
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_trace_when_genopt_trace)
+BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_preserves_guard_order_and_evaluation)
 {
     constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "TracePilot",
-      "genopt": {
-        "namespace": "sample::statemachine",
-        "generator": "statemachine-cpp",
-        "trace": true
-      },
-      "regions": [{
-        "states": [
-          {
-            "name": "Idle",
-            "initial": true,
-            "entry": "check",
-            "transitions": [
-              { "event": "go", "action": "^check" },
-              { "guard": "isAllowed", "to": "Done" }
-            ]
-          },
-          { "name": "Done" }
-        ]
-      }]
+      "$schema": "foundation-smd-5",
+      "machine": "Gate",
+      "genopt": { "namespace": "sample::statemachine", "trace": true },
+      "initial": "Idle",
+      "states": [
+        {
+          "name": "Idle",
+          "events": [{ "event": "start", "action": "^check" }],
+          "guards": [
+            {
+              "guard": "left && !right || third",
+              "to": "Ready",
+              "else": "Rejected",
+              "action": "^handler"
+            },
+            { "guard": "fallback", "to": "Rejected" }
+          ]
+        },
+        { "name": "Ready" },
+        { "name": "Rejected" }
+      ]
     })";
 
-    const auto doc = SmdParser::parse(json);
-    BOOST_CHECK(doc.smTrace);
-    const auto files  = StateMachineCppGenerator::emit(doc);
-    const auto& smcpp = files.at(smSourceFile("TracePilot"));
-    const auto& decl  = files.at(smDeclFile("TracePilot"));
+    const auto files = StateMachineCppGenerator::emit(SmdParser::parse(json));
+    const auto& smh = files.at(smHeaderFile("Gate"));
+    const auto& smcpp = files.at(smSourceFile("Gate"));
+    const auto tableStart = smh.find("using transition_table");
+    BOOST_REQUIRE(tableStart != std::string::npos);
+    const auto triggerPosition = smh.find("SmAiRow_Idle_StartEvt_Idle", tableStart);
+    const auto firstGuardPosition = smh.find("SmRow_Idle_CheckEvt_Ready", tableStart);
+    const auto elsePosition = smh.find("SmGRow_Idle_CheckEvt_Rejected_else", tableStart);
+    const auto secondGuardPosition = smh.find("SmGRow_Idle_CheckEvt_Rejected", tableStart);
+    BOOST_REQUIRE(triggerPosition != std::string::npos);
+    BOOST_REQUIRE(firstGuardPosition != std::string::npos);
+    BOOST_REQUIRE(elsePosition != std::string::npos);
+    BOOST_REQUIRE(secondGuardPosition != std::string::npos);
+    BOOST_CHECK(secondGuardPosition < elsePosition);
+    BOOST_CHECK(elsePosition < firstGuardPosition);
+    BOOST_CHECK(firstGuardPosition < triggerPosition);
 
-    BOOST_CHECK(smcpp.find("smStateName") != std::string::npos);
-    BOOST_CHECK(smcpp.find("[TracePilot] state ->") != std::string::npos);
-    BOOST_CHECK(smcpp.find("[TracePilot] <- go") != std::string::npos);
-    BOOST_CHECK(smcpp.find("[TracePilot] ^check from Idle (go)") != std::string::npos);
-    BOOST_CHECK(smcpp.find("[TracePilot] guard isAllowed (check)") != std::string::npos);
-    BOOST_CHECK(smcpp.find("[TracePilot] -> check (entry Idle)") != std::string::npos);
-    BOOST_CHECK(decl.find("void postSmEvent(GoEvt const&)") != std::string::npos);
+    BOOST_CHECK(smh.find("struct SmGRow_Idle_CheckEvt_Rejected_else") != std::string::npos);
+    BOOST_CHECK(smh.find("action_idleOnCheck") != std::string::npos);
+    const auto cacheResetPosition = smh.find("this->resetGuardEvaluations();");
+    const auto eventDispatchPosition = smh.find("return Base::process_event(event);");
+    BOOST_REQUIRE(cacheResetPosition != std::string::npos);
+    BOOST_REQUIRE(eventDispatchPosition != std::string::npos);
+    BOOST_CHECK(cacheResetPosition < eventDispatchPosition);
+    const auto elseRowStart = smh.find("struct SmGRow_Idle_CheckEvt_Rejected_else");
+    const auto elseRowEnd = smh.find("};", elseRowStart);
+    BOOST_REQUIRE(elseRowStart != std::string::npos);
+    BOOST_REQUIRE(elseRowEnd != std::string::npos);
+    BOOST_CHECK(smh.substr(elseRowStart, elseRowEnd - elseRowStart).find("action_call") ==
+                std::string::npos);
+
+    BOOST_CHECK(smcpp.find(
+                    "_guardValue_1 = ((owner->left() && (!owner->right())) || owner->third());") !=
+                std::string::npos);
+    BOOST_CHECK(smcpp.find("const bool guard0") == std::string::npos);
+    BOOST_CHECK(smcpp.find("_guardEvaluated_1 = true;") != std::string::npos);
+    BOOST_CHECK(smcpp.find("return _guardValue_1;") != std::string::npos);
+    BOOST_CHECK(smcpp.find("const bool ok = !value;") != std::string::npos);
+    BOOST_CHECK(smcpp.find("const bool ok = !value;") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_handles_entry_checks_and_timer_actions)
+{
+    constexpr const char* json = R"({
+      "$schema": "foundation-smd-5",
+      "machine": "TimerPilot",
+      "genopt": { "namespace": "sample::statemachine", "generator": "statemachine-cpp" },
+      "timeRequests": [
+        { "name": "delay", "event": "timeout", "config": "Delay" }
+      ],
+      "initial": "Waiting",
+      "states": [
+        {
+          "name": "Waiting",
+          "events": [
+            { "event": "^entry", "action": ["^handler", "^check", { "^arm": "delay" }] },
+            { "event": "^exit", "action": ["^handler", { "^cancel": "delay" }] },
+            { "event": "timeout", "to": "Done" }
+          ],
+          "guards": [{ "guard": "ready", "to": "Done" }]
+        },
+        { "name": "Done" }
+      ]
+    })";
+
+    const auto files = StateMachineCppGenerator::emit(SmdParser::parse(json));
+    const auto& smcpp = files.at(smSourceFile("TimerPilot"));
+    const auto& decl = files.at(smDeclFile("TimerPilot"));
+    BOOST_CHECK(smcpp.find("_stateMachine->process_event(CheckEvt{});") != std::string::npos);
+    BOOST_CHECK(smcpp.find("armTimeout(_delay)") != std::string::npos);
+    BOOST_CHECK(smcpp.find("cancelTimeout(_delay)") != std::string::npos);
+    BOOST_CHECK(decl.find("TimeRequest _delay") != std::string::npos);
+    BOOST_CHECK(decl.find("void onDelay()") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_rejects_unknown_backend)
@@ -123,262 +178,7 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_rejects_unknown_backend)
 
     BOOST_CHECK_THROW((void)StateMachineCppGenerator::emit(doc), std::runtime_error);
 }
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_guarded_transition)
-{
-    constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "Gate",
-      "genopt": {
-        "namespace": "sample::statemachine",
-        "generator": "statemachine-cpp"
-      },
-      "regions": [{
-        "states": [
-          {
-            "name": "Idle",
-            "initial": true,
-            "transitions": [
-              { "event": "go", "to": "Done", "guard": "isAllowed", "action": "handler" }
-            ]
-          },
-          { "name": "Done" }
-        ]
-      }]
-    })";
-
-    const auto doc   = SmdParser::parse(json);
-    const auto files = StateMachineCppGenerator::emit(doc);
-    const auto& smh  = files.at(smHeaderFile("Gate"));
-
-    BOOST_CHECK(smh.find("SmRow_Idle_GoEvt_Done") != std::string::npos);
-    BOOST_CHECK(smh.find("static_cast<GateSm_&>(fsm).guard_isAllowed_Go(evt)") != std::string::npos);
-    BOOST_CHECK(smh.find("bool guard_isAllowed_Go(GoEvt const&)") != std::string::npos);
-    BOOST_CHECK(files.at(smSourceFile("Gate")).find("owner->isAllowed();") != std::string::npos);
-    BOOST_CHECK(files.at(smSourceFile("Gate")).find("return ok;") != std::string::npos);
-    BOOST_CHECK(files.at(smSourceFile("Gate")).find("owner->idleOnGo();") != std::string::npos);
-    BOOST_CHECK(files.at(smDeclFile("Gate")).find("bool isAllowed();") != std::string::npos);
-}
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_guard_else_transition)
-{
-    constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "Gate",
-      "genopt": {
-        "namespace": "sample::statemachine",
-        "generator": "statemachine-cpp"
-      },
-      "regions": [{
-        "states": [
-          {
-            "name": "Idle",
-            "initial": true,
-            "transitions": [
-              { "event": "go", "guard": "isAllowed", "to": "Done", "else": "Rejected", "action": "handler" }
-            ]
-          },
-          { "name": "Done" },
-          { "name": "Rejected" }
-        ]
-      }]
-    })";
-
-    const auto doc   = SmdParser::parse(json);
-    const auto files = StateMachineCppGenerator::emit(doc);
-    const auto& smh  = files.at(smHeaderFile("Gate"));
-    const auto& smcp = files.at(smSourceFile("Gate"));
-
-    BOOST_CHECK(smh.find("SmRow_Idle_GoEvt_Done") != std::string::npos);
-    BOOST_CHECK(smh.find("SmRow_Idle_GoEvt_Rejected_else") != std::string::npos);
-    BOOST_CHECK(smcp.find("guard_else_isAllowed_Go") != std::string::npos);
-    BOOST_CHECK(smcp.find("ok = !ok;") != std::string::npos);
-}
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_check_guarded_transition)
-{
-    constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "Gate",
-      "genopt": {
-        "namespace": "sample::statemachine",
-        "generator": "statemachine-cpp"
-      },
-      "regions": [{
-        "states": [
-          {
-            "name": "Idle",
-            "initial": true,
-            "transitions": [
-              { "event": "go" },
-              { "guard": "isAllowed", "to": "Done", "else": "Rejected" }
-            ]
-          },
-          { "name": "Done" },
-          { "name": "Rejected" }
-        ]
-      }]
-    })";
-
-    const auto doc   = SmdParser::parse(json);
-    const auto files = StateMachineCppGenerator::emit(doc);
-    const auto& smh  = files.at(smHeaderFile("Gate"));
-
-    BOOST_CHECK(smh.find("SmAiRow_Idle_GoEvt_Idle") != std::string::npos);
-    BOOST_CHECK(smh.find("SmGRow_Idle_CheckEvt_Done") != std::string::npos);
-    BOOST_CHECK(smh.find("SmGRow_Idle_CheckEvt_Rejected_else") != std::string::npos);
-    BOOST_CHECK(smh.find("action_idleOnCheck") == std::string::npos);
-    BOOST_CHECK(files.at(smSourceFile("Gate")).find("static_cast<GateSm*>(this)->process_event(CheckEvt{});") != std::string::npos);
-}
-
-BOOST_AUTO_TEST_CASE(smd_parser_rejects_else_without_guard)
-{
-    constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "X",
-      "genopt": { "namespace": "sample::statemachine" },
-      "regions": [{
-        "states": [{
-          "name": "A",
-          "initial": true,
-          "transitions": [ { "event": "go", "to": "B", "else": "C" } ]
-        }, { "name": "B" }, { "name": "C" }]
-      }]
-    })";
-
-    BOOST_CHECK_THROW((void)SmdParser::parse(json), std::runtime_error);
-}
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_entry_check)
-{
-    constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "ReadyGate",
-      "genopt": {
-        "namespace": "sample::statemachine",
-        "generator": "statemachine-cpp"
-      },
-      "regions": [{
-        "states": [
-          {
-            "name": "NotReady",
-            "initial": true,
-            "entry": { "check": true },
-            "transitions": [
-              { "check": true, "guard": "isReady", "to": "Ready" }
-            ]
-          },
-          { "name": "Ready", "entry": true }
-        ]
-      }]
-    })";
-
-    const auto doc    = SmdParser::parse(json);
-    const auto files  = StateMachineCppGenerator::emit(doc);
-    const auto& smcpp = files.at(smSourceFile("ReadyGate"));
-
-    BOOST_CHECK(smcpp.find("void ReadyGate::enterNotReady()") != std::string::npos);
-    BOOST_CHECK(smcpp.find("_stateMachine->process_event(CheckEvt{});") != std::string::npos);
-    BOOST_CHECK(smcpp.find("notReadyEntry();") == std::string::npos);
-    BOOST_CHECK(files.at(smHeaderFile("ReadyGate"))
-                    .find("SmGRow_NotReady_CheckEvt_Ready") != std::string::npos);
-    BOOST_CHECK(files.at(smHeaderFile("ReadyGate")).find("action_notReadyOnCheck") == std::string::npos);
-}
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_entry_handler_then_check)
-{
-    constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "ReadyGate",
-      "genopt": {
-        "namespace": "sample::statemachine",
-        "generator": "statemachine-cpp"
-      },
-      "regions": [{
-        "states": [
-          {
-            "name": "NotReady",
-            "initial": true,
-            "entry": { "binding": "bound", "check": true },
-            "transitions": [
-              { "check": true, "guard": "isReady", "to": "Ready" }
-            ]
-          },
-          { "name": "Ready" }
-        ]
-      }]
-    })";
-
-    const auto doc    = SmdParser::parse(json);
-    const auto files  = StateMachineCppGenerator::emit(doc);
-    const auto& smcpp = files.at(smSourceFile("ReadyGate"));
-
-    const auto enterPos = smcpp.find("void ReadyGate::enterNotReady()");
-    BOOST_REQUIRE(enterPos != std::string::npos);
-    const auto entryPos = smcpp.find("notReadyEntry();", enterPos);
-    const auto checkPos = smcpp.find("process_event(CheckEvt{})", enterPos);
-    BOOST_REQUIRE(entryPos != std::string::npos);
-    BOOST_REQUIRE(checkPos != std::string::npos);
-    BOOST_CHECK(entryPos < checkPos);
-}
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_timer_arm_cancel)
-{
-    constexpr const char* json = R"({
-      "$schema": "foundation-smd-4",
-      "machine": "TimerPilot",
-      "genopt": {
-        "namespace": "sample::statemachine",
-        "generator": "statemachine-cpp",
-        "stateSignal": "state"
-      },
-      "timeRequests": [
-        { "name": "transferTimeout", "fires": "transferTimeout" }
-      ],
-      "regions": [{
-        "states": [{
-          "name": "WaitingTray",
-          "initial": true,
-          "entry": "handler",
-          "exit": "handler",
-          "arm": ["transferTimeout"],
-          "cancel": ["transferTimeout"],
-          "transitions": [
-            { "event": "transferTimeout", "to": "Done" }
-          ]
-        }, { "name": "Done" }]
-      }]
-    })";
-
-    const auto doc = SmdParser::parse(json);
-    SmdParser::validate(doc);
-    const auto files  = StateMachineCppGenerator::emit(doc);
-    const auto& smcpp = files.at(smSourceFile("TimerPilot"));
-    const auto& decl  = files.at(smDeclFile("TimerPilot"));
-
-    BOOST_CHECK(smcpp.find("armTimeout(_transferTimeout)") != std::string::npos);
-    BOOST_CHECK(smcpp.find("cancelTimeout(_transferTimeout)") != std::string::npos);
-    const auto enterPos = smcpp.find("void TimerPilot::enterWaitingTray()");
-    const auto armPos   = smcpp.find("armTimeout(_transferTimeout)", enterPos);
-    const auto entryPos = smcpp.find("waitingTrayEntry();", enterPos);
-    BOOST_REQUIRE(enterPos != std::string::npos);
-    BOOST_REQUIRE(entryPos != std::string::npos);
-    BOOST_REQUIRE(armPos != std::string::npos);
-    BOOST_CHECK(entryPos < armPos);
-    BOOST_CHECK(decl.find("TimeRequest _transferTimeout") != std::string::npos);
-    BOOST_CHECK(decl.find("void onTransferTimeout()") != std::string::npos);
-    BOOST_CHECK(smcpp.find("state(id)") != std::string::npos);
-}
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_counts_my_device_transition_rows)
-{
-    const auto doc = SmdParser::loadFile(
-        std::string{FOUNDATION_SOURCE_DIR} + "/src/sample/statemachine/MyDevice.smd");
-    BOOST_CHECK_EQUAL(StateMachineCppGenerator::countTransitionRows(doc), 22u);
-    BOOST_CHECK(StateMachineCppGenerator::countTransitionRows(doc) <= MsmMaxTransitionRows);
-}
-
-BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_rejects_transition_row_limit_exceeded)
+BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_enforces_transition_row_limit)
 {
     Document doc;
     doc.machine   = "TooBig";
@@ -399,13 +199,13 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_rejects_transition_row_limit_exc
 
         if (i + 1 < 32)
         {
-            Transition tr;
-            tr.kind  = TransitionKind::OnCheck;
-            tr.from  = "S" + std::to_string(i);
-            tr.on    = "check";
-            tr.to    = "S" + std::to_string(i + 1);
-            tr.guard = "always";
-            doc.transitions.push_back(std::move(tr));
+            Transition transition;
+            transition.kind  = TransitionKind::OnCheck;
+            transition.from  = "S" + std::to_string(i);
+            transition.on    = "check";
+            transition.to    = "S" + std::to_string(i + 1);
+            transition.guard = "always";
+            doc.transitions.push_back(std::move(transition));
         }
     }
 
