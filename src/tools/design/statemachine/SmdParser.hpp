@@ -11,6 +11,7 @@
  */
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -19,7 +20,7 @@
 namespace tools::design::statemachine::smd
 {
 
-inline constexpr std::string_view Schema = "foundation-smd-4"; /**< First functional @c .smd schema */
+inline constexpr std::string_view Schema = "foundation-smd-5";
 
 /** @brief Pseudo-event @c check() — guard evaluation phase. */
 inline constexpr std::string_view CheckEvent = "check";
@@ -35,14 +36,13 @@ enum class TransitionKind
 struct TimeRequestSpec
 {
     std::string name;
-    std::string fires;     /**< MSM event posted on expiration — defaults to @c name */
+    std::string event;     /**< MSM event posted on expiration — defaults to @c name */
     std::string configKey; /**< optional pilot config key for @c Delay (PascalCase) */
 };
 
 struct HandlerRef
 {
     std::string handler;
-    std::string binding; /**< @c bound (%b) or @c async (%a) — default @c async */
 };
 
 struct Transition
@@ -53,12 +53,11 @@ struct Transition
     std::string on;
     std::string triggerEvent;
     std::string to;
-    std::string guard;
-    bool guardNegated{false}; /**< @c true when @c guard was written @c !name in @c .smd */
+    std::string guard; /**< Complete Boolean expression, kept in source order. */
+    std::size_t guardGroup{0}; /**< Identifies one source guard expression and its else branch. */
     std::string elseTo;
     bool hasAction{false};
     std::string actionHandler;
-    std::string actionBinding{"async"};
 };
 
 struct State
@@ -72,8 +71,6 @@ struct State
     bool hasEntry{false};
     bool hasExit{false};
     bool entryCheck{false}; /**< @c entry / ^check — posts @c CheckEvt after entry */
-    std::string entryBinding{"async"};
-    std::string exitBinding{"async"};
     std::vector<HandlerRef> onEntry;
     std::vector<HandlerRef> onExit;
     std::vector<std::string> arm;    /**< @c timeRequests to arm on entry (after handler) */
@@ -101,6 +98,15 @@ struct Document
     /** @brief Initial leaf per composite — e.g. @c Ready → @c Ready_Idle. */
     std::unordered_map<std::string, std::string> compositeInitialLeaf;
 };
+
+struct GuardExpression
+{
+    std::string cppExpression; /**< C++ expression over @c owner guard methods. */
+    std::vector<std::string> methods; /**< Called left-to-right, including repeated identifiers. */
+};
+
+/** @brief Parse the SMD Boolean guard grammar and preserve operand evaluation order. */
+[[nodiscard]] GuardExpression parseGuardExpression(std::string_view expression);
 
 class SmdParser
 {

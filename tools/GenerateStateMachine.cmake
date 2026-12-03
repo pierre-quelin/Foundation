@@ -21,7 +21,7 @@ Generate Boost.MSM sources from a @c .smd file at build time (after @c set_inc_p
 Arguments:
 
 ``smd_path``
-  Absolute path to the @c foundation-smd-4 file (required).
+  Absolute path to the @c foundation-smd-5 file (required).
 #]=======================================================================]
 
 function(foundation_add_smd_statemachine smd_path)

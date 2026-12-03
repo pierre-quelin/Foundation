@@ -1,0 +1,35 @@
+{
+  "$schema": "foundation-smd-5",
+  "machine": "GuardRuntime",
+  "genopt": {
+    "namespace": "tests::statemachine"
+  },
+  "initial": "Outer",
+  "states": [
+    {
+      "name": "Outer",
+      "initial": "Idle",
+      "events": [
+        { "event": "go", "guard": "outerChoice", "to": "Done" }
+      ],
+      "states": [
+        {
+          "name": "Idle",
+          "events": [
+            { "event": "go", "guard": "innerChoice", "to": "InnerDone" },
+            { "event": "evaluate", "action": "^check" }
+          ],
+          "guards": [
+            { "guard": "first && second", "to": "A" },
+            { "guard": "fallback", "to": "B", "else": "C", "action": "^handler" }
+          ]
+        },
+        { "name": "A" },
+        { "name": "B" },
+        { "name": "C" },
+        { "name": "InnerDone" }
+      ]
+    },
+    { "name": "Done" }
+  ]
+}

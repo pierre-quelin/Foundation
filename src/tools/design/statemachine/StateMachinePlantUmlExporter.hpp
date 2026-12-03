@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file StateMachinePlantUmlExporter.hpp
- * @brief PlantUML state diagram export from @c foundation-smd-4 documents.
+ * @brief PlantUML state diagram export from @c foundation-smd-5 documents.
  */
 #pragma once
 
