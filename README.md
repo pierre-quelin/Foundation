@@ -7,6 +7,79 @@ Foundation provides a configuration-oriented C++ framework for building applicat
 _"Rendez à César ce qui est à César, et à Jess ce qui est à Dieu"_<br>
 _Encore merci aux "Rois du désert" (1999) et à leur Dieu sans qui tout ceci n'existerait pas._
 
+### Benefits
+
+- **Clear separation:** framework orchestration stays separate from specialized behavior.
+- **Standardization and reuse:** the framework provides a common foundation designed to meet the needs common across products. Projects configure it rather than modify it, reducing product-specific variants and simplifying evolution and maintenance.
+- **Extensible architecture:** shared code can accommodate new components while preserving, as far as possible, the configuration of existing projects.
+
+### Points to consider
+
+- Configuration directly influences application behavior: validate it, and explicitly authorize the components that may be instantiated.
+- Configuration errors, missing dependencies or incompatibilities can cause runtime failures.
+- Component interactions, lifecycles and compatibility should be documented and tested.
+
+## Package documentation
+
+Foundation is organized as a tree of configuration-oriented packages. Links marked
+**Documentation** point to package-specific documentation.
+
+- [`src/`](src/)
+  - **Utilities**
+    - [`util/chrono`](src/util/chrono/) — delays, dates and clock abstractions
+    - [`util/json`](src/util/json/) — JSON support
+    - [`util/logger`](src/util/logger/) — logging infrastructure
+      - [Documentation](src/util/logger/_docs/README.md)
+      - [Desktop client: `logger_client`](https://github.com/pierre-quelin/logger_client)
+  - **Design services**
+    - [`tools/design/config`](src/tools/design/config/) — local JSON configuration, nodes and platform overlays
+      - [Documentation](src/tools/design/config/_docs/README.md)
+    - [`tools/design/factory`](src/tools/design/factory/) — configuration-driven factory and object lifecycle
+      - [Documentation](src/tools/design/factory/_docs/README.md)
+    - [`tools/design/db`](src/tools/design/db/) — database and migration abstractions
+      - [Documentation](src/tools/design/db/_docs/README.md)
+    - [`tools/design/ipc`](src/tools/design/ipc/) — event bus and communication transports
+    - [`tools/design/objkit`](src/tools/design/objkit/) — shared object services
+      - [Documentation](src/tools/design/objkit/_docs/README.md)
+    - [`tools/design/scheduler`](src/tools/design/scheduler/) — scheduling and delayed events
+    - [`tools/design/signal`](src/tools/design/signal/) — signal and slot support
+    - [`tools/design/statemachine`](src/tools/design/statemachine/) — state-machine parsing and C++ generation
+      - [Documentation](src/tools/design/statemachine/_docs/README.md)
+      - [Schema documentation](src/tools/design/statemachine/_schemas/README.md)
+      - [Desktop designer: `statemachine_designer`](https://github.com/pierre-quelin/statemachine_designer)
+    - [`tools/design/time`](src/tools/design/time/) — time requests and time managers
+  - **Operating-system services**
+    - [`tools/os/startup`](src/tools/os/startup/) — startup and logger configuration
+    - [`tools/os/sync`](src/tools/os/sync/) — mutexes and semaphores
+    - [`tools/os/thread`](src/tools/os/thread/) — threads and CPU affinity
+    - [`tools/os/timer`](src/tools/os/timer/) — timers and driven timing
+    - [`tools/os/serport`](src/tools/os/serport/) — serial-port abstraction and EventBus bridge
+    - [`tools/os/socket`](src/tools/os/socket/) — TCP and UDP sockets
+  - **Protocols**
+    - [`protocol/i2c`](src/protocol/i2c/) — I2C protocol support
+    - [`protocol/usb`](src/protocol/usb/) — USB protocol support
+  - **Hardware abstraction**
+    - [`io/adc`](src/io/adc/) — analog inputs
+    - [`io/board`](src/io/board/) — board interfaces
+    - [`io/in`](src/io/in/) — digital inputs
+    - [`io/led`](src/io/led/) — LED interfaces
+    - [`io/out`](src/io/out/) — digital outputs
+    - [`io/pwm`](src/io/pwm/) — PWM outputs
+  - **Actuators and sensors**
+    - [`actsens/solenoid`](src/actsens/solenoid/) — solenoid actuators
+  - **Drivers**
+    - [`driver/board`](src/driver/board/) — board implementations
+      - [`EsploraBoard`](src/driver/board/_EsploraBoard/)
+        - [Documentation](src/driver/board/_EsploraBoard/README.md)
+    - [`driver/chip`](src/driver/chip/) — chip implementations
+  - **Development tools**
+    - [`tools/statemachine_gen`](src/tools/statemachine_gen/) — state-machine source generator
+    - [`sample/statemachine`](src/sample/statemachine/) — state-machine example
+
+Package documentation follows `_docs/README.md` and `_docs/README.fr.md` when package
+documentation is available. The state-machine schemas are an exception: they are documented
+beside their JSON schema files.
+
 ## License
 
 This project is licensed under the **GNU Lesser General Public License v3.0** (LGPL-3.0).

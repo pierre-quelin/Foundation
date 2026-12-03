@@ -439,7 +439,7 @@ BOOST_AUTO_TEST_CASE(factory_unknown_type_throws)
 
 /**
  * Cas retenu pour addAlias : JSON de prod inchangé (InstanceOf concret), mock en test.
- * Voir src/tools/design/factory/README.md
+ * Voir src/tools/design/factory/_docs/README.md
  */
 BOOST_AUTO_TEST_CASE(factory_alias_redirects_prod_json_to_mock)
 {

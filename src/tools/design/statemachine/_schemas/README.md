@@ -1,6 +1,6 @@
-# Foundation State Machine Design Schemas
-
 **:gb: English** · [:fr: Français](README.fr.md)
+
+# Foundation State Machine Design Schemas
 
 | File | Purpose |
 |------|---------|

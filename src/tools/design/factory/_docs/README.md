@@ -1,3 +1,5 @@
+**:gb: English** · [:fr: Français](README.fr.md)
+
 # Factory (`tools::design::factory`)
 
 Configuration-driven instantiation: `InstanceOf` in the JSON → constructor
@@ -43,6 +45,85 @@ auto myIn = factory::create<io::in::IIn>(app, center->root()["MyIn"]);
 | `ApplicationServices` | Shared services (configuration, logging) — not the object parameters from the JSON |
 
 No alias is required for this flow.
+
+### Simple parameter reading
+
+Simple parameters belong to the object node and are read directly by the constructor. They are
+not factory dependencies or registered `IObject` instances.
+
+```json
+"Worker": {
+  "InstanceOf": "app::Worker",
+  "Enabled": true,
+  "Retries": 3,
+  "Address": 116,
+  "Name": "worker",
+  "TransferTimeout": "250ms"
+}
+```
+
+```cpp
+const bool enabled = node["Enabled"].value<bool>();
+const int retries = node["Retries"].value<int>();
+const unsigned address = node["Address"].value<unsigned int>();
+const std::string name = node["Name"].value<std::string>();
+const util::chrono::Delay timeout =
+    node["TransferTimeout"].value<util::chrono::Delay>();
+```
+
+Supported direct value types include `std::string`, `bool`, `int`, `unsigned int`, `std::uint8_t`,
+`double`, and `util::chrono::Delay`. Use `value<T>()` when the parameter is required. Use
+`value_or("Key", defaultValue)` for an optional parameter:
+
+```cpp
+const bool enabled =
+    node.value_or("Enabled", true);
+const Delay timeout =
+    node.value_or("TransferTimeout", 250_ms);
+```
+
+When `Key` is absent, `value_or` returns `defaultValue` without modifying the JSON. An existing
+value is converted to the requested C++ type. If it has the wrong type or cannot be parsed, its
+reading throws an error (it does not silently fall back).
+
+`node.at("A/B")` navigates to a descendant and `node["Key"]` accesses one child of the current
+object. Runtime values can be updated on the selected node with `node["Key"].set_value(value)`.
+
+#### Delays
+
+A JSON delay is a string containing an unsigned integer immediately followed by a supported unit:
+
+| JSON | Meaning |
+|------|---------|
+| `"250ns"` | 250 nanoseconds |
+| `"20us"` | 20 microseconds |
+| `"250ms"` | 250 milliseconds |
+| `"5s"` | 5 seconds |
+| `"2min"` | 2 minutes |
+| `"1h"` | 1 hour |
+
+```json
+"TransferTimeout": "250ms",
+"PowerReductionDelay": "2s",
+"SynchronizeTimeout": "30s"
+```
+
+```cpp
+using namespace util::chrono::literals;
+
+const Delay timeout =
+    node.value_or("TransferTimeout", 250_ms);
+const Delay total =
+    node.value_or("PowerReductionDelay", 2_s);
+const std::chrono::nanoseconds ns =
+    timeout.toNanoseconds();
+```
+
+Foundation code prefers the `Delay` literals `250_ms` and `2_s`; the `std::chrono` literals are
+accepted by `Delay` but the Foundation literals avoid ambiguity. Decimal values, signs, spaces,
+and unknown suffixes are not accepted by `Delay::parse`. When a `Delay` is saved by
+`Node::set_value`, its JSON representation is normalized to milliseconds, for example
+`250ms`.
 
 ## `Objects` model + wiring (application wiring)
 
