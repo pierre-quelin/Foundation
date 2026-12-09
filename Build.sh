@@ -6,6 +6,7 @@ _CHECK=0
 _CLEAN=0
 _DOC=0
 _UTEST=0
+_COVERAGE=0
 _PAUSE=0
 
 end()
@@ -32,6 +33,7 @@ if [ $# -eq 0 ] ; then
    echo "[3] - check   (run cppcheck)"
    echo "[4] - doc     (generate Doxygen documentation)"
    echo "[5] - utest   (build and run unit tests)"
+   echo "[6] - coverage (build and run unit tests with coverage)"
    echo "[9] - clean"
    echo
    echo "[0] - Quit"
@@ -46,6 +48,7 @@ if [ $# -eq 0 ] ; then
       "3")  _CHECK=1; echo "check";;
       "4")  _DOC=1; echo "doc";;
       "5")  _UTEST=1; echo "utest";;
+      "6")  _COVERAGE=1; echo "coverage";;
       "9")  _CLEAN=1; echo "clean";;
       "")   _FETCH=1; _GEN=1; echo "all" ;;
       *)    echo "$_USRINPUT -> Bad choice -> Bye"; end $_PAUSE;;
@@ -59,9 +62,10 @@ else
          "fetch") _FETCH=1; echo "fetch";;
          "gen")   _GEN=1; echo "gen";;
          "check") _CHECK=1; echo "check";;
-         "doc")   _DOC=1; echo "doc";;
-         "utest")  _UTEST=1; echo "utest";;
-         "clean") _CLEAN=1; echo "clean";;
+         "doc")      _DOC=1; echo "doc";;
+         "utest")    _UTEST=1; echo "utest";;
+         "coverage") _COVERAGE=1; echo "coverage";;
+         "clean")    _CLEAN=1; echo "clean";;
          "all")   _FETCH=1; _GEN=1; echo "all" ;;
          *)       echo "$_USRINPUT -> Bad choice -> Bye"; end $_PAUSE;;
       esac
@@ -154,6 +158,21 @@ if [ $_UTEST -eq 1 ] ; then
       ${0%/*}/tools/Build_UTest.sh
       if [ $? -ne 0 ] ; then
          echo "Build_UTest.sh failed !"
+         end $_PAUSE 1
+      fi
+   }
+   fi
+}
+fi
+
+# ===================== Coverage ===============================================
+if [ $_COVERAGE -eq 1 ] ; then
+{
+   if [ -f ${0%/*}/tools/Build_Coverage.sh ] ; then
+   {
+      ${0%/*}/tools/Build_Coverage.sh
+      if [ $? -ne 0 ] ; then
+         echo "Build_Coverage.sh failed !"
          end $_PAUSE 1
       fi
    }

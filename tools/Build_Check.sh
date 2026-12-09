@@ -22,32 +22,48 @@ if [ -f "${0%/*}/../Description.xml" ] ; then
    $_PY "${0%/*}/Dependencies.py" -d "${0%/*}/../Description.xml" check || exit 1
 fi
 
-# Construction de l'application
-if [ ! -d ${0%/*}/../build ] ; then
-{
-   echo "mkdir ${0%/*}/../build"
-   mkdir ${0%/*}/../build
-}
-fi
-if [ ! -d ${0%/*}/../dist ] ; then
-{
-   echo "mkdir ${0%/*}/../dist"
-   mkdir ${0%/*}/../dist
-}
-fi
+ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
+BUILD_DIR="${ROOT_DIR}/build"
+DIST_DIR="${ROOT_DIR}/dist"
+REPORT_DIR="${ROOT_DIR}/build-check"
 
-cd ${0%/*}/../build
+mkdir -p "${BUILD_DIR}" "${DIST_DIR}" "${REPORT_DIR}" || exit 1
+
+cd "${BUILD_DIR}" || exit 1
 
 ${CMAKE} -G "Unix Makefiles" ..
 if [ $? -ne 0 ]; then
    exit 1;
 fi
 
-cd ../${0%/*}
+cd "${ROOT_DIR}" || exit 1
 
-cppcheck -j`nproc` --std=c++17 ../src \
-   -I../build/include \
-   --enable=all --suppress=missingIncludeSystem --inconclusive --xml --xml-version=2 2> ../dist/cppcheck-result.xml
+cppcheck -j"$(nproc)" --std=c++17 src \
+   -Ibuild/include \
+   --enable=all --suppress=missingIncludeSystem --inconclusive \
+   --checkers-report="${REPORT_DIR}/checkers-report.txt" \
+   --xml --xml-version=2 2> "${DIST_DIR}/cppcheck-result.xml"
 if [ $? -ne 0 ]; then
    exit 1;
+fi
+
+if command -v cppcheck-htmlreport >/dev/null 2>&1 ; then
+   cppcheck-htmlreport \
+      --title="Foundation" \
+      --file="${DIST_DIR}/cppcheck-result.xml" \
+      --checkers-report-file="${REPORT_DIR}/checkers-report.txt" \
+      --report-dir="${REPORT_DIR}" \
+      --source-dir="${ROOT_DIR}"
+   if [ $? -ne 0 ]; then
+      exit 1;
+   fi
+   echo "Cppcheck HTML report written to: ${REPORT_DIR}/index.html"
+else
+   echo "[WARN] cppcheck-htmlreport not found in PATH; skipping HTML report" >&2
+fi
+
+if command -v python3 >/dev/null 2>&1 && [ -f "${ROOT_DIR}/tools/CppcheckSummary.py" ] ; then
+   python3 "${ROOT_DIR}/tools/CppcheckSummary.py" \
+      --xml "${DIST_DIR}/cppcheck-result.xml" \
+      --root "${ROOT_DIR}" || exit 1
 fi

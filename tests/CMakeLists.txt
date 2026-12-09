@@ -138,6 +138,11 @@ elseif(WIN32)
     endif()
 endif()
 
+if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(foundation_utests PRIVATE --coverage -O0 -g)
+    target_link_options(foundation_utests PRIVATE --coverage)
+endif()
+
 add_test(NAME foundation_utests COMMAND foundation_utests)
 
 # Runtime libusb: MSVC → DLL installée dans dist/ via Fetchlibusb (pas de copie locale).
