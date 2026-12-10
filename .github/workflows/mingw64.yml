@@ -36,7 +36,7 @@ jobs:
           choco install -y msys2
           set "PATH=C:\msys64\ucrt64\bin;%PATH%"
           C:\msys64\usr\bin\bash.exe -lc "pacman -Syu --noconfirm"
-          C:\msys64\usr\bin\bash.exe -lc "pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-gcc make clang mingw-w64-ucrt-x86_64-clang-tools-extra"
+          C:\msys64\usr\bin\bash.exe -lc "pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make clang mingw-w64-ucrt-x86_64-clang-tools-extra"
 
       - name: Fetch and compile the application
         shell: cmd
