@@ -40,7 +40,7 @@ public:
              std::shared_ptr<scheduler::EventScheduler> scheduler);
 
     /** @brief Factory constructor — builds transport from @c Transport or Broker/Tls fields. */
-    EventBus(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    EventBus(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
 
     ~EventBus() override;
 

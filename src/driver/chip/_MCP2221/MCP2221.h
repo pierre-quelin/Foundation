@@ -49,7 +49,7 @@ class MCP2221 final : public tools::design::factory::IObject, public protocol::i
 public:
     ~MCP2221() override;
     MCP2221(tools::design::ApplicationServices& app,
-            tools::design::config::Node node);
+            const tools::design::config::Node& node);
     MCP2221(const MCP2221&)            = delete;
     MCP2221& operator=(const MCP2221&) = delete;
     MCP2221(MCP2221&&)                 = delete;

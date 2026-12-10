@@ -152,9 +152,15 @@ if ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+")
 endif()
 
 ################################################################################
-# Unit tests
+# Unit tests & coverage
 ################################################################################
 option(BUILD_TESTING "Build unit tests" ON)
+option(ENABLE_COVERAGE "Enable GCC/Clang code coverage instrumentation" OFF)
+
+if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(foundation PRIVATE --coverage -O0 -g)
+    target_link_options(foundation PRIVATE --coverage)
+endif()
 
 if(BUILD_TESTING)
     enable_testing()

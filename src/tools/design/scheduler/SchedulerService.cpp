@@ -175,7 +175,7 @@ std::shared_ptr<EventScheduler> SchedulerService::acquireExclusive(
     std::string name,
     tools::os::thread::ThreadPriority priority,
     tools::os::thread::SchedulingPolicy policy,
-    tools::os::thread::CpuAffinity affinity,
+    const tools::os::thread::CpuAffinity& affinity,
     std::size_t maxPending)
 {
     using tools::os::thread::SchedulingPolicy;

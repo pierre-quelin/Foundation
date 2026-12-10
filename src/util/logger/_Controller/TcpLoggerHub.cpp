@@ -155,7 +155,7 @@ void TcpLoggerHub::stop()
         std::lock_guard<std::mutex> lock(_sessionsMutex);
         sessions.swap(_sessions);
     }
-    for (auto& session : sessions)
+    for (const auto& session : sessions)
     {
         if (session)
         {
@@ -175,7 +175,7 @@ void TcpLoggerHub::stop()
         _commandAcceptThread.reset();
     }
 
-    for (auto& session : sessions)
+    for (const auto& session : sessions)
     {
         if (session && session->thread)
         {
@@ -331,7 +331,7 @@ void TcpLoggerHub::reapSessions()
         }
     }
 
-    for (auto& session : finished)
+    for (const auto& session : finished)
     {
         if (session->thread)
         {
@@ -363,7 +363,7 @@ void TcpLoggerHub::broadcast(const char* data, std::size_t size)
         }
     }
 
-    for (auto& session : sessions)
+    for (const auto& session : sessions)
     {
         std::lock_guard<std::mutex> lock(session->writeMutex);
         if (!session->socket.sendAll(payload))

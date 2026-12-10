@@ -39,11 +39,11 @@ namespace tools::design::factory
     return creator(app, node);
 }
 
-[[nodiscard]] inline CreatedObject createFromNode(ApplicationServices& app, config::Node node)
+[[nodiscard]] inline CreatedObject createFromNode(ApplicationServices& app, const config::Node& node)
 {
     config::PlatformResolvedNode resolved(node, app.platformName);
-    const config::Node effective = resolved.get();
-    const std::string name       = instanceOfName(effective);
+    config::Node effective = resolved.get();
+    const std::string name = instanceOfName(effective);
     return createUntyped(app, effective, name);
 }
 

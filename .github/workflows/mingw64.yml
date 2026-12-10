@@ -18,10 +18,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.x'
 
@@ -36,7 +36,7 @@ jobs:
           choco install -y msys2
           set "PATH=C:\msys64\ucrt64\bin;%PATH%"
           C:\msys64\usr\bin\bash.exe -lc "pacman -Syu --noconfirm"
-          C:\msys64\usr\bin\bash.exe -lc "pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-g++ make clang clang-tools-extra"
+          C:\msys64\usr\bin\bash.exe -lc "pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make clang mingw-w64-ucrt-x86_64-clang-tools-extra mingw-w64-ucrt-x86_64-libusb"
 
       - name: Fetch and compile the application
         shell: cmd
@@ -56,7 +56,7 @@ jobs:
 
       - name: Publish successful artifact
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: foundation-mingw64-ucrt-dist
           path: dist/

@@ -19,6 +19,14 @@ if [ -d "${0%/*}/../build" ] ; then
     echo "Deleting ${0%/*}/../build"
     rm -rf "${0%/*}/../build"
 fi
+if [ -d "${0%/*}/../build-cov" ] ; then
+    echo "Deleting ${0%/*}/../build-cov"
+    rm -rf "${0%/*}/../build-cov"
+fi
+if [ -d "${0%/*}/../build-check" ] ; then
+    echo "Deleting ${0%/*}/../build-check"
+    rm -rf "${0%/*}/../build-check"
+fi
 if [ -d "${0%/*}/../dist" ] ; then
     echo "Deleting ${0%/*}/../dist"
     rm -rf "${0%/*}/../dist"

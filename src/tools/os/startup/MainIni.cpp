@@ -70,7 +70,7 @@ namespace
     std::string part;
     while (std::getline(iss, part, ','))
     {
-        auto token = trim(std::move(part));
+        auto token = trim(part);
         if (!token.empty())
         {
             tokens.push_back(std::move(token));

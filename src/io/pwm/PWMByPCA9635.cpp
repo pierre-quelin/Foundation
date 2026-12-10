@@ -32,7 +32,7 @@ PWMByPCA9635::PWMByPCA9635(const shared_ptr<PCA9635> device,
 {
 }
 
-PWMByPCA9635::PWMByPCA9635(ApplicationServices& app, Node node) :
+PWMByPCA9635::PWMByPCA9635(ApplicationServices& app, const Node& node) :
     PWMByPCA9635(obtain<PCA9635>(app, node, "PCA9635"), node.at("Led").as<PCA9635::Led>())
 {
 }

@@ -50,9 +50,9 @@ namespace tools::design::scheduler
 class EventScheduler : public tools::design::factory::IObject, public tools::os::thread::Thread
 {
 public:
-    explicit EventScheduler(std::size_t maxPending = 256, std::string name = "EventScheduler");
+    explicit EventScheduler(std::size_t maxPending = 256, const std::string& name = "EventScheduler");
     EventScheduler(tools::design::ApplicationServices& app,
-                   tools::design::config::Node node);
+                   const tools::design::config::Node& node);
     ~EventScheduler() override;
 
     EventScheduler(const EventScheduler&)            = delete;

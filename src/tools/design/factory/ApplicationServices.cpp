@@ -91,7 +91,7 @@ void requireTimer(const TimerPtr& timer)
 
 } // namespace
 
-util::logger::Logger ApplicationServices::logger(config::Node node) const
+util::logger::Logger ApplicationServices::logger(const config::Node& node) const
 {
     requireLogs(logs);
     const std::string base    = config::instanceName(node.path());
@@ -99,7 +99,7 @@ util::logger::Logger ApplicationServices::logger(config::Node node) const
     return logger(channel, node);
 }
 
-util::logger::Logger ApplicationServices::logger(std::string_view channel, config::Node levelSource) const
+util::logger::Logger ApplicationServices::logger(std::string_view channel, const config::Node& levelSource) const
 {
     requireLogs(logs);
     util::logger::Logger result{logs, std::string{channel}};
@@ -116,7 +116,7 @@ std::shared_ptr<util::logger::Logger> ApplicationServices::loggerFor(std::string
     return std::make_shared<util::logger::Logger>(logs, std::string{channel});
 }
 
-std::shared_ptr<util::logger::Logger> ApplicationServices::loggerPtr(config::Node node) const
+std::shared_ptr<util::logger::Logger> ApplicationServices::loggerPtr(const config::Node& node) const
 {
     requireLogs(logs);
     const std::string base    = config::instanceName(node.path());
@@ -125,7 +125,7 @@ std::shared_ptr<util::logger::Logger> ApplicationServices::loggerPtr(config::Nod
 }
 
 std::shared_ptr<util::logger::Logger> ApplicationServices::loggerPtr(std::string_view channel,
-                                                                     config::Node levelSource) const
+                                                                     const config::Node& levelSource) const
 {
     requireLogs(logs);
     auto result = std::make_shared<util::logger::Logger>(logs, std::string{channel});
@@ -182,12 +182,12 @@ config::Node ApplicationServices::resolveReference(std::string_view reference) c
     return config::resolveReference(root(), reference);
 }
 
-config::Node ApplicationServices::follow(config::Node node, std::string_view key) const
+config::Node ApplicationServices::follow(const config::Node& node, std::string_view key) const
 {
     return config::follow(root(), node, key);
 }
 
-config::Node ApplicationServices::resolveNamed(config::Node node, std::string_view name) const
+config::Node ApplicationServices::resolveNamed(const config::Node& node, std::string_view name) const
 {
     return config::resolveNamed(root(), node, name);
 }

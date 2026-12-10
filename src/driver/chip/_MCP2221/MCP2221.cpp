@@ -104,7 +104,7 @@ const array<array<MCP2221::Assignment, 10>, 4> MCP2221::_pinMode2Assign{
         /* GP3 */ {{Assignment::GPIO, Assignment::ALT_FUNC_0, Assignment::ALT_FUNC_1, Assignment::DEDICATED_FUNC, Assignment::UNKNOWN,        Assignment::UNKNOWN,        Assignment::UNKNOWN,        Assignment::UNKNOWN,    Assignment::UNKNOWN,    Assignment::UNKNOWN}},
     }};
 
-MCP2221::MCP2221(ApplicationServices& app, config::Node node) :
+MCP2221::MCP2221(ApplicationServices& app, const config::Node& node) :
     MCP2221(defaultUsbId(), app.loggerPtr(node))
 {
 }

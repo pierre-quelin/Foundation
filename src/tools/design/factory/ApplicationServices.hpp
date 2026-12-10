@@ -84,12 +84,12 @@ struct ApplicationServices
      *
      * Applies optional @c LogLevel on the node.
      */
-    [[nodiscard]] util::logger::Logger logger(config::Node node) const;
+    [[nodiscard]] util::logger::Logger logger(const config::Node& node) const;
 
     /**
      * @brief Named channel logger; optional @c LogLevel read from @p levelSource when present.
      */
-    [[nodiscard]] util::logger::Logger logger(std::string_view channel, config::Node levelSource) const;
+    [[nodiscard]] util::logger::Logger logger(std::string_view channel, const config::Node& levelSource) const;
 
     /** Channel logger for boot / ad-hoc code without a config node. */
     [[nodiscard]] std::shared_ptr<util::logger::Logger> loggerFor(std::string_view channel) const;
@@ -97,11 +97,11 @@ struct ApplicationServices
     /**
      * @brief Shared logger named from @c config::instanceName (unique on collision).
      */
-    [[nodiscard]] std::shared_ptr<util::logger::Logger> loggerPtr(config::Node node) const;
+    [[nodiscard]] std::shared_ptr<util::logger::Logger> loggerPtr(const config::Node& node) const;
 
     /** Shared named logger; optional @c LogLevel from @p levelSource. */
     [[nodiscard]] std::shared_ptr<util::logger::Logger> loggerPtr(std::string_view channel,
-                                                                  config::Node levelSource) const;
+                                                                  const config::Node& levelSource) const;
 
     [[nodiscard]] time::ITimeManager& timeManagerService() const;
 
@@ -119,10 +119,10 @@ struct ApplicationServices
     [[nodiscard]] config::Node resolveReference(std::string_view reference) const;
 
     /** @see config::follow */
-    [[nodiscard]] config::Node follow(config::Node node, std::string_view key) const;
+    [[nodiscard]] config::Node follow(const config::Node& node, std::string_view key) const;
 
     /** @see config::resolveNamed */
-    [[nodiscard]] config::Node resolveNamed(config::Node node, std::string_view name) const;
+    [[nodiscard]] config::Node resolveNamed(const config::Node& node, std::string_view name) const;
 };
 
 void install(ApplicationServices services);
