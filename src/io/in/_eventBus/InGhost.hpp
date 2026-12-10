@@ -36,7 +36,7 @@ class InGhost : public tools::design::factory::IObject,
                 public tools::design::factory::ILaunchable
 {
 public:
-    InGhost(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    InGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
 
     ~InGhost() override;
 

@@ -74,7 +74,7 @@ mqtt::connect_options buildConnectOptions(const MqttTransportOptions& options,
 
 } // namespace
 
-[[nodiscard]] MqttTransportOptions optionsFromNode(config::Node node)
+[[nodiscard]] MqttTransportOptions optionsFromNode(const config::Node& node)
 {
     MqttTransportOptions opt;
     opt.brokerUri = node.value_or("Broker", std::string{"tcp://127.0.0.1:1883"});
@@ -126,7 +126,7 @@ TransportByMqtt::TransportByMqtt(MqttTransportOptions options) : _options(std::m
     }
 }
 
-TransportByMqtt::TransportByMqtt(ApplicationServices& app, config::Node node) : TransportByMqtt(optionsFromNode(std::move(node)))
+TransportByMqtt::TransportByMqtt(ApplicationServices& app, const config::Node& node) : TransportByMqtt(optionsFromNode(node))
 {
     (void)app;
 }
@@ -419,7 +419,6 @@ void TransportByMqtt::unsubscribe(SubscriptionId id)
 {
     std::string filter;
     mqtt::async_client* client = nullptr;
-    bool lastForFilter         = true;
     {
         std::lock_guard<std::mutex> lock(_mutex);
         const auto it = _subs.find(id);
@@ -429,6 +428,7 @@ void TransportByMqtt::unsubscribe(SubscriptionId id)
         }
         filter = it->second.filter;
         _subs.erase(it);
+        bool lastForFilter = true;
         for (const auto& entry : _subs)
         {
             if (entry.second.filter == filter)

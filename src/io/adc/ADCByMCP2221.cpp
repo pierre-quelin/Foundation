@@ -33,7 +33,7 @@ ADCByMCP2221::ADCByMCP2221(const shared_ptr<MCP2221> device,
                                    { refreshValues(adcDatas); });
 }
 
-ADCByMCP2221::ADCByMCP2221(ApplicationServices& app, Node node) :
+ADCByMCP2221::ADCByMCP2221(ApplicationServices& app, const Node& node) :
     ADCByMCP2221(obtain<MCP2221>(app, node, "MCP2221"), node.at("GPPin").as<MCP2221::GPPin>())
 {
 }
@@ -59,7 +59,7 @@ int ADCByMCP2221::get(double& value) const
     return 0;
 }
 
-int ADCByMCP2221::refreshValues(std::array<unsigned int, 3>& adcDatas)
+int ADCByMCP2221::refreshValues(const std::array<unsigned int, 3>& adcDatas)
 {
     unsigned int value = adcDatas[static_cast<int>(_gpPin) - 1];
 

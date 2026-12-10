@@ -48,7 +48,7 @@ public:
 
     [[nodiscard]] ApplicationServices& services() const noexcept { return _app; }
 
-    [[nodiscard]] config::Node config() const noexcept { return _config; }
+    [[nodiscard]] const config::Node& config() const noexcept { return _config; }
 
     /** @brief Last segment of @c config().path() — instance name from configuration. */
     [[nodiscard]] std::string shortName() const;

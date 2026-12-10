@@ -33,9 +33,9 @@ class SerportBridge : public tools::design::factory::IObject,
                       public tools::design::factory::ILaunchable
 {
 public:
-    SerportBridge(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    SerportBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     SerportBridge(tools::design::ApplicationServices& app,
-                  tools::design::config::Node node,
+                  const tools::design::config::Node& node,
                   std::shared_ptr<ISerport> instance);
 
     ~SerportBridge() override;

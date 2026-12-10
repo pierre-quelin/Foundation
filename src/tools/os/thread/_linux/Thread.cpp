@@ -79,9 +79,15 @@ Thread::Thread(std::function<void()> fn, std::string name) : _fn(std::move(fn)),
 
 Thread::~Thread()
 {
-    if (_started.load() && !_joined.load())
+    try
     {
-        join();
+        if (_started.load() && !_joined.load())
+        {
+            join();
+        }
+    }
+    catch (...)
+    {
     }
 }
 

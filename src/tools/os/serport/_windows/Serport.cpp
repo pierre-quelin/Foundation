@@ -26,11 +26,10 @@ static const std::string RxPrefix("R ");
 /**
  * Constructor
  */
-Serport::Serport(const std::string& portname) :
-        _portName(portname),
+Serport::Serport(const std::string& deviceName) :
+        _portName(deviceName),
         _bPortReady(false), _hComm(NULL), _readEvent(NULL), _writeEvent(NULL), _canceledRead(false), _canceledWrite(false)
 {
-    string cfgParamName;
     BitRate bitRate   = Serport::BitRate::BITRATE_9600;
     Parity parity     = Serport::Parity::PARITY_NONE;
     DataBit dataBit   = Serport::DataBit::DATABIT_8;
@@ -750,7 +749,7 @@ LinePairMode parseLinePairMode(const std::string& s)
 }
 } // namespace
 
-Serport::Serport(ApplicationServices& app, Node node) :
+Serport::Serport(ApplicationServices& app, const Node& node) :
     Serport(node.at("DeviceName").value<std::string>())
 {
     (void)app;

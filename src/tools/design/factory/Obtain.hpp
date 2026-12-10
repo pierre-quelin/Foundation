@@ -52,10 +52,10 @@ inline void ensureInstances(ApplicationServices& app)
     return key;
 }
 
-inline void maybeAttachBridge(ApplicationServices& app, config::Node node)
+inline void maybeAttachBridge(ApplicationServices& app, const config::Node& node)
 {
     config::PlatformResolvedNode resolved(node, app.platformName);
-    const config::Node effective = resolved.get();
+    config::Node effective       = resolved.get();
     const std::string typeName   = bridgedTypeName(effective);
     if (typeName.empty())
     {
@@ -88,7 +88,7 @@ inline void maybeAttachBridge(ApplicationServices& app, config::Node node)
  * Throws if an instance is already registered at that path.
  */
 template <typename T>
-[[nodiscard]] std::shared_ptr<T> createShared(ApplicationServices& app, config::Node node)
+[[nodiscard]] std::shared_ptr<T> createShared(ApplicationServices& app, const config::Node& node)
 {
     ensureInstances(app);
     const std::string key = config::instancePath(node.path());

@@ -337,7 +337,7 @@ public:
         detail::ValueTraits<T>::set(*_json, std::move(value));
     }
 
-    [[nodiscard]] std::string path() const noexcept { return _path; }
+    [[nodiscard]] const std::string& path() const noexcept { return _path; }
 
     /** @brief Deep copy of the underlying JSON (for ephemeral Platform merge, etc.). */
     [[nodiscard]] util::json::Json toJson() const;

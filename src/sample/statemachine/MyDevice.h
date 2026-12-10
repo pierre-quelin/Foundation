@@ -72,7 +72,7 @@ public:
 
     MyDevice(tools::design::ApplicationServices& app, tools::design::config::Node node);
 
-    ~MyDevice();
+    ~MyDevice() override;
 
     void transfer();
     void reset();

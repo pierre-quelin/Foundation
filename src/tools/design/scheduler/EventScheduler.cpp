@@ -20,12 +20,12 @@
 namespace tools::design::scheduler
 {
 
-EventScheduler::EventScheduler(std::size_t maxPending, std::string name) : _maxPending(maxPending)
+EventScheduler::EventScheduler(std::size_t maxPending, const std::string& name) : _maxPending(maxPending)
 {
     setName(name);
 }
 
-EventScheduler::EventScheduler(ApplicationServices& app, config::Node node) : _maxPending(node.contains("MaxEventCount") ? node["MaxEventCount"].value<unsigned int>()
+EventScheduler::EventScheduler(ApplicationServices& app, const config::Node& node) : _maxPending(node.contains("MaxEventCount") ? node["MaxEventCount"].value<unsigned int>()
                                                                                                                          : 256u)
 {
     (void)app;

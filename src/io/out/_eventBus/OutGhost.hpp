@@ -36,7 +36,7 @@ class OutGhost : public tools::design::factory::IObject,
                  public tools::design::factory::ILaunchable
 {
 public:
-    OutGhost(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    OutGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
 
     ~OutGhost() override;
 

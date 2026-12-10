@@ -46,7 +46,7 @@ OutByMCP2221::OutByMCP2221(const shared_ptr<MCP2221> device,
 {
 }
 
-OutByMCP2221::OutByMCP2221(ApplicationServices& app, Node node) :
+OutByMCP2221::OutByMCP2221(ApplicationServices& app, const Node& node) :
     OutByMCP2221(obtain<MCP2221>(app, node, "MCP2221"), readGpPins(node))
 {
 }

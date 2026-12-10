@@ -186,15 +186,15 @@ void Timer::body()
 
     while (!_quit.load())
     {
-        util::chrono::Delay period{std::chrono::nanoseconds{0}};
+        util::chrono::Delay interval{std::chrono::nanoseconds{0}};
         util::chrono::Delay periodOverflow{std::chrono::nanoseconds{0}};
         {
             const std::lock_guard lock(_mutex);
-            period         = _period;
+            interval       = _period;
             periodOverflow = _periodOverflow;
         }
 
-        deadlineNs += period.toNanoseconds();
+        deadlineNs += interval.toNanoseconds();
         waitUntilQpc(deadlineNs);
 
         const std::chrono::nanoseconds currentNs = qpcNow();

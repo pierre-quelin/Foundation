@@ -62,7 +62,7 @@ RGBWLedByPCA9633::RGBWLedByPCA9633(const shared_ptr<PCA9633> device,
     }
 }
 
-RGBWLedByPCA9633::RGBWLedByPCA9633(ApplicationServices& app, Node node) :
+RGBWLedByPCA9633::RGBWLedByPCA9633(ApplicationServices& app, const Node& node) :
     RGBWLedByPCA9633(obtain<PCA9633>(app, node, "PCA9633"), readRgbwMapping(node))
 {
 }

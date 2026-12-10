@@ -34,7 +34,7 @@ class TransportByMqtt : public tools::design::factory::IObject, public ITranspor
 {
 public:
     explicit TransportByMqtt(MqttTransportOptions options);
-    TransportByMqtt(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    TransportByMqtt(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~TransportByMqtt() override;
 
     TransportByMqtt(const TransportByMqtt&)            = delete;
@@ -64,7 +64,7 @@ private:
                    const std::string& payload,
                    bool retained);
     void onConnected();
-    void onConnectionLost();
+    static void onConnectionLost();
 
     MqttTransportOptions _options;
     mutable std::mutex _mutex;

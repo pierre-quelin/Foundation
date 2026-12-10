@@ -32,9 +32,9 @@ class InBridge : public tools::design::factory::IObject,
                  public tools::design::factory::ILaunchable
 {
 public:
-    InBridge(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    InBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     InBridge(tools::design::ApplicationServices& app,
-             tools::design::config::Node node,
+             const tools::design::config::Node& node,
              std::shared_ptr<IIn> instance);
 
     ~InBridge() override;

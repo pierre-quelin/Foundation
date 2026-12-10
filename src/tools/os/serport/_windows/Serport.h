@@ -50,7 +50,7 @@ class Serport : public tools::design::factory::IObject, public ISerport
 {
 public:
     virtual ~Serport();
-    Serport(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    Serport(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     Serport(const Serport&)            = delete;
     Serport& operator=(const Serport&) = delete;
     Serport(Serport&&)                 = delete;

@@ -36,7 +36,7 @@ class PWMByPCA9633 : public tools::design::factory::IObject, public IPWM
 public:
     ~PWMByPCA9633() override;
     PWMByPCA9633(tools::design::ApplicationServices& app,
-                 tools::design::config::Node node);
+                 const tools::design::config::Node& node);
     PWMByPCA9633(const PWMByPCA9633&)            = delete;
     PWMByPCA9633& operator=(const PWMByPCA9633&) = delete;
     PWMByPCA9633(PWMByPCA9633&&)                 = delete;

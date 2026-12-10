@@ -34,7 +34,7 @@ namespace tools::design::ipc
  * Applies optional @c Platform merge. Reads optional @c ExpectedPlatforms (string array) and
  * @c SynchronizeTimeout (Delay, default 30s).
  */
-inline void wireEventBus(ApplicationServices& app, config::Node node)
+inline void wireEventBus(ApplicationServices& app, const config::Node& node)
 {
     config::PlatformResolvedNode resolved(node, app.platformName);
     const config::Node effective = resolved.get();

@@ -37,7 +37,7 @@ class OutByPCA9635 : public tools::design::factory::IObject, public IOut
 public:
     ~OutByPCA9635() override;
     OutByPCA9635(tools::design::ApplicationServices& app,
-                 tools::design::config::Node node);
+                 const tools::design::config::Node& node);
     OutByPCA9635(const OutByPCA9635&)            = delete;
     OutByPCA9635& operator=(const OutByPCA9635&) = delete;
     OutByPCA9635(OutByPCA9635&&)                 = delete;

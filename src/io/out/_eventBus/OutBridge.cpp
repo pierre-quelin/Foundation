@@ -57,12 +57,12 @@ namespace
 
 } // namespace
 
-OutBridge::OutBridge(tools::design::ApplicationServices& app, tools::design::config::Node node) : OutBridge(app, node, requireBridgedInstance(app, node))
+OutBridge::OutBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node) : OutBridge(app, node, requireBridgedInstance(app, node))
 {
 }
 
 OutBridge::OutBridge(tools::design::ApplicationServices& app,
-                     tools::design::config::Node node,
+                     const tools::design::config::Node& node,
                      std::shared_ptr<IOut> instance) : _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), bridgeObjectName(node)), _ownedInstance(std::move(instance)), _instance(*_ownedInstance)
 {
 }

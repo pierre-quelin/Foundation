@@ -604,7 +604,7 @@ LinePairMode parseLinePairMode(const std::string& s)
 }
 } // namespace
 
-Serport::Serport(ApplicationServices& app, Node node) :
+Serport::Serport(ApplicationServices& app, const Node& node) :
     Serport(node.at("DeviceName").value<std::string>())
 {
     (void)app;

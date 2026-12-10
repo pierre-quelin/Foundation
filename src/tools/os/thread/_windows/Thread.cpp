@@ -95,11 +95,17 @@ Thread::Thread(std::function<void()> fn, std::string name) : _fn(std::move(fn)),
 
 Thread::~Thread()
 {
-    ensureJoined();
-    if (_handle != nullptr)
+    try
     {
-        CloseHandle(static_cast<HANDLE>(_handle));
-        _handle = nullptr;
+        ensureJoined();
+        if (_handle != nullptr)
+        {
+            CloseHandle(static_cast<HANDLE>(_handle));
+            _handle = nullptr;
+        }
+    }
+    catch (...)
+    {
     }
 }
 

@@ -44,9 +44,9 @@ enum class TimeRequestStatus
 class TimeRequest
 {
 public:
-    TimeRequest(util::chrono::Delay delay = util::chrono::Delay{std::chrono::seconds{0}},
-                bool retriggerable        = false,
-                std::string name          = "");
+    explicit TimeRequest(util::chrono::Delay delay = util::chrono::Delay{std::chrono::seconds{0}},
+                         bool retriggerable        = false,
+                         std::string name          = "");
 
     ~TimeRequest();
 

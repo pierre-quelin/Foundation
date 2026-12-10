@@ -57,8 +57,8 @@ public:
     [[nodiscard]] std::shared_ptr<EventScheduler> acquireExclusive(
         std::string name,
         tools::os::thread::ThreadPriority priority = tools::os::thread::ThreadPriority::Normal,
-        tools::os::thread::SchedulingPolicy policy = tools::os::thread::SchedulingPolicy::Other,
-        tools::os::thread::CpuAffinity affinity    = tools::os::thread::CpuAffinity::any(),
+        tools::os::thread::SchedulingPolicy policy    = tools::os::thread::SchedulingPolicy::Other,
+        const tools::os::thread::CpuAffinity& affinity = tools::os::thread::CpuAffinity::any(),
         std::size_t maxPending                     = 256);
 
     [[nodiscard]] std::size_t sharedCount() const noexcept { return _shared.size(); }

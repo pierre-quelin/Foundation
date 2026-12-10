@@ -49,3 +49,8 @@ gcovr \
 echo "Coverage reports written to:"
 echo "  HTML: ${COV_DIR}/coverage.html"
 echo "  XML : ${COV_DIR}/coverage.xml"
+
+if command -v python3 >/dev/null 2>&1 && [ -f "${ROOT_DIR}/tools/CoverageSummary.py" ] ; then
+   python3 -B "${ROOT_DIR}/tools/CoverageSummary.py" \
+      --xml "${COV_DIR}/coverage.xml" || exit 1
+fi

@@ -118,7 +118,7 @@ constexpr const char* KindPub = "pub";
 }
 
 [[nodiscard]] std::shared_ptr<ITransport> makeTransport(ApplicationServices& app,
-                                                        config::Node node,
+                                                        const config::Node& node,
                                                         const std::string& platformName)
 {
     using factory::createAs;
@@ -201,7 +201,7 @@ EventBus::EventBus(ITransport& transport,
     }
 }
 
-EventBus::EventBus(ApplicationServices& app, config::Node node) : _ownedTransport(makeTransport(app, node, resolveEventBusPlatformName(app, node))), _transport(*_ownedTransport), _topics(TopicScheme{node.value_or("AppName", std::string{"app"})}), _platform(resolveEventBusPlatformName(app, node)), _scheduler(app.schedulerServiceRef().acquireShared())
+EventBus::EventBus(ApplicationServices& app, const config::Node& node) : _ownedTransport(makeTransport(app, node, resolveEventBusPlatformName(app, node))), _transport(*_ownedTransport), _topics(TopicScheme{node.value_or("AppName", std::string{"app"})}), _platform(resolveEventBusPlatformName(app, node)), _scheduler(app.schedulerServiceRef().acquireShared())
 {
     if (_ownedTransport == nullptr)
     {

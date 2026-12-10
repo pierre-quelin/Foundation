@@ -115,18 +115,18 @@ namespace detail
 }
 
 /** @brief Follow short aliases through parent.Objects — refs hide Objects in paths. */
-[[nodiscard]] inline Node dereference(Node root, Node node);
+[[nodiscard]] inline Node dereference(const Node& root, Node node);
 
 } // namespace detail
 
 [[nodiscard]] inline Node resolveReference(Node root, std::string_view reference);
 
-[[nodiscard]] inline Node resolveObject(Node node, std::string_view objectName);
+[[nodiscard]] inline Node resolveObject(const Node& node, std::string_view objectName);
 
 namespace detail
 {
 
-[[nodiscard]] inline Node dereference(Node root, Node node)
+[[nodiscard]] inline Node dereference(const Node& root, Node node)
 {
     constexpr int maxDepth = 16;
     for (int depth = 0; depth < maxDepth; ++depth)
@@ -154,7 +154,7 @@ namespace detail
 } // namespace detail
 
 /** @brief Definition node in @p parent's local Objects registry. */
-[[nodiscard]] inline Node resolveObject(Node node, std::string_view objectName)
+[[nodiscard]] inline Node resolveObject(const Node& node, std::string_view objectName)
 {
     if (!node.contains("Objects"))
     {
@@ -201,7 +201,7 @@ namespace detail
  * A string without a dot names an entry in @p node.Objects; a dotted string is resolved
  * from the document root; an inline object is returned as-is.
  */
-[[nodiscard]] inline Node follow(Node root, Node node, std::string_view key)
+[[nodiscard]] inline Node follow(const Node& root, const Node& node, std::string_view key)
 {
     const Node field = node[key];
     if (field.is_string())
@@ -221,7 +221,7 @@ namespace detail
  *
  * Used for `obtain`/`create` by name and for Item-list iteration.
  */
-[[nodiscard]] inline Node resolveNamed(Node root, Node node, std::string_view name)
+[[nodiscard]] inline Node resolveNamed(const Node& root, const Node& node, std::string_view name)
 {
     if (isReference(name))
     {

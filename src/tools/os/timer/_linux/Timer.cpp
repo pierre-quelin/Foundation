@@ -86,15 +86,15 @@ void Timer::body()
 
     while (!_quit.load())
     {
-        util::chrono::Delay period{std::chrono::nanoseconds{0}};
+        util::chrono::Delay interval{std::chrono::nanoseconds{0}};
         util::chrono::Delay periodOverflow{std::chrono::nanoseconds{0}};
         {
             const std::lock_guard lock(_mutex);
-            period         = _period;
+            interval       = _period;
             periodOverflow = _periodOverflow;
         }
 
-        deadlineNs += period.toNanoseconds();
+        deadlineNs += interval.toNanoseconds();
         timespec request{};
         request.tv_sec  = static_cast<time_t>(deadlineNs.count() / 1'000'000'000LL);
         request.tv_nsec = static_cast<long>(deadlineNs.count() % 1'000'000'000LL);

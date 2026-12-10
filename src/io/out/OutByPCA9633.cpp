@@ -48,7 +48,7 @@ OutByPCA9633::OutByPCA9633(const shared_ptr<PCA9633> device,
 {
 }
 
-OutByPCA9633::OutByPCA9633(ApplicationServices& app, Node node) :
+OutByPCA9633::OutByPCA9633(ApplicationServices& app, const Node& node) :
     OutByPCA9633(obtain<PCA9633>(app, node, "PCA9633"), readLeds(node))
 {
 }
