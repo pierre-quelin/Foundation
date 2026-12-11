@@ -17,8 +17,13 @@ IF [%BUILD_TARGET:~0,4%] == [msvc] (
     SET "PATH=%~dp0..\dist\%BUILD_TARGET%;%PATH%"
 )
 IF [%BUILD_TARGET%] == [mingw64] (
-    SET "PATH=C:/msys64/ucrt64/bin;%PATH%"
+    IF ["%MSYS2_ROOT%"] == [""] (
+        SET "PATH=C:/msys64/ucrt64/bin;%PATH%"
+    ) ELSE (
+        SET "PATH=%MSYS2_ROOT%\ucrt64\bin;%PATH%"
+    )
 )
+
 
 IF EXIST "%PROGRAMFILES(X86)%\CMake" (
     SET CMAKE_PROGRAM="%PROGRAMFILES(X86)%\CMake\bin\cmake.exe"

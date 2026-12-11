@@ -34,7 +34,9 @@ IF EXIST "%PROGRAMFILES(X86)%\CMake" (
 ECHO CMAKE_PROGRAM=%CMAKE_PROGRAM%
 
 IF [%BUILD_TARGET%] == [mingw64] (
-    SET "PATH=C:/msys64/ucrt64/bin;%PATH%"
+    IF ["%MSYS2_ROOT%"] == [""] (
+        SET "PATH=C:/msys64/ucrt64/bin;%PATH%"
+    )
     SET TOOLCHAIN_FILE="%~dp0toolchain-windows-mingw64-gcc.cmake"
     ECHO TOOLCHAIN_FILE=!TOOLCHAIN_FILE!
 )
