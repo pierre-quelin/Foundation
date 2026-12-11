@@ -15,6 +15,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <thread>
 
 using namespace tools::os::thread;
 using namespace util::chrono;

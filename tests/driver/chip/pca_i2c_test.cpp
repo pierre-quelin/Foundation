@@ -16,7 +16,8 @@
 #include "protocol/i2c/I2C.h"
 #include "tools/design/config/Config.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
-#include "tools/design/factory/Factory.hpp"
+#include "tools/design/factory/IObject.hpp"
+#include "tools/design/factory/Obtain.hpp"
 #include "tools/design/factory/Register.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -39,12 +40,13 @@ using protocol::i2c::I2CMaster;
 using tools::design::ApplicationServices;
 using tools::design::config::createLocalFromString;
 using tools::design::config::Node;
+using tools::design::install;
+using tools::design::reset;
 using tools::design::factory::createShared;
-using tools::design::factory::install;
-using tools::design::factory::Register;
-using tools::design::factory::reset;
+using tools::design::factory::IObject;
+using tools::design::factory::Registrar;
 
-class MockI2CMaster final : public I2CMaster
+class MockI2CMaster final : public I2CMaster, public IObject
 {
 public:
     MockI2CMaster() = default;
@@ -144,13 +146,7 @@ public:
     bool failNext{false};
 };
 
-const Register<MockI2CMaster> regMockI2C("test::MockI2CMaster");
-const Register<PCA9539> regPca9539("driver::chip::PCA9539");
-const Register<PCA9633> regPca9633("driver::chip::PCA9633");
-const Register<PCA9635> regPca9635("driver::chip::PCA9635");
-const Register<io::in::InByPCA9539> regInPca9539("io::in::InByPCA9539");
-const Register<io::pwm::PWMByPCA9633> regPwmPca9633("io::pwm::PWMByPCA9633");
-const Register<io::pwm::PWMByPCA9635> regPwmPca9635("io::pwm::PWMByPCA9635");
+const Registrar<MockI2CMaster> regMockI2C{"test::MockI2CMaster"};
 
 } // namespace
 

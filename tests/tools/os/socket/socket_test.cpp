@@ -95,7 +95,8 @@ BOOST_AUTO_TEST_CASE(default_socket_is_invalid)
 
 BOOST_AUTO_TEST_CASE(udp_socket_loopback_send_and_recv)
 {
-    BOOST_CHECK(tools::os::socket::ensureRuntime());
+    tools::os::socket::Runtime runtime;
+    BOOST_CHECK(runtime.isInitialized());
 
     constexpr std::uint16_t port = 29461;
     UdpSocket receiver           = UdpSocket::bind(port);
@@ -123,7 +124,8 @@ BOOST_AUTO_TEST_CASE(udp_socket_loopback_send_and_recv)
 
 BOOST_AUTO_TEST_CASE(tcp_socket_listen_accept_send_and_recv)
 {
-    BOOST_CHECK(tools::os::socket::ensureRuntime());
+    tools::os::socket::Runtime runtime;
+    BOOST_CHECK(runtime.isInitialized());
 
     constexpr std::uint16_t port = 29462;
     TcpSocket listener           = TcpSocket::listen(port, 4);

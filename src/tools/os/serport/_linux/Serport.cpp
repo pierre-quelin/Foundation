@@ -13,6 +13,7 @@
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Register.hpp"
 
+#include <cerrno>
 #include <fcntl.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -265,7 +266,11 @@ int Serport::applyModemCtrlToPort()
     int status = 0;
     if (ioctl(_fd, TIOCMGET, &status) < 0)
     {
-        return -1;
+        return errno == ENOTTY &&
+                       _modemCtrl.rtsCts == LinePairMode::Off &&
+                       _modemCtrl.dtrDsr == LinePairMode::Off
+                   ? 0
+                   : -1;
     }
 
     if (_modemCtrl.rtsCts == LinePairMode::Assert)

@@ -163,5 +163,5 @@ BOOST_AUTO_TEST_CASE(scheduler_quit_stops_accepting_or_drains)
 
     evt.quit();
     evt.join();
-    BOOST_CHECK_THROW(evt.schedule([&]() { ++count; }), std::runtime_error);
+    BOOST_CHECK_THROW(evt.schedule([&]() { ++count; }), std::logic_error);
 }
