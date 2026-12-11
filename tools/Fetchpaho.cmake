@@ -44,7 +44,7 @@ if(NOT TARGET PahoMqttCpp::paho-mqttpp3 AND NOT TARGET paho-mqttpp3-static)
     set(PAHO_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
     set(PAHO_HIGH_PERFORMANCE ON CACHE BOOL "" FORCE)
 
-    add_subdirectory("${_PAHO_CPP_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/paho.mqtt.cpp" EXCLUDE_FROM_ALL)
+    add_subdirectory("${_PAHO_CPP_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/paho.mqtt.cpp" SYSTEM EXCLUDE_FROM_ALL)
 endif()
 
 if(TARGET PahoMqttCpp::paho-mqttpp3)
@@ -57,6 +57,14 @@ endif()
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND TARGET paho-mqttpp3-static)
     target_compile_options(paho-mqttpp3-static PRIVATE -include cstdint)
+endif()
+
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    foreach(_paho_c_target IN ITEMS paho-mqtt3a-static paho-mqtt3as-static paho-mqtt3c-static paho-mqtt3cs-static common_obj_static)
+        if(TARGET ${_paho_c_target})
+            target_compile_options(${_paho_c_target} PRIVATE -Wno-error=incompatible-pointer-types)
+        endif()
+    endforeach()
 endif()
 
 message(STATUS "Paho MQTT C++ is available: ${_PAHO_CPP_ROOT} (link ${_FOUNDATION_PAHO_TARGET})")

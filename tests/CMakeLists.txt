@@ -145,31 +145,11 @@ option(ENABLE_BENCHMARK "Build Callgrind performance benchmark target" OFF)
 if(ENABLE_BENCHMARK)
     add_executable(foundation_bench
         bench/foundation_bench.cpp
-        ${UTEST_PACKAGE_SRCS}
     )
-    target_link_libraries(foundation_bench PRIVATE
-        Boost::signals2
-        FoundationBoostMsm
-        nlohmann_json::nlohmann_json
-        spdlog::spdlog
-        sqlite3
-        libesplora_hid
-        ${_FOUNDATION_PAHO_TARGET}
-    )
+    target_link_libraries(foundation_bench PRIVATE foundation)
     target_compile_definitions(foundation_bench PRIVATE
         "FOUNDATION_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\""
     )
-    target_include_directories(foundation_bench PRIVATE
-        ${CMAKE_BINARY_DIR}/include
-    )
-    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(foundation_bench PRIVATE -O2 -g)
-    endif()
-    if($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
-        target_link_libraries(foundation_bench PRIVATE pthread)
-    elseif(WIN32)
-        target_link_libraries(foundation_bench PRIVATE ws2_32)
-    endif()
 endif()
 
 add_test(NAME foundation_utests COMMAND foundation_utests)

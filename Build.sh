@@ -7,6 +7,7 @@ _CLEAN=0
 _DOC=0
 _UTEST=0
 _COVERAGE=0
+_PERF=0
 _PAUSE=0
 
 end()
@@ -34,6 +35,7 @@ if [ $# -eq 0 ] ; then
    echo "[4] - doc     (generate Doxygen documentation)"
    echo "[5] - utest   (build and run unit tests)"
    echo "[6] - coverage (build and run unit tests with coverage)"
+   echo "[7] - perf    (Callgrind benchmark, Linux only)"
    echo "[9] - clean"
    echo
    echo "[0] - Quit"
@@ -49,6 +51,7 @@ if [ $# -eq 0 ] ; then
       "4")  _DOC=1; echo "doc";;
       "5")  _UTEST=1; echo "utest";;
       "6")  _COVERAGE=1; echo "coverage";;
+      "7")  _PERF=1; echo "perf";;
       "9")  _CLEAN=1; echo "clean";;
       "")   _FETCH=1; _GEN=1; echo "all" ;;
       *)    echo "$_USRINPUT -> Bad choice -> Bye"; end $_PAUSE;;
@@ -65,6 +68,7 @@ else
          "doc")      _DOC=1; echo "doc";;
          "utest")    _UTEST=1; echo "utest";;
          "coverage") _COVERAGE=1; echo "coverage";;
+         "perf")     _PERF=1; echo "perf";;
          "clean")    _CLEAN=1; echo "clean";;
          "all")   _FETCH=1; _GEN=1; echo "all" ;;
          *)       echo "$_USRINPUT -> Bad choice -> Bye"; end $_PAUSE;;
@@ -173,6 +177,21 @@ if [ $_COVERAGE -eq 1 ] ; then
       ${0%/*}/tools/Build_Coverage.sh
       if [ $? -ne 0 ] ; then
          echo "Build_Coverage.sh failed !"
+         end $_PAUSE 1
+      fi
+   }
+   fi
+}
+fi
+
+# ===================== Performance ===========================================
+if [ $_PERF -eq 1 ] ; then
+{
+   if [ -f "${0%/*}/tools/Build_Perf.sh" ] ; then
+   {
+      sh "${0%/*}/tools/Build_Perf.sh"
+      if [ $? -ne 0 ] ; then
+         echo "Build_Perf.sh failed !"
          end $_PAUSE 1
       fi
    }

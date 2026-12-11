@@ -90,13 +90,18 @@ void benchTransportLoopback()
     transport.connect();
 
     std::atomic<std::size_t> rx{0};
-    (void)transport.subscribe("app/bench/#", [&rx](const std::string&, const std::string&, bool) {
+    (void)transport.subscribe("app/bench/#", [&rx](const tools::design::ipc::Envelope&)
+    {
         rx.fetch_add(1, std::memory_order_relaxed);
     });
 
     for (std::size_t i = 0; i < 1000; ++i)
     {
-        transport.publish("app/bench/tick", "payload", false);
+        tools::design::ipc::Envelope env;
+        env.topic = "app/bench/tick";
+        env.payload = "payload";
+        env.retained = false; // (à adapter selon le nom exact des champs de Envelope)
+        transport.publish(env);
     }
     transport.disconnect();
 }

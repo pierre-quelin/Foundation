@@ -92,8 +92,7 @@ jobs:
       - name: Run Callgrind performance benchmark
         shell: bash
         run: |
-          chmod +x tools/Build_Perf.sh
-          ./tools/Build_Perf.sh
+          ./Build.sh perf
           {
             echo "### Callgrind Benchmark Summary"
             cat build-perf/bench-summary.md

@@ -76,7 +76,9 @@ namespace
     {
         throw std::runtime_error("config: cannot open " + path.string());
     }
-    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
 }
 
 } // namespace
