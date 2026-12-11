@@ -31,7 +31,7 @@ class Node;
 namespace io::pwm
 {
 
-class PWMByPCA9635 : public tools::design::factory::IObject, public IPWM
+class PWMByPCA9635 final : public tools::design::factory::IObject, public IPWM
 {
 public:
     ~PWMByPCA9635() override;

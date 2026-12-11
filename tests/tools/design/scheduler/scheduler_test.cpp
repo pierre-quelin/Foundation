@@ -150,3 +150,18 @@ BOOST_AUTO_TEST_CASE(scheduler_factory_from_config)
     BOOST_REQUIRE(evt->synchronise());
     BOOST_CHECK(flag.load());
 }
+
+BOOST_AUTO_TEST_CASE(scheduler_quit_stops_accepting_or_drains)
+{
+    EventScheduler evt(16, "QuitTest");
+    evt.start();
+
+    std::atomic<int> count{0};
+    evt.schedule([&]() { ++count; });
+    BOOST_REQUIRE(evt.synchronise());
+    BOOST_CHECK_EQUAL(count.load(), 1);
+
+    evt.quit();
+    evt.join();
+    BOOST_CHECK_THROW(evt.schedule([&]() { ++count; }), std::runtime_error);
+}

@@ -303,3 +303,19 @@ BOOST_AUTO_TEST_CASE(resolve_platform_missing_branch_throws)
     const auto center          = createLocalFromString(json);
     BOOST_CHECK_THROW((void)resolvePlatformJson(center->root()["X"], "Remote"), std::runtime_error);
 }
+
+BOOST_AUTO_TEST_CASE(config_missing_file_and_reference_errors)
+{
+    BOOST_CHECK_THROW((void)createLocalFromFile("/nonexistent/path/config_missing.json"), std::runtime_error);
+
+    constexpr const char* json = R"({
+      "A": { "Ref": "MissingObj" },
+      "Cycle": "Cycle",
+      "RootRef": "BadAlias"
+    })";
+    const auto center = createLocalFromString(json);
+    BOOST_CHECK_THROW((void)resolveObject(center->root()["A"], "MissingObj"), std::runtime_error);
+    BOOST_CHECK_THROW((void)follow(center->root(), center->root()["A"], "Ref"), std::runtime_error);
+    BOOST_CHECK_THROW((void)dereference(center->root(), center->root()["RootRef"]), std::runtime_error);
+    BOOST_CHECK(center->root().toJson().is_object());
+}

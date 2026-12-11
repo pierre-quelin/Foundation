@@ -44,7 +44,7 @@ SET BUILD_CONFIG=DEBUG
 
 REM Construction de l'application pour msvc
 IF [%BUILD_TARGET:~0,4%] == [msvc] (
-SET GENERATOR_MAP=msvc6:Visual Studio 6;msvc9:Visual Studio 9 2008;msvc12:Visual Studio 12 2013;msvc12-x86_64:Visual Studio 12 2013 Win64;msvc14:Visual Studio 14 2015;msvc15:Visual Studio 15 2017
+SET GENERATOR_MAP=msvc6:Visual Studio 6;msvc9:Visual Studio 9 2008;msvc12:Visual Studio 12 2013;msvc12-x86_64:Visual Studio 12 2013 Win64;msvc14:Visual Studio 14 2015;msvc15:Visual Studio 15 2017;msvc16-x86_64:Visual Studio 16 2019;msvc-latest-x86_64:Visual Studio 17 2022
 FOR /F "delims=;" %%a IN ("!GENERATOR_MAP:*%BUILD_TARGET%:=!") DO SET GENERATOR=%%a
 PUSHD "%~dp0..\build"
 %CMAKE% -G "!GENERATOR!" ..

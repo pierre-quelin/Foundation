@@ -7,6 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  */
 
+#include "tools/os/timer/DrivenTimer.h"
 #include "tools/os/timer/Timer.h"
 
 #include "util/chrono/Delay.hpp"
@@ -74,4 +75,28 @@ BOOST_AUTO_TEST_CASE(timer_period_is_configurable)
     Timer timer;
     timer.setPeriod(5_ms);
     BOOST_CHECK_GE(timer.period().toNanoseconds().count(), (5_ms).toNanoseconds().count());
+}
+
+BOOST_AUTO_TEST_CASE(driven_timer_tick_and_lifecycle)
+{
+    DrivenTimer timer;
+    TickCounter counter;
+    timer.addListener(counter);
+    timer.setPeriod(10_ms);
+    BOOST_CHECK_EQUAL(timer.period().toNanoseconds().count(), (10_ms).toNanoseconds().count());
+    BOOST_CHECK(!timer.running());
+
+    timer.tick(10_ms);
+    BOOST_CHECK_EQUAL(counter.tickCount.load(), 0);
+
+    timer.start();
+    BOOST_CHECK(timer.running());
+    timer.tick(10_ms);
+    timer.tick(10_ms);
+    BOOST_CHECK_EQUAL(counter.tickCount.load(), 2);
+
+    timer.stop();
+    BOOST_CHECK(!timer.running());
+    timer.tick(10_ms);
+    BOOST_CHECK_EQUAL(counter.tickCount.load(), 2);
 }

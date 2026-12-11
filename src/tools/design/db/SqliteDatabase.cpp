@@ -230,7 +230,7 @@ private:
     sqlite3_stmt* _stmt = nullptr;
 };
 
-class SqliteTransaction : public ITransaction
+class SqliteTransaction final : public ITransaction
 {
 public:
     explicit SqliteTransaction(SqliteDatabase& db) : _db(db)

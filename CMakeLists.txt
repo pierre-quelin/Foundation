@@ -24,6 +24,8 @@ if(NOT CMAKE_CONFIGURATION_TYPES)
     endif()
 endif()
 
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED True)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_VERBOSE_MAKEFILE OFF)
@@ -94,7 +96,7 @@ elseif ($ENV{BUILD_TARGET} STREQUAL "mingw64")
         get_filename_component(_libusb_lib_dir "${_LIBUSB_IMPLIB}" DIRECTORY)
         list(APPEND SEARCH_DIRS "${_libusb_lib_dir}")
     endif()
-elseif ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+")
+elseif ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP")
     add_definitions(-D_CRTDBG_MAP_ALLOC -D_BIND_TO_CURRENT_CRT_VERSION)
     if($ENV{BUILD_TARGET} STREQUAL "msvc9" OR $ENV{BUILD_TARGET} MATCHES "msvc[0-9]+_xp")
@@ -117,7 +119,7 @@ target_link_libraries(foundation PUBLIC
 
 if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
    target_link_libraries(foundation PUBLIC c rt pthread)
-elseif ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+" OR
+elseif ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)" OR
     $ENV{BUILD_TARGET} STREQUAL "mingw64")
    target_link_libraries(foundation PUBLIC ws2_32)
 endif()
@@ -135,7 +137,7 @@ if(EXISTS \"${FOUNDATION_DIST_ROOT}/include/mcp2221a\")
 endif()
 ")
 
-if ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+")
+if ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)")
     if(NOT (MSVC_VERSION LESS 1910) AND NOT ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+_xp"))
         foreach(_t ${_foundation_targets})
             target_compile_options(${_t} PRIVATE

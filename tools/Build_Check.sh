@@ -38,8 +38,9 @@ fi
 
 cd "${ROOT_DIR}" || exit 1
 
-cppcheck -j"$(nproc)" --std=c++17 src \
-   -Ibuild/include \
+cppcheck -j"$(nproc)" --project=build/compile_commands.json \
+   -ilib \
+   --suppress=*:*lib/* \
    --enable=all --suppress=missingIncludeSystem --inconclusive \
    --checkers-report="${REPORT_DIR}/checkers-report.txt" \
    --xml --xml-version=2 2> "${DIST_DIR}/cppcheck-result.xml"

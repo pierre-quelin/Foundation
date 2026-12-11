@@ -31,7 +31,7 @@
 namespace tools::design::ipc
 {
 
-class EventBus : public tools::design::factory::IObject, public IEventBus
+class EventBus final : public tools::design::factory::IObject, public IEventBus
 {
 public:
     EventBus(ITransport& transport,

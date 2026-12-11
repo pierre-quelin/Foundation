@@ -118,3 +118,14 @@ BOOST_AUTO_TEST_CASE(date_arithmetic_and_comparison)
     BOOST_CHECK(d1 > d0);
     BOOST_CHECK(d0 != d1);
 }
+
+BOOST_AUTO_TEST_CASE(delay_parse_extra_units_and_comparisons)
+{
+    BOOST_CHECK_EQUAL(Delay::parse("500us").toNanoseconds().count(), std::chrono::nanoseconds(500us).count());
+    BOOST_CHECK_EQUAL(Delay::parse("2m").toNanoseconds().count(), std::chrono::nanoseconds(120s).count());
+    BOOST_CHECK_EQUAL(Delay::parse("1h").toNanoseconds().count(), std::chrono::nanoseconds(3600s).count());
+    BOOST_CHECK_THROW(static_cast<void>(Delay::parse("0")), std::invalid_argument);
+    BOOST_CHECK_THROW(static_cast<void>(Delay::parse("10xx")), std::invalid_argument);
+    BOOST_CHECK(Delay::zero() < 1_ms);
+    BOOST_CHECK(Delay::max() > 1_ms);
+}

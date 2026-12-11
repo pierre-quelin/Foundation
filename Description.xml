@@ -26,6 +26,14 @@
       <build_path>/home/user/workspace/Foundation</build_path>
       <build_target>linux-x86_64-trixie</build_target>
     </variant>
+    <variant>
+      <name>Foundation</name>
+      <id>000004</id>
+      <env>build-msvc-latest</env>
+      <env_version>1.0.0</env_version>
+      <build_path>C:/workspace/Foundation</build_path>
+      <build_target>msvc-latest-x86_64</build_target>
+    </variant>
   </variants>
 
   <components>
@@ -37,6 +45,7 @@
       <build/>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 
@@ -48,6 +57,7 @@
       <build/>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 
@@ -58,6 +68,7 @@
       <source type="https" artifact="archive">https://archives.boost.io/release/1.86.0/source/boost_1_86_0.zip</source>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 
@@ -69,6 +80,7 @@
       <build/>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 
@@ -80,6 +92,7 @@
       <build/>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 
@@ -90,6 +103,7 @@
       <source type="https" artifact="archive">https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip</source>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 
@@ -101,6 +115,7 @@
       <build/>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 
@@ -112,6 +127,7 @@
       <source type="git-submodules" artifact="tree"/>
       <build_target>mingw64</build_target>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
     </component>
 

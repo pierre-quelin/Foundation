@@ -25,14 +25,14 @@ macro(add_foundation_core_packages)
     add_package(tools/os/serport/_eventBus)
     add_package(tools/os/startup)
 
-    if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
+    if ("$ENV{BUILD_TARGET}" MATCHES "linux-x86.*")
         add_package(util/chrono/_linux)
         add_package(tools/os/sync/_linux)
         add_package(tools/os/thread/_linux)
         add_package(tools/os/timer/_linux)
         add_package(tools/os/serport/_linux)
-    elseif ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+" OR
-            $ENV{BUILD_TARGET} STREQUAL "mingw64")
+    elseif ("$ENV{BUILD_TARGET}" MATCHES "msvc([0-9]+|-latest)" OR
+            "$ENV{BUILD_TARGET}" STREQUAL "mingw64")
         add_package(util/chrono/_windows)
         add_package(tools/os/sync/_windows)
         add_package(tools/os/thread/_windows)

@@ -32,7 +32,7 @@ class Node;
 namespace io::led
 {
 
-class RGBWLedByPCA9633 : public tools::design::factory::IObject, public IRGBWLed
+class RGBWLedByPCA9633 final : public tools::design::factory::IObject, public IRGBWLed
 {
 public:
     ~RGBWLedByPCA9633() override;

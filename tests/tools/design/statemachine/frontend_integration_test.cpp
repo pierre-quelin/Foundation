@@ -294,3 +294,19 @@ BOOST_FIXTURE_TEST_CASE(my_device_tray_absent_from_tray_goes_to_no_tray, MyDevic
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
     BOOST_CHECK(device->stateId() == MyDevice::State::Id::Ready_NoTray);
 }
+
+BOOST_FIXTURE_TEST_CASE(front_end_logger_time_manager_and_cancel_timeout, MyDeviceFixture)
+{
+    tools::design::statemachine::FrontEnd fe(app, device->scheduler());
+    auto log = fe.logger();
+    log.log(util::logger::LogService::LogLevel::INFO, "FrontEnd smoke test");
+    BOOST_CHECK(&fe.timeManager() == app.timeManager.get());
+
+    tools::design::time::TimeRequest req(500_ms);
+    req.setTarget(device->scheduler(), []() {});
+    fe.cancelTimeout(req); // no-op when not running
+    fe.armTimeout(req);
+    BOOST_CHECK(req.isRunning());
+    fe.cancelTimeout(req);
+    BOOST_CHECK(!req.isRunning());
+}

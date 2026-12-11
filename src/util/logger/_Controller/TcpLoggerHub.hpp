@@ -46,7 +46,7 @@ namespace logger
  * unauthenticated, unencrypted protocol should only be exposed to trusted
  * networks. The wire format is specified in @c _docs/LoggerProtocol.abnf.
  */
-class TcpLoggerHub : public spdlog::sinks::base_sink<std::mutex>, public ILoggerCtrl
+class TcpLoggerHub final : public spdlog::sinks::base_sink<std::mutex>, public ILoggerCtrl
 {
 public:
     static constexpr std::uint16_t DefaultPort = 8023;

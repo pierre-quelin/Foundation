@@ -46,7 +46,7 @@ class Node;
 namespace tools::os::serport
 {
 
-class Serport : public tools::design::factory::IObject, public ISerport
+class Serport final : public tools::design::factory::IObject, public ISerport
 {
 public:
     virtual ~Serport();

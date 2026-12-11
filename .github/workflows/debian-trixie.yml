@@ -40,7 +40,14 @@ jobs:
             clang-format \
             clang-tidy \
             cppcheck \
-            gcovr
+            gcovr \
+            valgrind \
+            graphviz \
+            python3-pip
+
+      - name: Install gprof2dot
+        shell: bash
+        run: python3 -m pip install --no-cache-dir --break-system-packages gprof2dot
 
       - name: Fetch and compile the application
         shell: bash
@@ -81,6 +88,27 @@ jobs:
             build-cov/coverage.*.html
             build-cov/coverage.css
             build-cov/coverage.xml
+
+      - name: Run Callgrind performance benchmark
+        shell: bash
+        run: |
+          chmod +x tools/Build_Perf.sh
+          ./tools/Build_Perf.sh
+          {
+            echo "### Callgrind Benchmark Summary"
+            cat build-perf/bench-summary.md
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Publish performance report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-trixie-perf
+          path: |
+            build-perf/bench-summary.md
+            build-perf/callgrind-report.txt
+            build-perf/callgrind.svg
+            build-perf/callgrind.out
 
       - name: Publish successful artifact
         if: success()

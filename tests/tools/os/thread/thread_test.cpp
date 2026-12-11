@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(thread_join_for_times_out_then_joins)
 namespace
 {
 
-class CountingThread : public Thread
+class CountingThread final : public Thread
 {
 public:
     explicit CountingThread(std::atomic<int>& counter) : _counter(counter)
@@ -91,4 +91,20 @@ BOOST_AUTO_TEST_CASE(thread_subclass_overrides_body)
     worker.join();
 
     BOOST_CHECK_EQUAL(counter.load(), 1);
+}
+
+BOOST_AUTO_TEST_CASE(thread_destructor_joins_and_double_start_throws)
+{
+    std::atomic<bool> done{false};
+    {
+        Thread worker([&done]()
+                      {
+                          std::this_thread::sleep_for(std::chrono::milliseconds{10});
+                          done.store(true);
+                      },
+                      "AutoJoin");
+        worker.start();
+        BOOST_CHECK_THROW(worker.start(), std::logic_error);
+    }
+    BOOST_CHECK(done.load());
 }

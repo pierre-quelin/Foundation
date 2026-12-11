@@ -46,6 +46,7 @@ protected:
     void body() override;
 
 private:
+    void joinImpl();
     void ensureJoined();
     int clampRealtimePriority(int policy, int posixPriority) const;
     void completeRun();

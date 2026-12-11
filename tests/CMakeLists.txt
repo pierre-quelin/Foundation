@@ -11,33 +11,25 @@ add_package(util/logger/_Controller)
 add_package(tools/os/socket)
 add_foundation_core_packages()
 add_package(actsens/solenoid)
-# In/Out interfaces only — skip PCA/MCP adapters (chip deps) in utests.
-set(PKG_NAME io/in)
-set(INC_FILE IIn.h)
-configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/in/IIn.h)
+add_package(driver/chip/_PCA9539)
+add_package(driver/chip/_PCA9633)
+add_package(driver/chip/_PCA9635)
+add_package(io/in)
 add_package(io/in/_eventBus)
+# Out interfaces only — skip OutByMCP2221 (chip dep) in utests.
 set(PKG_NAME io/out)
 set(INC_FILE IOut.h)
 configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/out/IOut.h)
 add_package(io/out/_eventBus)
-# PWM interface header only — avoid PCA9633/PCA9635 adapters (chip deps) in utests
-set(PKG_NAME io/pwm)
-set(INC_FILE IPWM.h)
-configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/pwm/IPWM.h)
-# EsploraBoard stub (no chip deps) — interface headers only for board/led/adc
-# EsploraBoard HID pump needs libesplora_hid (same as foundation; not via libfoundation).
+add_package(io/pwm)
+add_package(io/led)
+# EsploraBoard stub (no chip deps) — interface headers only for board/adc
 set(PKG_NAME io/board)
 set(INC_FILE IBoard.h)
 configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/board/IBoard.h)
 set(PKG_NAME io/adc)
 set(INC_FILE IADC.h)
 configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/adc/IADC.h)
-set(PKG_NAME io/led)
-set(INC_FILE ILed.h)
-configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/led/ILed.h)
-set(PKG_NAME io/led)
-set(INC_FILE IRGBWLed.h)
-configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/led/IRGBWLed.h)
 add_package(driver/board/_EsploraBoard)
 
 set(PKG_NAME tests/tools/design/statemachine)
@@ -58,6 +50,7 @@ set(ALL_SRCS ${_FOUNDATION_ALL_SRCS_SAVED})
 set(FOUNDATION_UTEST_SRCS
     actsens/solenoid/solenoid_test.cpp
     driver/board/esplora_board_test.cpp
+    driver/chip/pca_i2c_test.cpp
     io/in/in_eventbus_test.cpp
     io/out/out_eventbus_test.cpp
     main.cpp
@@ -75,6 +68,7 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/objkit/objkit_test.cpp
     tools/design/scheduler/scheduler_service_test.cpp
     tools/design/scheduler/scheduler_test.cpp
+    tools/design/signal/signal_test.cpp
     tools/design/statemachine/GuardRuntime.cpp
     tools/design/statemachine/frontend_integration_test.cpp
     tools/design/statemachine/guard_runtime_test.cpp
@@ -83,12 +77,16 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/statemachine/smd_plantuml_test.cpp
     tools/design/time/time_test.cpp
     tools/os/serport/serport_eventbus_test.cpp
+    tools/os/serport/serport_pty_test.cpp
+    tools/os/socket/socket_test.cpp
+    tools/os/startup/logger_boot_test.cpp
     tools/os/startup/main_ini_test.cpp
     tools/os/sync/sync_test.cpp
     tools/os/thread/thread_test.cpp
     tools/os/timer/timer_test.cpp
     util/chrono/chrono_test.cpp
     util/chrono/local_test.cpp
+    util/logger/logger_commands_test.cpp
     util/logger/tcp_logger_hub_test.cpp
 )
 
@@ -131,7 +129,7 @@ if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
     target_link_libraries(foundation_utests PRIVATE pthread)
 elseif(WIN32)
     target_link_libraries(foundation_utests PRIVATE ws2_32)
-    if ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+")
+    if ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)")
         target_compile_options(foundation_utests PRIVATE
             $<$<CXX_COMPILER_ID:MSVC>:/std:c++17 /permissive- /Zc:__cplusplus /EHsc /W4 /Z7>
         )
@@ -143,11 +141,42 @@ if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(foundation_utests PRIVATE --coverage)
 endif()
 
+option(ENABLE_BENCHMARK "Build Callgrind performance benchmark target" OFF)
+if(ENABLE_BENCHMARK)
+    add_executable(foundation_bench
+        bench/foundation_bench.cpp
+        ${UTEST_PACKAGE_SRCS}
+    )
+    target_link_libraries(foundation_bench PRIVATE
+        Boost::signals2
+        FoundationBoostMsm
+        nlohmann_json::nlohmann_json
+        spdlog::spdlog
+        sqlite3
+        libesplora_hid
+        ${_FOUNDATION_PAHO_TARGET}
+    )
+    target_compile_definitions(foundation_bench PRIVATE
+        "FOUNDATION_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\""
+    )
+    target_include_directories(foundation_bench PRIVATE
+        ${CMAKE_BINARY_DIR}/include
+    )
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(foundation_bench PRIVATE -O2 -g)
+    endif()
+    if($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
+        target_link_libraries(foundation_bench PRIVATE pthread)
+    elseif(WIN32)
+        target_link_libraries(foundation_bench PRIVATE ws2_32)
+    endif()
+endif()
+
 add_test(NAME foundation_utests COMMAND foundation_utests)
 
 # Runtime libusb: MSVC → DLL installée dans dist/ via Fetchlibusb (pas de copie locale).
 # Linux / mingw : lib système (pkg-config / toolchain PATH), rien à préfixer ici.
-if(DEFINED ENV{BUILD_TARGET} AND "$ENV{BUILD_TARGET}" MATCHES "msvc[0-9]+")
+if(DEFINED ENV{BUILD_TARGET} AND "$ENV{BUILD_TARGET}" MATCHES "msvc([0-9]+|-latest)")
     if(DEFINED FOUNDATION_DIST_ROOT)
         set_tests_properties(foundation_utests PROPERTIES
             ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${FOUNDATION_DIST_ROOT}")

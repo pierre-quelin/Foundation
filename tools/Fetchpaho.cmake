@@ -55,4 +55,8 @@ else()
     message(FATAL_ERROR "Paho MQTT C++ target not found after add_subdirectory")
 endif()
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND TARGET paho-mqttpp3-static)
+    target_compile_options(paho-mqttpp3-static PRIVATE -include cstdint)
+endif()
+
 message(STATUS "Paho MQTT C++ is available: ${_PAHO_CPP_ROOT} (link ${_FOUNDATION_PAHO_TARGET})")

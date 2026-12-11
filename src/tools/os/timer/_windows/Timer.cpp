@@ -208,10 +208,10 @@ void Timer::body()
 
         if (elapsed > periodOverflow)
         {
-            const auto skip = elapsed.toNanoseconds().count() / period.toNanoseconds().count() - 1;
+            const auto skip = elapsed.toNanoseconds().count() / interval.toNanoseconds().count() - 1;
             if (skip > 0)
             {
-                deadlineNs += period.toNanoseconds() * skip;
+                deadlineNs += interval.toNanoseconds() * skip;
             }
         }
     }
