@@ -33,6 +33,7 @@ jobs:
           update: true
           pacboy: >-
             toolchain:p
+            make:p
             cmake:p
             clang:p
             clang-tools-extra:p
