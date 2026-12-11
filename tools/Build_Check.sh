@@ -39,6 +39,8 @@ fi
 cd "${ROOT_DIR}" || exit 1
 
 cppcheck -j"$(nproc)" --project=build/compile_commands.json \
+   --library=boost \
+   --library="${SCRIPT_DIR}/cppcheck-thirdparty.cfg" \
    -ilib \
    --suppress=*:*lib/* \
    --enable=all --suppress=missingIncludeSystem --inconclusive \
