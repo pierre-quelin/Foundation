@@ -48,8 +48,8 @@ IF [%BUILD_TARGET:~0,4%] == [msvc] (
 ) ELSE (
     %CMAKE_PROGRAM% --build . --target foundation_utests --parallel %NUMBER_OF_PROCESSORS%
     IF ERRORLEVEL 1 GOTO :Failed
-    ctest --output-on-failure
-    IF ERRORLEVEL 1 GOTO :Failed
+    tests\foundation_utests.exe --log_level=test_suite
+    IF NOT "!ERRORLEVEL!" == "0" GOTO :Failed
 )
 
 POPD
