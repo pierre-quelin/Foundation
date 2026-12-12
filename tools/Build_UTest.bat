@@ -43,12 +43,12 @@ IF NOT EXIST "CMakeCache.txt" (
 IF [%BUILD_TARGET:~0,4%] == [msvc] (
     %CMAKE_PROGRAM% --build . --target foundation_utests --config %BUILD_CONFIG%
     IF ERRORLEVEL 1 GOTO :Failed
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { & ctest -C '%BUILD_CONFIG%' --verbose 2>&1 | Tee-Object -FilePath 'foundation_utests.log'; exit $LASTEXITCODE }"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { & cmd.exe /d /c 'ctest -C %BUILD_CONFIG% --verbose 2>&1' | Tee-Object -FilePath 'foundation_utests.log'; exit $LASTEXITCODE }"
     SET "_UTEST_EXIT=!ERRORLEVEL!"
 ) ELSE (
     %CMAKE_PROGRAM% --build . --target foundation_utests --parallel %NUMBER_OF_PROCESSORS%
     IF ERRORLEVEL 1 GOTO :Failed
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { & '.\tests\foundation_utests.exe' '--log_level=test_suite' 2>&1 | Tee-Object -FilePath 'foundation_utests.log'; exit $LASTEXITCODE }"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { & cmd.exe /d /c 'tests\foundation_utests.exe --log_level=test_suite 2>&1' | Tee-Object -FilePath 'foundation_utests.log'; exit $LASTEXITCODE }"
     SET "_UTEST_EXIT=!ERRORLEVEL!"
 )
 
