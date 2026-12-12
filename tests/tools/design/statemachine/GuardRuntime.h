@@ -43,7 +43,7 @@ public:
     {
     public:
         template <typename Machine, typename Event>
-        void postEvent(Machine& machine, const Event& event)
+        static void postEvent(Machine& machine, const Event& event)
         {
             machine.process_event(event);
         }

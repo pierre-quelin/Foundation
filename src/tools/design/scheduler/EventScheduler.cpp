@@ -43,6 +43,7 @@ EventScheduler::EventScheduler(ApplicationServices& app, const config::Node& nod
 EventScheduler::~EventScheduler()
 {
     quit();
+    join();
 }
 
 void EventScheduler::enqueue(std::function<void()> task)

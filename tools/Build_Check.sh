@@ -27,7 +27,7 @@ BUILD_DIR="${ROOT_DIR}/build"
 DIST_DIR="${ROOT_DIR}/dist"
 REPORT_DIR="${ROOT_DIR}/build-check"
 
-mkdir -p "${BUILD_DIR}" "${DIST_DIR}" "${REPORT_DIR}" || exit 1
+mkdir -p "${BUILD_DIR}" "${DIST_DIR}" "${REPORT_DIR}" "${REPORT_DIR}/cppcheck" || exit 1
 
 cd "${BUILD_DIR}" || exit 1
 
@@ -38,9 +38,18 @@ fi
 
 cd "${ROOT_DIR}" || exit 1
 
-cppcheck -j"$(nproc)" --std=c++17 src \
-   -Ibuild/include \
-   --enable=all --suppress=missingIncludeSystem --inconclusive \
+# Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:41'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:42'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:50'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52'
+cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project=build/compile_commands.json \
+   --library=boost \
+   --library="${ROOT_DIR}/tools/cppcheck-thirdparty.cfg" \
+   -ilib \
+   --suppress=*:*lib/* \
+   --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr \
    --checkers-report="${REPORT_DIR}/checkers-report.txt" \
    --xml --xml-version=2 2> "${DIST_DIR}/cppcheck-result.xml"
 if [ $? -ne 0 ]; then

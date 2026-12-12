@@ -41,7 +41,7 @@ namespace sample::statemachine::test
 class MockIn : public factory::IObject, public io::in::IIn
 {
 public:
-    MockIn(ApplicationServices& app, Node node)
+    MockIn(ApplicationServices& app, const Node& node)
     {
         (void)app;
         (void)node;
@@ -68,7 +68,7 @@ private:
 class MockOut : public factory::IObject, public io::out::IOut
 {
 public:
-    MockOut(ApplicationServices& app, Node node)
+    MockOut(ApplicationServices& app, const Node& node)
     {
         (void)app;
         (void)node;
@@ -125,9 +125,9 @@ constexpr const char* MyDeviceConfigJson = R"({
 
 struct MyDeviceFixture
 {
-    MyDeviceFixture()
+    MyDeviceFixture() :
+        center(createLocalFromString(MyDeviceConfigJson))
     {
-        center    = createLocalFromString(MyDeviceConfigJson);
         app.logs  = std::make_shared<util::logger::LogService>();
         app.timer = std::make_shared<Timer>();
         app.timer->start();
@@ -293,4 +293,20 @@ BOOST_FIXTURE_TEST_CASE(my_device_tray_absent_from_tray_goes_to_no_tray, MyDevic
     mockIn()->setValue(0U);
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
     BOOST_CHECK(device->stateId() == MyDevice::State::Id::Ready_NoTray);
+}
+
+BOOST_FIXTURE_TEST_CASE(front_end_logger_time_manager_and_cancel_timeout, MyDeviceFixture)
+{
+    tools::design::statemachine::FrontEnd fe(app, device->scheduler());
+    auto log = fe.logger();
+    log.log(util::logger::LogService::LogLevel::INFO, "FrontEnd smoke test");
+    BOOST_CHECK(&fe.timeManager() == app.timeManager.get());
+
+    tools::design::time::TimeRequest req(500_ms);
+    req.setTarget(device->scheduler(), []() {});
+    fe.cancelTimeout(req); // no-op when not running
+    fe.armTimeout(req);
+    BOOST_CHECK(req.isRunning());
+    fe.cancelTimeout(req);
+    BOOST_CHECK(!req.isRunning());
 }

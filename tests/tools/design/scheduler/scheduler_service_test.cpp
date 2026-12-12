@@ -217,3 +217,27 @@ BOOST_AUTO_TEST_CASE(scheduler_instanceof_still_works)
 
     reset();
 }
+
+BOOST_AUTO_TEST_CASE(scheduler_service_round_robin_and_exclusive_empty_name)
+{
+    const auto center = config::createLocalFromString(R"({
+      "SchedulerPool": { "SharedSchedulerCount": 2 }
+    })");
+    ApplicationServices app;
+    app.config = center;
+
+    auto& svc = app.schedulerServiceRef();
+    auto s1   = svc.acquireShared();
+    auto s2   = svc.acquireShared();
+    auto s3   = svc.acquireShared();
+    BOOST_REQUIRE(s1 && s2 && s3);
+    BOOST_CHECK(s1.get() != s2.get());
+    BOOST_CHECK(s3.get() == s1.get());
+    BOOST_CHECK_EQUAL(svc.sharedCount(), 2u);
+
+    auto ex = svc.acquireExclusive("");
+    BOOST_REQUIRE(ex);
+    BOOST_CHECK_EQUAL(svc.exclusiveAliveCount(), 1u);
+    ex.reset();
+    BOOST_CHECK_EQUAL(svc.exclusiveAliveCount(), 0u);
+}

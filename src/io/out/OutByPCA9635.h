@@ -32,7 +32,7 @@ class Node;
 namespace io::out
 {
 
-class OutByPCA9635 : public tools::design::factory::IObject, public IOut
+class OutByPCA9635 final : public tools::design::factory::IObject, public IOut
 {
 public:
     ~OutByPCA9635() override;

@@ -19,7 +19,7 @@ endif()
 
 if(NOT TARGET sqlite3)
     add_library(sqlite3 STATIC "${_SQLITE_ROOT}/sqlite3.c")
-    target_include_directories(sqlite3 PUBLIC "${_SQLITE_ROOT}")
+    target_include_directories(sqlite3 SYSTEM PUBLIC "${_SQLITE_ROOT}")
     target_compile_definitions(sqlite3 PUBLIC SQLITE_THREADSAFE=1)
     if(MSVC)
         target_compile_definitions(sqlite3 PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -29,5 +29,6 @@ if(NOT TARGET sqlite3)
         target_compile_options(sqlite3 PRIVATE -w)
     endif()
 endif()
+
 
 message(STATUS "sqlite3 amalgamation is available: ${_SQLITE_ROOT}")

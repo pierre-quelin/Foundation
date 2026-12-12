@@ -83,7 +83,7 @@ Thread::~Thread()
     {
         if (_started.load() && !_joined.load())
         {
-            join();
+            joinImpl();
         }
     }
     catch (...)
@@ -228,6 +228,11 @@ void Thread::start()
 }
 
 void Thread::join()
+{
+    joinImpl();
+}
+
+void Thread::joinImpl()
 {
     if (!_started.load() || _joined.load())
     {

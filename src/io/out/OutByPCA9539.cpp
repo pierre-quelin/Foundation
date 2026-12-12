@@ -46,7 +46,7 @@ OutByPCA9539::OutByPCA9539(const shared_ptr<PCA9539> device,
 {
 }
 
-OutByPCA9539::OutByPCA9539(ApplicationServices& app, Node node) :
+OutByPCA9539::OutByPCA9539(ApplicationServices& app, const Node& node) :
     OutByPCA9539(obtain<PCA9539>(app, node, "PCA9539"), readOutputPins(node))
 {
 }

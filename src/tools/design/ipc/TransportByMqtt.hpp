@@ -30,7 +30,7 @@ class async_client;
 namespace tools::design::ipc
 {
 
-class TransportByMqtt : public tools::design::factory::IObject, public ITransport
+class TransportByMqtt final : public tools::design::factory::IObject, public ITransport
 {
 public:
     explicit TransportByMqtt(MqttTransportOptions options);

@@ -24,7 +24,7 @@ endif()
 if(NOT TARGET Boost_headers)
     add_library(Boost_headers INTERFACE)
     add_library(Boost::headers ALIAS Boost_headers)
-    target_include_directories(Boost_headers INTERFACE "${BOOST_ROOT}")
+    target_include_directories(Boost_headers SYSTEM INTERFACE "${BOOST_ROOT}")
     # Header-only archive: do not look for Boost .lib autolink on MSVC.
     target_compile_definitions(Boost_headers INTERFACE BOOST_ALL_NO_LIB)
 endif()

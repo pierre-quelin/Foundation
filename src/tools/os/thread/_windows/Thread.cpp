@@ -97,7 +97,14 @@ Thread::~Thread()
 {
     try
     {
-        ensureJoined();
+        if (_started.load() && !_joined.load())
+        {
+            joinImpl();
+        }
+        else
+        {
+            ensureJoined();
+        }
         if (_handle != nullptr)
         {
             CloseHandle(static_cast<HANDLE>(_handle));
@@ -190,6 +197,11 @@ void Thread::start()
 }
 
 void Thread::join()
+{
+    joinImpl();
+}
+
+void Thread::joinImpl()
 {
     if (!_started.load() || _joined.load())
     {

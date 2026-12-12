@@ -26,6 +26,7 @@ void ITimer::addListener(ITimerListener& listener)
 
 void ITimer::removeListener(ITimerListener& listener)
 {
+    const std::lock_guard notificationLock(_notificationMutex);
     const std::lock_guard lock(_listenerMutex);
     auto it = std::find(_listeners.begin(), _listeners.end(), &listener);
     if (it != _listeners.end())
@@ -36,6 +37,7 @@ void ITimer::removeListener(ITimerListener& listener)
 
 void ITimer::notifyListeners(util::chrono::Delay elapsed)
 {
+    const std::lock_guard notificationLock(_notificationMutex);
     std::vector<ITimerListener*> listeners;
     {
         const std::lock_guard lock(_listenerMutex);
@@ -44,6 +46,13 @@ void ITimer::notifyListeners(util::chrono::Delay elapsed)
 
     for (ITimerListener* listener : listeners)
     {
+        {
+            const std::lock_guard lock(_listenerMutex);
+            if (std::find(_listeners.begin(), _listeners.end(), listener) == _listeners.end())
+            {
+                continue;
+            }
+        }
         listener->onTick(elapsed);
     }
 }

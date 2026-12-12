@@ -32,7 +32,7 @@ class Node;
 namespace io::out
 {
 
-class OutByMCP2221 : public tools::design::factory::IObject, public IOut
+class OutByMCP2221 final : public tools::design::factory::IObject, public IOut
 {
 public:
     ~OutByMCP2221() override;

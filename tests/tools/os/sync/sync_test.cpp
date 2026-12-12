@@ -83,6 +83,7 @@ BOOST_AUTO_TEST_CASE(semc_acquire_for_times_out)
 BOOST_AUTO_TEST_CASE(rtmutex_lock_guard)
 {
     RTMutex mutex;
+    // cppcheck-suppress localMutex
     std::lock_guard<RTMutex> lock(mutex);
 }
 

@@ -40,7 +40,7 @@ struct GlobalRoot
 /**
  * @brief Instantiate @p node, register it, and return type-erased ownership.
  */
-[[nodiscard]] inline GlobalRoot createSharedErased(ApplicationServices& app, config::Node node)
+[[nodiscard]] inline GlobalRoot createSharedErased(ApplicationServices& app, const config::Node& node)
 {
     ensureInstances(app);
     const std::string key = config::instancePath(node.path());
@@ -90,7 +90,7 @@ struct GlobalRoot
         config::Node node = config::resolveNamed(root, root, name);
         try
         {
-            roots.push_back(createSharedErased(app, std::move(node)));
+            roots.push_back(createSharedErased(app, node));
         }
         catch (const std::exception& ex)
         {

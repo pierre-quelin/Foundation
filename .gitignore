@@ -1,6 +1,7 @@
 build/
 build-cov/
 build-check/
+build-perf/
 dist/
 doc/html/
 # Trees fetched via Description.xml (json, spdlog, boost, mcp2221a_hid, …)

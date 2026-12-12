@@ -324,3 +324,26 @@ BOOST_AUTO_TEST_CASE(time_request_arm_on_suspended_throws)
     BOOST_CHECK_THROW(tm.arm(req), std::logic_error);
     tm.cancel(req);
 }
+
+BOOST_AUTO_TEST_CASE(time_request_suspend_and_resume_fires)
+{
+    EventScheduler evt(10);
+    evt.start();
+
+    SimpleTimeManager tm;
+    TimeRequest req(60_ms);
+    std::atomic<bool> fired{false};
+    req.setTarget(evt, [&]() { fired.store(true); });
+
+    tm.arm(req);
+    tm.sleep(20_ms);
+    tm.suspend(req);
+    tm.sleep(80_ms);
+    BOOST_REQUIRE(evt.synchronise(50_ms));
+    BOOST_CHECK(!fired.load());
+
+    tm.resume(req);
+    tm.sleep(100_ms);
+    BOOST_REQUIRE(evt.synchronise(50_ms));
+    BOOST_CHECK(fired.load());
+}

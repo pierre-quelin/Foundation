@@ -8,6 +8,7 @@ endif()
 if(NOT TARGET nlohmann_json::nlohmann_json)
     set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
     set(JSON_Install OFF CACHE BOOL "" FORCE)
+    set(JSON_SystemInclude ON CACHE BOOL "" FORCE)
     add_subdirectory("${_JSON_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/nlohmann_json" EXCLUDE_FROM_ALL)
 endif()
 

@@ -1,19 +1,7 @@
 #!/bin/sh
 
-# Prefer Description.xml variant (respects pre-set BUILD_TARGET)
-if [ -f "${0%/*}/../Description.xml" ] ; then
-   # shellcheck source=ResolveDescription.sh
-   . "${0%/*}/ResolveDescription.sh" || exit 1
-elif [ -z "$BUILD_TARGET" ] ; then
-   export BUILD_TARGET=linux-x86_64-trixie
-   echo "unspecified BUILD_TARGET using [$BUILD_TARGET]"
-fi
-
-if [ -z "$BUILD_TARGET" ] ; then
-   echo "[ERROR] BUILD_TARGET not set after Description resolve" >&2
-   exit 1
-fi
-export BUILD_TARGET
+# Coverage is Linux-only; Description.xml may otherwise resolve to a Windows variant.
+export BUILD_TARGET=linux-x86_64-trixie
 
 ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
 COV_DIR="${ROOT_DIR}/build-cov"

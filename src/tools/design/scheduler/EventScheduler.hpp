@@ -40,8 +40,8 @@ namespace tools::design::scheduler
 /**
  * @brief Serializes asynchronous work (state-machine events, handlers) on a dedicated thread.
  *
- * Call start() then schedule() from any thread. The destructor calls quit() and
- * joins the worker (via tools::os::thread::Thread).
+ * Call start() then schedule() from any thread. The destructor stops and joins
+ * the worker before destroying scheduler state.
  *
  * @note When @c maxPending() tasks are already queued, schedule() throws
  *       std::runtime_error (back-pressure). Call synchronise() or increase

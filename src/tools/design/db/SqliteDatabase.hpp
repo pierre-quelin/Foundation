@@ -23,7 +23,7 @@ struct sqlite3;
 namespace tools::design::db
 {
 
-class SqliteDatabase : public tools::design::factory::IObject, public IDatabase
+class SqliteDatabase final : public tools::design::factory::IObject, public IDatabase
 {
 public:
     SqliteDatabase(tools::design::ApplicationServices& app, tools::design::config::Node node);

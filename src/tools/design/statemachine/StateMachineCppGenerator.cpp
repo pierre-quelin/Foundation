@@ -146,20 +146,33 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
         out << "    }\n";
     }
 
-    out << "    for (std::size_t i = common; i < next.size(); ++i)\n";
-    out << "    {\n";
-    out << "        const std::string& composite = next[i];\n";
+    bool hasCompositeEntry = false;
     for (const auto& composite : doc.composites)
     {
         if (composite.hasEntry && !composite.onEntry.empty())
         {
-            out << "        if (composite == \"" << composite.name << "\")\n";
-            out << "        {\n";
-            out << "            " << composite.onEntry.front().handler << "();\n";
-            out << "        }\n";
+            hasCompositeEntry = true;
+            break;
         }
     }
-    out << "    }\n";
+
+    if (hasCompositeEntry)
+    {
+        out << "    for (std::size_t i = common; i < next.size(); ++i)\n";
+        out << "    {\n";
+        out << "        const std::string& composite = next[i];\n";
+        for (const auto& composite : doc.composites)
+        {
+            if (composite.hasEntry && !composite.onEntry.empty())
+            {
+                out << "        if (composite == \"" << composite.name << "\")\n";
+                out << "        {\n";
+                out << "            " << composite.onEntry.front().handler << "();\n";
+                out << "        }\n";
+            }
+        }
+        out << "    }\n";
+    }
     out << "    _smActiveComposites = next;\n";
     out << "}\n\n";
     return out.str();

@@ -36,7 +36,7 @@ namespace tools::design::test
 class KitComponent : public ObjKit
 {
 public:
-    KitComponent(ApplicationServices& app, Node node) : ObjKit(app, node)
+    KitComponent(ApplicationServices& app, const Node& node) : ObjKit(app, node)
     {
         needLogger();
         needScheduler();
@@ -205,7 +205,7 @@ BOOST_AUTO_TEST_CASE(objkit_need_state_machine_requires_scheduler)
 
     struct DummySm
     {
-        void start() {}
+        static void start() {}
     };
 
     struct SmPilot : ObjKit
@@ -247,4 +247,37 @@ BOOST_AUTO_TEST_CASE(objkit_need_scheduler_code_first_shared_without_event_sched
     BOOST_REQUIRE(b);
     BOOST_CHECK(&a->scheduler() == &b->scheduler());
     reset();
+}
+
+BOOST_AUTO_TEST_CASE(objkit_error_paths_and_drain)
+{
+    const auto center = createLocalFromString(R"({"A": {}})");
+    ApplicationServices app;
+    app.config = center;
+
+    tools::design::objkit::ObjKit kitNoLog(app, center->root()["A"]);
+    BOOST_CHECK_THROW((void)kitNoLog.logger(), std::logic_error);
+    BOOST_CHECK_THROW((void)kitNoLog.scheduler(), std::logic_error);
+    BOOST_CHECK_THROW(kitNoLog.needLogger(), std::logic_error);
+    BOOST_CHECK(kitNoLog.drainScheduler());
+
+    tools::design::objkit::ObjKit kitEmptyPath(app, center->root());
+    BOOST_CHECK_EQUAL(kitEmptyPath.shortName(), "");
+    BOOST_CHECK_THROW(kitEmptyPath.needLogger(), std::runtime_error);
+
+    app.logs = std::make_shared<util::logger::LogService>();
+    tools::design::objkit::ObjKit kitSched(app, center->root()["A"]);
+    BOOST_CHECK_THROW(
+        kitSched.needScheduler(tools::os::thread::ThreadPriority::Normal,
+                               tools::design::scheduler::SchedulerShare::Shared,
+                               tools::os::thread::SchedulingPolicy::RoundRobin),
+        std::runtime_error);
+
+    kitSched.needScheduler();
+    BOOST_CHECK(kitSched.drainScheduler());
+    kitSched.scheduler().schedule([] { std::this_thread::sleep_for(std::chrono::milliseconds(60)); });
+    BOOST_CHECK(!kitSched.drainScheduler(util::chrono::Delay{std::chrono::milliseconds(5)}));
+    BOOST_CHECK(kitSched.drainScheduler(util::chrono::Delay{std::chrono::seconds(2)}));
+    kitSched.releaseScheduler();
+    BOOST_CHECK_THROW((void)kitSched.scheduler(), std::logic_error);
 }

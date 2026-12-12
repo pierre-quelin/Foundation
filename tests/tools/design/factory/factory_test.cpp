@@ -113,7 +113,7 @@ inline std::vector<std::string>& destroyProbeOrder()
 class DestroyProbe : public factory::IObject
 {
 public:
-    DestroyProbe(ApplicationServices& app, config::Node node) : _name(config::instanceName(node.path()))
+    DestroyProbe(ApplicationServices& app, const config::Node& node) : _name(config::instanceName(node.path()))
     {
         (void)app;
     }
@@ -127,7 +127,7 @@ private:
 class LaunchProbe : public factory::IObject, public factory::ILaunchable
 {
 public:
-    LaunchProbe(ApplicationServices& app, config::Node node)
+    LaunchProbe(ApplicationServices& app, const config::Node& node)
     {
         (void)app;
         (void)node;
@@ -628,8 +628,8 @@ BOOST_AUTO_TEST_CASE(destroy_global_objects_reverse_order_and_registry)
     BOOST_CHECK(!app.instances->contains("A"));
     BOOST_CHECK(!app.instances->contains("B"));
     BOOST_REQUIRE_EQUAL(test::destroyProbeOrder().size(), 2u);
-    BOOST_CHECK_EQUAL(test::destroyProbeOrder()[0], "B");
-    BOOST_CHECK_EQUAL(test::destroyProbeOrder()[1], "A");
+    const std::vector<std::string> expectedDestroyOrder{"B", "A"};
+    BOOST_CHECK(test::destroyProbeOrder() == expectedDestroyOrder);
     reset();
 }
 

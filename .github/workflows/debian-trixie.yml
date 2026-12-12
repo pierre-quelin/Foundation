@@ -40,32 +40,32 @@ jobs:
             clang-format \
             clang-tidy \
             cppcheck \
-            gcovr
+            gcovr \
+            valgrind \
+            graphviz \
+            python3-pip
+
+      - name: Install gprof2dot
+        shell: bash
+        run: python3 -m pip install --no-cache-dir --break-system-packages gprof2dot
 
       - name: Fetch and compile the application
         shell: bash
         run: ./Build.sh all
 
-      - name: Run static checks
-        shell: bash
-        run: ./Build.sh check
-
-      - name: Publish static check report
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: foundation-trixie-cppcheck
-          path: |
-            build-check/
-            dist/cppcheck-result.xml
-
-      - name: Generate documentation
-        shell: bash
-        run: ./Build.sh doc
-
       - name: Run unit tests
         shell: bash
         run: ./Build.sh utest
+
+      - name: Publish unit test report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-trixie-utest
+          path: |
+            build/foundation_utests.log
+            build/foundation_utests-summary.md
+          if-no-files-found: warn
 
       - name: Run unit tests with coverage
         shell: bash
@@ -81,6 +81,43 @@ jobs:
             build-cov/coverage.*.html
             build-cov/coverage.css
             build-cov/coverage.xml
+
+      - name: Run static checks
+        shell: bash
+        run: ./Build.sh check
+
+      - name: Publish static check report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-trixie-cppcheck
+          path: |
+            build-check/
+            dist/cppcheck-result.xml
+
+      - name: Run Callgrind performance benchmark
+        shell: bash
+        run: |
+          ./Build.sh perf
+          {
+            echo "### Callgrind Benchmark Summary"
+            cat build-perf/bench-summary.md
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Publish performance report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-trixie-perf
+          path: |
+            build-perf/bench-summary.md
+            build-perf/callgrind-report.txt
+            build-perf/callgrind.svg
+            build-perf/callgrind.out
+
+      - name: Generate documentation
+        shell: bash
+        run: ./Build.sh doc
 
       - name: Publish successful artifact
         if: success()

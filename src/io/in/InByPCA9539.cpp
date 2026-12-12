@@ -24,7 +24,7 @@ using namespace tools::design::factory;
 namespace
 {
 
-vector<pair<PCA9539::Pin, PCA9539::Polarity>> readPins(Node node)
+vector<pair<PCA9539::Pin, PCA9539::Polarity>> readPins(const Node& node)
 {
     vector<pair<PCA9539::Pin, PCA9539::Polarity>> confInput;
     const Node pinList = node.at("Pins");
@@ -49,7 +49,7 @@ InByPCA9539::InByPCA9539(const shared_ptr<PCA9539> device,
                                    { refreshValues(state); });
 }
 
-InByPCA9539::InByPCA9539(ApplicationServices& app, Node node) :
+InByPCA9539::InByPCA9539(ApplicationServices& app, const Node& node) :
     InByPCA9539(obtain<PCA9539>(app, node, "PCA9539"), readPins(node))
 {
 }

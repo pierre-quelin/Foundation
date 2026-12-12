@@ -45,6 +45,7 @@ protected:
     void body() override;
 
 private:
+    void joinImpl();
     void ensureJoined();
     int mapPosixPriority(int posixPriority) const;
     void completeRun();
