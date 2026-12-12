@@ -57,6 +57,16 @@ jobs:
         shell: bash
         run: ./Build.sh utest
 
+      - name: Publish unit test report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-trixie-utest
+          path: |
+            build/foundation_utests.log
+            build/foundation_utests-summary.md
+          if-no-files-found: warn
+
       - name: Run unit tests with coverage
         shell: bash
         run: ./Build.sh coverage

@@ -64,9 +64,29 @@ jobs:
         shell: cmd
         run: .\Build.bat utest
 
+      - name: Publish unit test log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-mingw64-utest
+          path: |
+            build/foundation_utests.log
+            build/foundation_utests-summary.md
+          if-no-files-found: warn
+
       - name: Run static checks
         shell: cmd
         run: .\Build.bat check
+
+      - name: Publish static check report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-mingw64-cppcheck
+          path: |
+            build-check/
+            dist/cppcheck-result.xml
+          if-no-files-found: warn
 
       - name: Generate documentation
         shell: cmd

@@ -93,6 +93,8 @@ IF NOT ["%CPPCHECK%"] == [""] (
        --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr ^
        --xml --xml-version=2 2> %~dp0..\dist\cppcheck-result.xml
     IF ERRORLEVEL 1 EXIT /B 1
+    python.exe "%~dp0CppcheckSummary.py" --xml "%~dp0..\dist\cppcheck-result.xml" --root "%~dp0.." --artifact-name "foundation-%BUILD_TARGET%-cppcheck"
+    IF ERRORLEVEL 1 EXIT /B 1
     EXIT /B 0
 )
 

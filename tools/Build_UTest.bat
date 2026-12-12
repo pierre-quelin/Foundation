@@ -43,14 +43,18 @@ IF NOT EXIST "CMakeCache.txt" (
 IF [%BUILD_TARGET:~0,4%] == [msvc] (
     %CMAKE_PROGRAM% --build . --target foundation_utests --config %BUILD_CONFIG%
     IF ERRORLEVEL 1 GOTO :Failed
-    ctest -C %BUILD_CONFIG% --output-on-failure
-    IF ERRORLEVEL 1 GOTO :Failed
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { & ctest -C '%BUILD_CONFIG%' --verbose 2>&1 | Tee-Object -FilePath 'foundation_utests.log'; exit $LASTEXITCODE }"
+    SET "_UTEST_EXIT=!ERRORLEVEL!"
 ) ELSE (
     %CMAKE_PROGRAM% --build . --target foundation_utests --parallel %NUMBER_OF_PROCESSORS%
     IF ERRORLEVEL 1 GOTO :Failed
-    tests\foundation_utests.exe --log_level=test_suite
-    IF NOT "!ERRORLEVEL!" == "0" GOTO :Failed
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { & '.\tests\foundation_utests.exe' '--log_level=test_suite' 2>&1 | Tee-Object -FilePath 'foundation_utests.log'; exit $LASTEXITCODE }"
+    SET "_UTEST_EXIT=!ERRORLEVEL!"
 )
+
+python.exe "%~dp0UTestSummary.py" --log "foundation_utests.log" --target "%BUILD_TARGET%" --artifact-name "foundation-%BUILD_TARGET%-utest" --exit-code !_UTEST_EXIT!
+IF ERRORLEVEL 1 GOTO :Failed
+IF NOT "!_UTEST_EXIT!" == "0" GOTO :Failed
 
 POPD
 EXIT /B 0
