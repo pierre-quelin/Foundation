@@ -31,13 +31,13 @@ jobs:
         with:
           msystem: UCRT64
           update: true
+          # cppcheck:p  # Re-enable only after verifying that std.cfg is available in CI.
           pacboy: >-
             toolchain:p
             make:p
             cmake:p
             clang:p
             clang-tools-extra:p
-            # cppcheck:p  # Re-enable only after verifying that std.cfg is available in CI.
             doxygen:p
             graphviz:p
             libusb:p
