@@ -37,6 +37,7 @@ IF EXIST "%~dp0..\Description.xml" (
 
 REM Construction de l'application
 IF NOT EXIST "%~dp0..\build" MKDIR "%~dp0..\build"
+IF NOT EXIST "%~dp0..\build-check\cppcheck" MKDIR "%~dp0..\build-check\cppcheck"
 IF NOT EXIST "%~dp0..\dist" MKDIR "%~dp0..\dist"
 
 IF [%BUILD_CONFIG%] == [] (
@@ -69,8 +70,18 @@ IF NOT ERRORLEVEL 1 SET "CPPCHECK=cppcheck"
 IF EXIST "%ProgramFiles%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%ProgramFiles%\Cppcheck\cppcheck.exe"
 IF EXIST "%PROG_FILES_X86%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%PROG_FILES_X86%\Cppcheck\cppcheck.exe"
 
+REM Correction FILESDIR pour cppcheck sous MSYS2
+IF NOT ["%MSYS2_ROOT%"] == [""] (
+    IF EXIST "%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\std.cfg" (
+        SET "FILESDIR=%MSYS2_ROOT%\ucrt64\share\Cppcheck"
+    )
+) ELSE IF EXIST "C:\msys64\ucrt64\share\Cppcheck\cfg\std.cfg" (
+    SET "FILESDIR=C:\msys64\ucrt64\share\Cppcheck"
+)
+
 IF NOT ["%CPPCHECK%"] == [""] (
-    "%CPPCHECK%" --std=c++17 --library=boost --library="%~dp0cppcheck-thirdparty.cfg" %~dp0..\src ^
+    "%CPPCHECK%" -j%NUMBER_OF_PROCESSORS% --cppcheck-build-dir="%~dp0..\build-check\cppcheck" --std=c++17 ^
+       --library=boost --library="%~dp0cppcheck-thirdparty.cfg" %~dp0..\src ^
        -I%~dp0..\build\include ^
        --enable=all --suppress=missingIncludeSystem --inconclusive --xml --xml-version=2 2> %~dp0..\dist\cppcheck-result.xml
     IF ERRORLEVEL 1 EXIT /B 1
