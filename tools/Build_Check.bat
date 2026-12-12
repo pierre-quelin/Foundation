@@ -81,10 +81,17 @@ IF NOT ["%MSYS2_ROOT%"] == [""] (
 )
 
 IF NOT ["%CPPCHECK%"] == [""] (
+    REM Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
+    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:41
+    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:42
+    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:50
+    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51
+    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52
     "%CPPCHECK%" -j%NUMBER_OF_PROCESSORS% --cppcheck-build-dir="%~dp0..\build-check\cppcheck" --std=c++17 ^
        !CPPCHECK_LIBS! --library="%~dp0cppcheck-thirdparty.cfg" %~dp0..\src ^
        -I%~dp0..\build\include ^
-       --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr --xml --xml-version=2 2> %~dp0..\dist\cppcheck-result.xml
+       --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr ^
+       --xml --xml-version=2 2> %~dp0..\dist\cppcheck-result.xml
     IF ERRORLEVEL 1 EXIT /B 1
     EXIT /B 0
 )

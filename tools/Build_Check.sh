@@ -38,6 +38,12 @@ fi
 
 cd "${ROOT_DIR}" || exit 1
 
+# Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:41'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:42'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:50'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51'
+# --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52'
 cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project=build/compile_commands.json \
    --library=boost \
    --library="${ROOT_DIR}/tools/cppcheck-thirdparty.cfg" \

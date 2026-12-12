@@ -32,6 +32,7 @@ bool MyDevice::isBlocked()
     return _isBlocked;
 }
 
+// Keep generated state-machine hooks instance-bound for per-device behavior.
 void MyDevice::readyEntry() {}
 
 void MyDevice::idleEntry()

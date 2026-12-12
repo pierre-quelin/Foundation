@@ -62,6 +62,8 @@ jobs:
 
       - name: Run unit tests
         shell: cmd
+        env:
+          BOOST_TEST_LOG_LEVEL: test_suite
         run: .\Build.bat utest
 
       - name: Run static checks
