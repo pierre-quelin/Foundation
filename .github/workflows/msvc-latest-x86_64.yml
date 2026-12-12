@@ -31,6 +31,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r tools\requirements.txt
           choco install -y doxygen
+          choco install -y graphviz
           choco install -y cmake
 
       - name: Fetch and compile the application
