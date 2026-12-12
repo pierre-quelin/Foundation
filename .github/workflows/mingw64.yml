@@ -37,7 +37,7 @@ jobs:
             cmake:p
             clang:p
             clang-tools-extra:p
-            cppcheck:p
+            # cppcheck:p  # Re-enable only after verifying that std.cfg is available in CI.
             doxygen:p
             graphviz:p
             libusb:p
@@ -45,6 +45,10 @@ jobs:
       - name: Export MSYS2 root path
         shell: cmd
         run: echo MSYS2_ROOT=${{ steps.msys2.outputs.msys2-location }}>> %GITHUB_ENV%
+
+      - name: Install Cppcheck
+        shell: cmd
+        run: choco install -y cppcheck
 
       - name: Install Python dependencies
         shell: cmd
