@@ -36,7 +36,7 @@ namespace tools::design::test
 class KitComponent : public ObjKit
 {
 public:
-    KitComponent(ApplicationServices& app, Node node) : ObjKit(app, node)
+    KitComponent(ApplicationServices& app, const Node& node) : ObjKit(app, node)
     {
         needLogger();
         needScheduler();
@@ -205,7 +205,7 @@ BOOST_AUTO_TEST_CASE(objkit_need_state_machine_requires_scheduler)
 
     struct DummySm
     {
-        void start() {}
+        static void start() {}
     };
 
     struct SmPilot : ObjKit

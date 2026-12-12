@@ -43,7 +43,7 @@ cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project=bu
    --library="${ROOT_DIR}/tools/cppcheck-thirdparty.cfg" \
    -ilib \
    --suppress=*:*lib/* \
-   --enable=all --suppress=missingIncludeSystem --inconclusive \
+   --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr \
    --checkers-report="${REPORT_DIR}/checkers-report.txt" \
    --xml --xml-version=2 2> "${DIST_DIR}/cppcheck-result.xml"
 if [ $? -ne 0 ]; then

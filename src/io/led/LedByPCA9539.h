@@ -36,7 +36,7 @@ class LedByPCA9539 : public tools::design::factory::IObject, public ILed
 public:
     ~LedByPCA9539() override;
     LedByPCA9539(tools::design::ApplicationServices& app,
-                 tools::design::config::Node node);
+                 const tools::design::config::Node& node);
     LedByPCA9539(const LedByPCA9539&)            = delete;
     LedByPCA9539& operator=(const LedByPCA9539&) = delete;
     LedByPCA9539(LedByPCA9539&&)                 = delete;

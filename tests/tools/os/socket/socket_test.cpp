@@ -103,6 +103,7 @@ BOOST_AUTO_TEST_CASE(udp_socket_loopback_send_and_recv)
     BOOST_REQUIRE(receiver.valid());
 
     UdpSocket movedReceiver = std::move(receiver);
+    // cppcheck-suppress accessMoved
     BOOST_CHECK(!receiver.valid());
     BOOST_REQUIRE(movedReceiver.valid());
 

@@ -22,7 +22,7 @@ namespace tools::design::factory
 {
 
 /** @brief Values of `Item : Name` entries (JSON array of `{ "Item": "..." }`). */
-[[nodiscard]] inline std::vector<std::string> itemNames(config::Node node)
+[[nodiscard]] inline std::vector<std::string> itemNames(const config::Node& node)
 {
     std::vector<std::string> result;
     if (node.is_array())

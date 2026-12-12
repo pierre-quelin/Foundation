@@ -60,12 +60,16 @@ public:
     [[nodiscard]] virtual util::chrono::Delay period() const noexcept = 0;
 
     void addListener(ITimerListener& listener);
+    /** Waits for any active notification before returning. */
     void removeListener(ITimerListener& listener);
 
 protected:
     void notifyListeners(util::chrono::Delay elapsed);
 
 private:
+    // Serializes callbacks with removal; recursive for removal from a callback.
+    std::recursive_mutex _notificationMutex;
+    // Protects access to the listener registry.
     std::mutex _listenerMutex;
     std::vector<ITimerListener*> _listeners;
 };

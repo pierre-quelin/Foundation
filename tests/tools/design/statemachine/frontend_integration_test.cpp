@@ -41,7 +41,7 @@ namespace sample::statemachine::test
 class MockIn : public factory::IObject, public io::in::IIn
 {
 public:
-    MockIn(ApplicationServices& app, Node node)
+    MockIn(ApplicationServices& app, const Node& node)
     {
         (void)app;
         (void)node;
@@ -68,7 +68,7 @@ private:
 class MockOut : public factory::IObject, public io::out::IOut
 {
 public:
-    MockOut(ApplicationServices& app, Node node)
+    MockOut(ApplicationServices& app, const Node& node)
     {
         (void)app;
         (void)node;
@@ -125,9 +125,9 @@ constexpr const char* MyDeviceConfigJson = R"({
 
 struct MyDeviceFixture
 {
-    MyDeviceFixture()
+    MyDeviceFixture() :
+        center(createLocalFromString(MyDeviceConfigJson))
     {
-        center    = createLocalFromString(MyDeviceConfigJson);
         app.logs  = std::make_shared<util::logger::LogService>();
         app.timer = std::make_shared<Timer>();
         app.timer->start();

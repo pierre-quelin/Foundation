@@ -84,7 +84,7 @@ IF NOT ["%CPPCHECK%"] == [""] (
     "%CPPCHECK%" -j%NUMBER_OF_PROCESSORS% --cppcheck-build-dir="%~dp0..\build-check\cppcheck" --std=c++17 ^
        !CPPCHECK_LIBS! --library="%~dp0cppcheck-thirdparty.cfg" %~dp0..\src ^
        -I%~dp0..\build\include ^
-       --enable=all --suppress=missingIncludeSystem --inconclusive --xml --xml-version=2 2> %~dp0..\dist\cppcheck-result.xml
+       --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr --xml --xml-version=2 2> %~dp0..\dist\cppcheck-result.xml
     IF ERRORLEVEL 1 EXIT /B 1
     EXIT /B 0
 )

@@ -30,7 +30,7 @@ LedByPCA9539::LedByPCA9539(const shared_ptr<PCA9539> device,
 {
 }
 
-LedByPCA9539::LedByPCA9539(ApplicationServices& app, Node node) :
+LedByPCA9539::LedByPCA9539(ApplicationServices& app, const Node& node) :
     LedByPCA9539(obtain<PCA9539>(app, node, "PCA9539"), node.at("Pin").as<PCA9539::Pin>())
 {
 }

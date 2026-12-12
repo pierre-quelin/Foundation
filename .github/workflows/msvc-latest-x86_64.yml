@@ -37,6 +37,10 @@ jobs:
         shell: cmd
         run: .\Build.bat all
 
+      - name: Run unit tests
+        shell: cmd
+        run: .\Build.bat utest
+
       - name: Run static checks
         shell: cmd
         run: .\Build.bat check
@@ -44,10 +48,6 @@ jobs:
       - name: Generate documentation
         shell: cmd
         run: .\Build.bat doc
-
-      - name: Run unit tests
-        shell: cmd
-        run: .\Build.bat utest
 
       - name: Publish successful artifact
         if: success()
