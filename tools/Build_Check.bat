@@ -70,18 +70,19 @@ IF NOT ERRORLEVEL 1 SET "CPPCHECK=cppcheck"
 IF EXIST "%ProgramFiles%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%ProgramFiles%\Cppcheck\cppcheck.exe"
 IF EXIST "%PROG_FILES_X86%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%PROG_FILES_X86%\Cppcheck\cppcheck.exe"
 
-REM Correction FILESDIR pour cppcheck sous MSYS2
+REM Détermination des librairies Cppcheck (MSYS2 ou standard)
+SET "CPPCHECK_LIBS=--library=boost"
 IF NOT ["%MSYS2_ROOT%"] == [""] (
     IF EXIST "%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\std.cfg" (
-        SET "FILESDIR=%MSYS2_ROOT%\ucrt64\share\Cppcheck"
+        SET "CPPCHECK_LIBS=--library="%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\std.cfg" --library="%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\boost.cfg""
     )
 ) ELSE IF EXIST "C:\msys64\ucrt64\share\Cppcheck\cfg\std.cfg" (
-    SET "FILESDIR=C:\msys64\ucrt64\share\Cppcheck"
+    SET "CPPCHECK_LIBS=--library="C:\msys64\ucrt64\share\Cppcheck\cfg\std.cfg" --library="C:\msys64\ucrt64\share\Cppcheck\cfg\boost.cfg""
 )
 
 IF NOT ["%CPPCHECK%"] == [""] (
     "%CPPCHECK%" -j%NUMBER_OF_PROCESSORS% --cppcheck-build-dir="%~dp0..\build-check\cppcheck" --std=c++17 ^
-       --library=boost --library="%~dp0cppcheck-thirdparty.cfg" %~dp0..\src ^
+       !CPPCHECK_LIBS! --library="%~dp0cppcheck-thirdparty.cfg" %~dp0..\src ^
        -I%~dp0..\build\include ^
        --enable=all --suppress=missingIncludeSystem --inconclusive --xml --xml-version=2 2> %~dp0..\dist\cppcheck-result.xml
     IF ERRORLEVEL 1 EXIT /B 1
