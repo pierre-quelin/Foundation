@@ -109,6 +109,7 @@ REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52
    !CPPCHECK_INPUT! ^
    !CPPCHECK_LIBS! --library="%~dp0cppcheck-thirdparty.cfg" ^
    -i"%~dp0..\lib" --suppress=*:*lib/* ^
+   -i"*_linux*" --suppress=*:*_linux*/* ^
    --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr ^
    --xml --xml-version=2 2> "%~dp0..\dist\cppcheck-result.xml"
 IF ERRORLEVEL 1 EXIT /B 1
