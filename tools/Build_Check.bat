@@ -97,7 +97,7 @@ IF NOT ["%CPPCHECK%"] == [""] (
     REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51
     REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52
     "%CPPCHECK%" -j%NUMBER_OF_PROCESSORS% --cppcheck-build-dir="%~dp0..\build-check\cppcheck" ^
-       --project="%~dp0..\build\compile_commands.json" ^
+       !CPPCHECK_INPUT! ^
        !CPPCHECK_LIBS! --library="%~dp0cppcheck-thirdparty.cfg" ^
        -i"%~dp0..\lib" --suppress=*:*lib/* ^
        --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr ^
