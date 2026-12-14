@@ -63,21 +63,27 @@ IF ERRORLEVEL 1 EXIT /B 1
 POPD
 )
 
-REM Recherche de cppcheck (PATH, 64 bits ou 32 bits)
-SET "CPPCHECK="
-WHERE cppcheck >NUL 2>&1
-IF NOT ERRORLEVEL 1 SET "CPPCHECK=cppcheck"
-IF EXIST "%ProgramFiles%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%ProgramFiles%\Cppcheck\cppcheck.exe"
-IF EXIST "%PROG_FILES_X86%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%PROG_FILES_X86%\Cppcheck\cppcheck.exe"
-
 REM Détermination des librairies Cppcheck (MSYS2 ou standard)
 SET "CPPCHECK_LIBS=--library=boost"
-IF NOT ["%MSYS2_ROOT%"] == [""] (
+IF [%BUILD_TARGET:~0,4%] == [msvc] (
+    SET "CPPCHECK_LIBS=--library=windows --library=boost"
+) ELSE IF NOT ["%MSYS2_ROOT%"] == [""] (
     IF EXIST "%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\std.cfg" (
         SET "CPPCHECK_LIBS=--library="%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\std.cfg" --library="%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\boost.cfg""
     )
 ) ELSE IF EXIST "C:\msys64\ucrt64\share\Cppcheck\cfg\std.cfg" (
     SET "CPPCHECK_LIBS=--library="C:\msys64\ucrt64\share\Cppcheck\cfg\std.cfg" --library="C:\msys64\ucrt64\share\Cppcheck\cfg\boost.cfg""
+)
+
+IF [%BUILD_TARGET%] == [mingw64] (
+    IF NOT EXIST "%~dp0..\build\compile_commands.json" (
+        ECHO ERROR: build\compile_commands.json not found. Reconfigure the MinGW build first.
+        EXIT /B 1
+    )
+    SET CPPCHECK_INPUT=--project="%~dp0..\build\compile_commands.json"
+) ELSE (
+    REM Sous MSVC, CMake genere Foundation.sln : cppcheck lit les fichiers, includes et #define du projet Windows
+    SET CPPCHECK_INPUT=--project="%~dp0..\build\%TARGET%.sln" --project-configuration="%BUILD_CONFIG%|x64"
 )
 
 SET "CPPCHECK_INPUT="%~dp0..\src" -I"%~dp0..\build\include""
