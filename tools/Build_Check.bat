@@ -95,8 +95,8 @@ IF [%BUILD_TARGET%] == [mingw64] (
     )
     SET CPPCHECK_INPUT=--project="%~dp0..\build\compile_commands.json"
 ) ELSE (
-    REM Sous MSVC, CMake genere Foundation.sln : cppcheck lit les fichiers, includes et #define du projet Windows
-    SET CPPCHECK_INPUT=--project="%~dp0..\build\%TARGET%.sln" --project-configuration="%BUILD_CONFIG%|x64"
+    REM Sous MSVC, pointer directement vers le .vcxproj (compatible VS 2019, 2022 et 2026/.slnx)
+    SET CPPCHECK_INPUT=--project="%~dp0..\build\foundation.vcxproj" --project-configuration="%BUILD_CONFIG%|x64"
 )
 
 REM Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
