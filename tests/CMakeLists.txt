@@ -63,7 +63,9 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/ipc/event_bus_test.cpp
     tools/design/ipc/eventbus_factory_test.cpp
     tools/design/ipc/topic_scheme_test.cpp
+    tools/design/ipc/bridge_protocol_test.cpp
     tools/design/ipc/transport_loopback_test.cpp
+    protocol/usb/usb_aoa_transport_test.cpp
     tools/design/ipc/transport_mqtt_test.cpp
     tools/design/objkit/objkit_test.cpp
     tools/design/scheduler/scheduler_service_test.cpp
@@ -78,6 +80,7 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/time/time_test.cpp
     tools/os/serport/serport_eventbus_test.cpp
     tools/os/serport/serport_pty_test.cpp
+    tools/os/smartcard/ccid_protocol_test.cpp
     tools/os/socket/socket_test.cpp
     tools/os/startup/logger_boot_test.cpp
     tools/os/startup/main_ini_test.cpp
@@ -127,8 +130,15 @@ endif()
 
 if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
     target_link_libraries(foundation_utests PRIVATE pthread)
+    if(TARGET PkgConfig::LIBUSB)
+        target_link_libraries(foundation_utests PRIVATE PkgConfig::LIBUSB)
+    endif()
+    if(OpenSSL_FOUND)
+        target_compile_definitions(foundation_utests PRIVATE FOUNDATION_HAS_SYSTEM_OPENSSL=1)
+        target_link_libraries(foundation_utests PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+    endif()
 elseif(WIN32)
-    target_link_libraries(foundation_utests PRIVATE ws2_32)
+    target_link_libraries(foundation_utests PRIVATE ws2_32 secur32 crypt32 bcrypt winscard)
     if ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)")
         target_compile_options(foundation_utests PRIVATE
             $<$<CXX_COMPILER_ID:MSVC>:/std:c++17 /permissive- /Zc:__cplusplus /EHsc /W4 /Z7>

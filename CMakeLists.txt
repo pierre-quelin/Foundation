@@ -119,9 +119,21 @@ target_link_libraries(foundation PUBLIC
 
 if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
    target_link_libraries(foundation PUBLIC c rt pthread)
+   find_package(PkgConfig QUIET)
+   if(PkgConfig_FOUND)
+       pkg_check_modules(LIBUSB QUIET IMPORTED_TARGET libusb-1.0)
+       if(TARGET PkgConfig::LIBUSB)
+           target_link_libraries(foundation PUBLIC PkgConfig::LIBUSB)
+       endif()
+   endif()
+   find_package(OpenSSL QUIET)
+   if(OpenSSL_FOUND)
+       target_compile_definitions(foundation PUBLIC FOUNDATION_HAS_SYSTEM_OPENSSL=1)
+       target_link_libraries(foundation PUBLIC OpenSSL::SSL OpenSSL::Crypto)
+   endif()
 elseif ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)" OR
     $ENV{BUILD_TARGET} STREQUAL "mingw64")
-   target_link_libraries(foundation PUBLIC ws2_32)
+   target_link_libraries(foundation PUBLIC ws2_32 secur32 crypt32 bcrypt winscard)
 endif()
 
 install(TARGETS foundation
