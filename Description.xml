@@ -74,7 +74,7 @@
 
     <component>
       <name>mcp2221a_hid</name>
-      <version>v0.0.1</version>
+      <version>v0.0.2</version>
       <path>lib/mcp2221a_hid</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/libmcp2221a_hid.git</source>
       <build/>

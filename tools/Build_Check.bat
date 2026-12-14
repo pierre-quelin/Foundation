@@ -63,16 +63,24 @@ IF ERRORLEVEL 1 EXIT /B 1
 POPD
 )
 
-REM Recherche de cppcheck (PATH, 64 bits ou 32 bits)
+REM Recherche de cppcheck (PATH, 64 bits, 32 bits ou Chocolatey)
 SET "CPPCHECK="
 WHERE cppcheck >NUL 2>&1
 IF NOT ERRORLEVEL 1 SET "CPPCHECK=cppcheck"
 IF EXIST "%ProgramFiles%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%ProgramFiles%\Cppcheck\cppcheck.exe"
 IF EXIST "%PROG_FILES_X86%\Cppcheck\cppcheck.exe" SET "CPPCHECK=%PROG_FILES_X86%\Cppcheck\cppcheck.exe"
+IF EXIST "%ProgramData%\chocolatey\bin\cppcheck.exe" SET "CPPCHECK=%ProgramData%\chocolatey\bin\cppcheck.exe"
+
+IF ["%CPPCHECK%"] == [""] (
+    ECHO [ERROR] cppcheck.exe introuvable dans le PATH, Program Files ou Chocolatey.
+    EXIT /B 1
+)
 
 REM Détermination des librairies Cppcheck (MSYS2 ou standard)
 SET "CPPCHECK_LIBS=--library=boost"
-IF NOT ["%MSYS2_ROOT%"] == [""] (
+IF [%BUILD_TARGET:~0,4%] == [msvc] (
+    SET "CPPCHECK_LIBS=--library=windows --library=boost"
+) ELSE IF NOT ["%MSYS2_ROOT%"] == [""] (
     IF EXIST "%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\std.cfg" (
         SET "CPPCHECK_LIBS=--library="%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\std.cfg" --library="%MSYS2_ROOT%\ucrt64\share\Cppcheck\cfg\boost.cfg""
     )
@@ -80,34 +88,31 @@ IF NOT ["%MSYS2_ROOT%"] == [""] (
     SET "CPPCHECK_LIBS=--library="C:\msys64\ucrt64\share\Cppcheck\cfg\std.cfg" --library="C:\msys64\ucrt64\share\Cppcheck\cfg\boost.cfg""
 )
 
-SET "CPPCHECK_INPUT="%~dp0..\src" -I"%~dp0..\build\include""
 IF [%BUILD_TARGET%] == [mingw64] (
     IF NOT EXIST "%~dp0..\build\compile_commands.json" (
         ECHO ERROR: build\compile_commands.json not found. Reconfigure the MinGW build first.
         EXIT /B 1
     )
-    SET "CPPCHECK_INPUT=--project="%~dp0..\build\compile_commands.json""
+    SET CPPCHECK_INPUT=--project="%~dp0..\build\compile_commands.json"
+) ELSE (
+    REM Sous MSVC, pointer directement vers le .vcxproj (compatible VS 2019, 2022 et 2026/.slnx)
+    SET CPPCHECK_INPUT=--project="%~dp0..\build\foundation.vcxproj" --project-configuration="%BUILD_CONFIG%|x64"
 )
 
-IF NOT ["%CPPCHECK%"] == [""] (
-    REM Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
-    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:41
-    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:42
-    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:50
-    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51
-    REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52
-    "%CPPCHECK%" -j%NUMBER_OF_PROCESSORS% --cppcheck-build-dir="%~dp0..\build-check\cppcheck" ^
-       --project="%~dp0..\build\compile_commands.json" ^
-       !CPPCHECK_LIBS! --library="%~dp0cppcheck-thirdparty.cfg" ^
-       -i"%~dp0..\lib" --suppress=*:*lib/* ^
-       --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr ^
-       --xml --xml-version=2 2> "%~dp0..\dist\cppcheck-result.xml"
-    IF ERRORLEVEL 1 EXIT /B 1
-    python.exe "%~dp0CppcheckSummary.py" --xml "%~dp0..\dist\cppcheck-result.xml" --root "%~dp0.." --artifact-name "foundation-%BUILD_TARGET%-cppcheck"
-    IF ERRORLEVEL 1 EXIT /B 1
-    EXIT /B 0
-)
-
-ECHO Unknown or unspecified BUILD_TARGET = [%BUILD_TARGET%]
-REM set ERRORLEVEL
-VERIFY OTHER 2> NUL
+REM Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
+REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:41
+REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:42
+REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:50
+REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51
+REM --suppress=functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52
+"%CPPCHECK%" -j%NUMBER_OF_PROCESSORS% --cppcheck-build-dir="%~dp0..\build-check\cppcheck" ^
+   !CPPCHECK_INPUT! ^
+   !CPPCHECK_LIBS! --library="%~dp0cppcheck-thirdparty.cfg" ^
+   -i"%~dp0..\lib" --suppress=*:*lib/* ^
+   -i"*_linux*" --suppress=*:*_linux*/* ^
+   --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr ^
+   --xml --xml-version=2 2> "%~dp0..\dist\cppcheck-result.xml"
+IF ERRORLEVEL 1 EXIT /B 1
+python.exe "%~dp0CppcheckSummary.py" --xml "%~dp0..\dist\cppcheck-result.xml" --root "%~dp0.." --artifact-name "foundation-%BUILD_TARGET%-cppcheck"
+IF ERRORLEVEL 1 EXIT /B 1
+EXIT /B 0

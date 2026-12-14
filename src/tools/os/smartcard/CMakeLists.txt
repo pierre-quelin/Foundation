@@ -1,0 +1,5 @@
+set_inc_path(tools/os/smartcard)
+add_inc(ISmartCardReader.hpp)
+add_inc(SmartCardReaderFactory.hpp)
+add_inc(CcidProtocol.hpp)
+add_src(CcidProtocol.cpp)
