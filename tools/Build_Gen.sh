@@ -17,6 +17,23 @@ export BUILD_TARGET
 
 TARGET=foundation
 
+if [ -n "$CMAKE_PRESET" ] ; then
+   ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
+   mkdir -p "${ROOT_DIR}/dist"
+   cmake --preset "$CMAKE_PRESET" || exit 1
+   cmake --build --preset "$CMAKE_PRESET" --target "$TARGET" --parallel "$(nproc)" || exit 1
+   cmake --build --preset "$CMAKE_PRESET" --target foundation_utests --parallel "$(nproc)" || exit 1
+   if [ "$CMAKE_PRESET" = "linux-gcc-coverage" ] ; then
+      BIN_DIR="${ROOT_DIR}/build-cov"
+   elif [ "$CMAKE_PRESET" = "linux-gcc-perf" ] ; then
+      BIN_DIR="${ROOT_DIR}/build-perf"
+   else
+      BIN_DIR="${ROOT_DIR}/build/${CMAKE_PRESET}"
+   fi
+   cmake --install "$BIN_DIR" || exit 1
+   exit 0
+fi
+
 if [ ! -d ${0%/*}/../build ] ; then
 {
    echo "mkdir ${0%/*}/../build"

@@ -59,8 +59,8 @@ void EventScheduler::enqueue(std::function<void()> task)
             throw std::runtime_error("EventScheduler::schedule: queue full");
         }
         _queue.push_back(std::move(task));
+        _cv.notify_one();
     }
-    _cv.notify_one();
 }
 
 bool EventScheduler::synchronise(util::chrono::Delay timeout)
@@ -85,12 +85,30 @@ void EventScheduler::quit()
     {
         std::lock_guard lock(_mutex);
         _quit = true;
+        _cv.notify_all();
     }
-    _cv.notify_all();
+}
+
+bool EventScheduler::isCurrentThread() const noexcept
+{
+    return _workerThreadId.load(std::memory_order_acquire) == std::this_thread::get_id();
 }
 
 void EventScheduler::body()
 {
+    struct WorkerIdGuard
+    {
+        std::atomic<std::thread::id>& slot;
+        explicit WorkerIdGuard(std::atomic<std::thread::id>& s) noexcept : slot(s)
+        {
+            slot.store(std::this_thread::get_id(), std::memory_order_release);
+        }
+        ~WorkerIdGuard()
+        {
+            slot.store(std::thread::id{}, std::memory_order_release);
+        }
+    } guard{_workerThreadId};
+
     while (true)
     {
         std::function<void()> work;
@@ -123,8 +141,8 @@ void EventScheduler::body()
         {
             std::lock_guard lock(_mutex);
             _processing = false;
+            _cv.notify_all();
         }
-        _cv.notify_all();
     }
 }
 

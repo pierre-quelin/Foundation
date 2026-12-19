@@ -65,6 +65,7 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/ipc/topic_scheme_test.cpp
     tools/design/ipc/bridge_protocol_test.cpp
     tools/design/ipc/transport_loopback_test.cpp
+    protocol/serial/iso1745/iso1745_protocol_test.cpp
     protocol/usb/usb_aoa_transport_test.cpp
     tools/design/ipc/transport_mqtt_test.cpp
     tools/design/objkit/objkit_test.cpp

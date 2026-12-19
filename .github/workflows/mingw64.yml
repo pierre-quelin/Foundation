@@ -57,12 +57,12 @@ jobs:
           python -m pip install -r tools\requirements.txt
 
       - name: Fetch and compile the application
-        shell: cmd
-        run: .\Build.bat all
+        shell: pwsh
+        run: .\Build.ps1 all -Preset mingw64-release
 
       - name: Run unit tests
-        shell: cmd
-        run: .\Build.bat utest
+        shell: pwsh
+        run: .\Build.ps1 utest -Preset mingw64-release
 
       - name: Publish unit test log
         if: always()
@@ -70,13 +70,13 @@ jobs:
         with:
           name: foundation-mingw64-utest
           path: |
-            build/foundation_utests.log
-            build/foundation_utests-summary.md
+            build/mingw64-release/foundation_utests.log
+            build/mingw64-release/foundation_utests-summary.md
           if-no-files-found: warn
 
       - name: Run static checks
-        shell: cmd
-        run: .\Build.bat check
+        shell: pwsh
+        run: .\Build.ps1 check -Preset mingw64-release
 
       - name: Publish static check report
         if: always()
@@ -89,8 +89,8 @@ jobs:
           if-no-files-found: warn
 
       - name: Generate documentation
-        shell: cmd
-        run: .\Build.bat doc
+        shell: pwsh
+        run: .\Build.ps1 doc
 
       - name: Publish successful artifact
         if: success()

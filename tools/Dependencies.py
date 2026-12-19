@@ -180,6 +180,10 @@ def emit_resolve(variant: ET.Element, shell: str) -> None:
             # Escape for cmd SET
             safe = value.replace("%", "%%")
             print(f"SET {key}={safe}")
+    elif shell == "powershell":
+        for key, value in pairs:
+            safe = value.replace("'", "''")
+            print(f"$env:{key} = '{safe}'")
     else:
         for key, value in pairs:
             safe = value.replace("'", "'\"'\"'")
@@ -717,7 +721,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--shell",
-        choices=("bat", "sh"),
+        choices=("bat", "sh", "powershell"),
         default="sh",
         help="Shell syntax for resolve/gen output",
     )

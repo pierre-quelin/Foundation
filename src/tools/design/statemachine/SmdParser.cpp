@@ -152,6 +152,8 @@ private:
 struct ActionSpec
 {
     bool hasHandler{false};
+    bool isVirtual{false};
+    bool defaultNoOp{false};
     bool armsCheck{false};
     std::vector<std::string> arm;
     std::vector<std::string> cancel;
@@ -336,6 +338,18 @@ void parseTimerReferences(const util::json::Json& node,
         {
             spec.hasHandler = true;
         }
+        else if (value == "^virtualHandler")
+        {
+            spec.hasHandler  = true;
+            spec.isVirtual   = true;
+            spec.defaultNoOp = true;
+        }
+        else if (value == "^virtual")
+        {
+            spec.hasHandler  = true;
+            spec.isVirtual   = true;
+            spec.defaultNoOp = false;
+        }
         else if (value == "^check")
         {
             spec.armsCheck = true;
@@ -478,7 +492,9 @@ void parseStateEvents(const std::string& from,
             transition.elseTo = requireString(row, "else", "smd guard");
         }
         const ActionSpec action = parseActionSpec(row);
-        transition.hasAction    = action.hasHandler;
+        transition.hasAction         = action.hasHandler;
+        transition.actionVirtual     = action.isVirtual;
+        transition.actionDefaultNoOp = action.defaultNoOp;
         doc.transitions.push_back(std::move(transition));
     };
 
@@ -587,14 +603,18 @@ void parseStateEvents(const std::string& qualified,
         const bool hasAction    = row.contains("action");
         if (isEntry)
         {
-            state.hasEntry  = action.hasHandler || !hasAction;
+            state.hasEntry         = action.hasHandler || !hasAction;
+            state.entryVirtual     = action.isVirtual;
+            state.entryDefaultNoOp = action.defaultNoOp;
             state.entryCheck = action.armsCheck;
             state.arm.insert(state.arm.end(), action.arm.begin(), action.arm.end());
             state.cancel.insert(state.cancel.end(), action.cancel.begin(), action.cancel.end());
         }
         else
         {
-            state.hasExit = action.hasHandler || !hasAction;
+            state.hasExit         = action.hasHandler || !hasAction;
+            state.exitVirtual     = action.isVirtual;
+            state.exitDefaultNoOp = action.defaultNoOp;
             state.cancel.insert(state.cancel.end(), action.cancel.begin(), action.cancel.end());
         }
     };
@@ -794,7 +814,7 @@ void parseTimeRequests(const util::json::Json& root, Document& doc)
         throw std::runtime_error("smd: missing or invalid 'genopt'");
     }
     const auto& genopt = root["genopt"];
-    ensureObjectKeys(genopt, {"namespace", "generator", "trace", "stateSignal"}, "smd genopt");
+    ensureObjectKeys(genopt, {"namespace", "generator", "trace", "stateSignal", "virtualHandlers"}, "smd genopt");
     doc.ns = requireString(genopt, "namespace", "smd genopt");
     if (genopt.contains("generator"))
     {
@@ -811,6 +831,14 @@ void parseTimeRequests(const util::json::Json& root, Document& doc)
             throw std::runtime_error("smd: genopt.trace must be a Boolean");
         }
         doc.smTrace = genopt["trace"].get<bool>();
+    }
+    if (genopt.contains("virtualHandlers"))
+    {
+        if (!genopt["virtualHandlers"].is_boolean())
+        {
+            throw std::runtime_error("smd: genopt.virtualHandlers must be a Boolean");
+        }
+        doc.virtualHandlers = genopt["virtualHandlers"].get<bool>();
     }
     if (genopt.contains("stateSignal"))
     {
@@ -1034,11 +1062,13 @@ void SmdParser::finalize(Document& doc)
     {
         if (state.hasEntry)
         {
-            state.onEntry.push_back(HandlerRef{entryHandlerName(state.localName)});
+            state.onEntry.push_back(
+                HandlerRef{entryHandlerName(state.localName), state.entryVirtual, state.entryDefaultNoOp});
         }
         if (state.hasExit)
         {
-            state.onExit.push_back(HandlerRef{exitHandlerName(state.localName)});
+            state.onExit.push_back(
+                HandlerRef{exitHandlerName(state.localName), state.exitVirtual, state.exitDefaultNoOp});
         }
     };
     for (auto& state : doc.states)

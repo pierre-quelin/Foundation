@@ -1,0 +1,320 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "base-linux",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Unix Makefiles",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "environment": {
+        "BUILD_TARGET": "linux-x86_64-trixie"
+      }
+    },
+    {
+      "name": "base-windows",
+      "hidden": true,
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "linux-gcc-debug",
+      "displayName": "Linux GCC Debug",
+      "description": "Debian/Linux GCC Debug build with unit tests",
+      "inherits": "base-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "linux-gcc-release",
+      "displayName": "Linux GCC Release",
+      "description": "Debian/Linux GCC Release build with unit tests",
+      "inherits": "base-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "linux-gcc-coverage",
+      "displayName": "Linux GCC Coverage",
+      "description": "Debian/Linux GCC Debug build with gcov/gcovr coverage instrumentation",
+      "inherits": "linux-gcc-debug",
+      "binaryDir": "${sourceDir}/build-cov",
+      "cacheVariables": {
+        "ENABLE_COVERAGE": "ON"
+      }
+    },
+    {
+      "name": "linux-gcc-perf",
+      "displayName": "Linux GCC Benchmark",
+      "description": "Debian/Linux GCC RelWithDebInfo build for Callgrind/DHAT benchmarks",
+      "inherits": "base-linux",
+      "binaryDir": "${sourceDir}/build-perf",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "ENABLE_BENCHMARK": "ON",
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "linux-gcc-asan",
+      "displayName": "Linux GCC ASan+UBSan",
+      "description": "Debian/Linux GCC Debug build with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "linux-gcc-debug",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
+      "name": "linux-gcc-tsan",
+      "displayName": "Linux GCC TSan",
+      "description": "Debian/Linux GCC Debug build with ThreadSanitizer",
+      "inherits": "linux-gcc-debug",
+      "environment": {
+        "TSAN_OPTIONS": "suppressions=${sourceDir}/tools/tsan.supp"
+      },
+      "cacheVariables": {
+        "CMAKE_C_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread"
+      }
+    },
+    {
+      "name": "linux-clang-debug",
+      "displayName": "Linux Clang Debug",
+      "description": "Debian/Linux Clang Debug build with unit tests",
+      "inherits": "base-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "linux-clang-release",
+      "displayName": "Linux Clang Release",
+      "description": "Debian/Linux Clang Release build with unit tests",
+      "inherits": "base-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "linux-aarch64-release",
+      "displayName": "Linux AArch64 Release",
+      "description": "Raspberry Pi / Debian AArch64 Release cross-build",
+      "inherits": "base-linux",
+      "environment": {
+        "BUILD_TARGET": "linux-aarch64-trixie"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_SYSTEM_NAME": "Linux",
+        "CMAKE_SYSTEM_PROCESSOR": "aarch64",
+        "CMAKE_C_COMPILER": "aarch64-linux-gnu-gcc",
+        "CMAKE_CXX_COMPILER": "aarch64-linux-gnu-g++"
+      }
+    },
+    {
+      "name": "msvc-x64",
+      "displayName": "MSVC 2022 x64",
+      "description": "Windows Visual Studio 17 2022 x64 (multi-config)",
+      "inherits": "base-windows",
+      "generator": "Visual Studio 17 2022",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "environment": {
+        "BUILD_TARGET": "msvc-latest-x86_64"
+      }
+    },
+    {
+      "name": "msvc2026-x64",
+      "displayName": "MSVC 2026 x64",
+      "description": "Windows Visual Studio 18 2026 x64 (multi-config)",
+      "inherits": "base-windows",
+      "generator": "Visual Studio 18 2026",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "environment": {
+        "BUILD_TARGET": "msvc-latest-x86_64"
+      }
+    },
+    {
+      "name": "mingw64-debug",
+      "displayName": "MinGW64 UCRT Debug",
+      "description": "Windows MSYS2 UCRT64 MinGW-w64 GCC Debug",
+      "inherits": "base-windows",
+      "generator": "MinGW Makefiles",
+      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-gcc.cmake",
+      "environment": {
+        "BUILD_TARGET": "mingw64"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "mingw64-release",
+      "displayName": "MinGW64 UCRT Release",
+      "description": "Windows MSYS2 UCRT64 MinGW-w64 GCC Release",
+      "inherits": "base-windows",
+      "generator": "MinGW Makefiles",
+      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-gcc.cmake",
+      "environment": {
+        "BUILD_TARGET": "mingw64"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc-debug" },
+    { "name": "linux-gcc-release", "configurePreset": "linux-gcc-release" },
+    { "name": "linux-gcc-coverage", "configurePreset": "linux-gcc-coverage", "targets": ["foundation_utests"] },
+    { "name": "linux-gcc-perf", "configurePreset": "linux-gcc-perf", "targets": ["foundation_bench"] },
+    { "name": "linux-gcc-asan", "configurePreset": "linux-gcc-asan", "targets": ["foundation_utests"] },
+    { "name": "linux-gcc-tsan", "configurePreset": "linux-gcc-tsan", "targets": ["foundation_utests"] },
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug" },
+    { "name": "linux-clang-release", "configurePreset": "linux-clang-release" },
+    { "name": "linux-aarch64-release", "configurePreset": "linux-aarch64-release" },
+    { "name": "msvc-x64-debug", "configurePreset": "msvc-x64", "configuration": "Debug" },
+    { "name": "msvc-x64-release", "configurePreset": "msvc-x64", "configuration": "Release" },
+    { "name": "msvc2026-x64-debug", "configurePreset": "msvc2026-x64", "configuration": "Debug" },
+    { "name": "msvc2026-x64-release", "configurePreset": "msvc2026-x64", "configuration": "Release" },
+    { "name": "mingw64-debug", "configurePreset": "mingw64-debug" },
+    { "name": "mingw64-release", "configurePreset": "mingw64-release" }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-gcc-debug",
+      "configurePreset": "linux-gcc-debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-gcc-release",
+      "configurePreset": "linux-gcc-release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-gcc-coverage",
+      "configurePreset": "linux-gcc-coverage",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-gcc-asan",
+      "configurePreset": "linux-gcc-asan",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-gcc-tsan",
+      "configurePreset": "linux-gcc-tsan",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-clang-debug",
+      "configurePreset": "linux-clang-debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-clang-release",
+      "configurePreset": "linux-clang-release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc-x64-debug",
+      "configurePreset": "msvc-x64",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc-x64-release",
+      "configurePreset": "msvc-x64",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc2026-x64-debug",
+      "configurePreset": "msvc2026-x64",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc2026-x64-release",
+      "configurePreset": "msvc2026-x64",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "mingw64-debug",
+      "configurePreset": "mingw64-debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "mingw64-release",
+      "configurePreset": "mingw64-release",
+      "output": { "outputOnFailure": true }
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "ci-linux-gcc-release",
+      "steps": [
+        { "type": "configure", "name": "linux-gcc-release" },
+        { "type": "build", "name": "linux-gcc-release" },
+        { "type": "test", "name": "linux-gcc-release" }
+      ]
+    },
+    {
+      "name": "ci-msvc-x64-release",
+      "steps": [
+        { "type": "configure", "name": "msvc-x64" },
+        { "type": "build", "name": "msvc-x64-release" },
+        { "type": "test", "name": "msvc-x64-release" }
+      ]
+    },
+    {
+      "name": "ci-mingw64-release",
+      "steps": [
+        { "type": "configure", "name": "mingw64-release" },
+        { "type": "build", "name": "mingw64-release" },
+        { "type": "test", "name": "mingw64-release" }
+      ]
+    }
+  ]
+}

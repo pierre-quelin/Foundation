@@ -51,11 +51,17 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
     {
         for (const auto& handler : state.onEntry)
         {
-            appendUnique(methods, seen, handler.handler, false);
+            if (!handler.defaultNoOp)
+            {
+                appendUnique(methods, seen, handler.handler, false);
+            }
         }
         for (const auto& handler : state.onExit)
         {
-            appendUnique(methods, seen, handler.handler, false);
+            if (!handler.defaultNoOp)
+            {
+                appendUnique(methods, seen, handler.handler, false);
+            }
         }
     }
 
@@ -63,11 +69,17 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
     {
         for (const auto& handler : composite.onEntry)
         {
-            appendUnique(methods, seen, handler.handler, false);
+            if (!handler.defaultNoOp)
+            {
+                appendUnique(methods, seen, handler.handler, false);
+            }
         }
         for (const auto& handler : composite.onExit)
         {
-            appendUnique(methods, seen, handler.handler, false);
+            if (!handler.defaultNoOp)
+            {
+                appendUnique(methods, seen, handler.handler, false);
+            }
         }
     }
 
@@ -80,7 +92,7 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
                 appendUnique(methods, seen, guard, true);
             }
         }
-        if (!tr.actionHandler.empty())
+        if (!tr.actionHandler.empty() && !tr.actionDefaultNoOp)
         {
             appendUnique(methods, seen, tr.actionHandler, false);
         }
@@ -96,6 +108,10 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
 
 void SmdPilotValidator::validateSource(const Document& doc, const std::string_view handlersSource)
 {
+    if (doc.virtualHandlers)
+    {
+        return;
+    }
     for (const auto& method : requiredMethods(doc))
     {
         if (!hasMethodDefinition(handlersSource, doc.machine, method.name, method.isGuard))

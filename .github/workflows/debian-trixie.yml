@@ -51,11 +51,11 @@ jobs:
 
       - name: Fetch and compile the application
         shell: bash
-        run: ./Build.sh all
+        run: ./Build.sh --preset linux-gcc-release all
 
       - name: Run unit tests
         shell: bash
-        run: ./Build.sh utest
+        run: ./Build.sh --preset linux-gcc-release utest
 
       - name: Publish unit test report
         if: always()
@@ -63,8 +63,8 @@ jobs:
         with:
           name: foundation-trixie-utest
           path: |
-            build/foundation_utests.log
-            build/foundation_utests-summary.md
+            build/linux-gcc-release/foundation_utests.log
+            build/linux-gcc-release/foundation_utests-summary.md
           if-no-files-found: warn
 
       - name: Run unit tests with coverage
@@ -84,7 +84,7 @@ jobs:
 
       - name: Run static checks
         shell: bash
-        run: ./Build.sh check
+        run: ./Build.sh --preset linux-gcc-release check
 
       - name: Publish static check report
         if: always()
@@ -125,3 +125,104 @@ jobs:
         with:
           name: foundation-trixie-dist
           path: dist/
+
+  clang-release:
+    name: Clang Release + Unit Tests
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    env:
+      BUILD_TARGET: linux-x86_64-trixie
+      BUILD_CONFIG: Release
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            pkg-config libusb-1.0-0-dev clang lld cmake make ca-certificates git python3 python3-xmlschema
+      - name: Fetch, build and test with Clang
+        shell: bash
+        run: ./Build.sh --preset linux-clang-release fetch gen utest
+
+  utest-asan-ubsan:
+    name: Unit Tests (ASan + UBSan)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    env:
+      BUILD_TARGET: linux-x86_64-trixie
+      BUILD_CONFIG: Debug
+      ASAN_OPTIONS: detect_leaks=0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            pkg-config libusb-1.0-0-dev build-essential cmake ca-certificates git python3 python3-xmlschema
+      - name: Fetch, build and test (ASan + UBSan)
+        shell: bash
+        run: ./Build.sh --preset linux-gcc-asan fetch gen utest
+
+  utest-tsan:
+    name: Unit Tests (TSan)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    env:
+      BUILD_TARGET: linux-x86_64-trixie
+      BUILD_CONFIG: Debug
+      TSAN_OPTIONS: suppressions=tools/tsan.supp
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            pkg-config libusb-1.0-0-dev build-essential cmake ca-certificates git python3 python3-xmlschema
+      - name: Fetch, build and test (TSan)
+        shell: bash
+        run: setarch x86_64 -R ./Build.sh --preset linux-gcc-tsan fetch gen utest
+
+  linux-aarch64-trixie:
+    name: Cross-build Raspberry Pi (linux-aarch64-trixie)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    env:
+      BUILD_TARGET: linux-aarch64-trixie
+      BUILD_CONFIG: Release
+      PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Install ARM64 cross-toolchain and dependencies
+        shell: bash
+        run: |
+          dpkg --add-architecture arm64
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            pkg-config gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libusb-1.0-0-dev:arm64 \
+            make cmake ca-certificates git python3 python3-xmlschema
+      - name: Fetch dependencies
+        shell: bash
+        run: ./Build.sh fetch
+      - name: Configure, build and install ARM64 library
+        shell: bash
+        run: |
+          cmake --preset linux-aarch64-release
+          cmake --build --preset linux-aarch64-release --target foundation --parallel "$(nproc)"
+          cmake --install build/linux-aarch64-release
+      - name: Publish ARM64 artifact
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foundation-trixie-aarch64-dist
+          path: dist/linux-aarch64-trixie/

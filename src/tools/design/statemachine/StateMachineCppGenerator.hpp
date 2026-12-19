@@ -12,7 +12,6 @@
 #pragma once
 
 #include "tools/design/statemachine/SmdParser.hpp"
-#include "tools/design/statemachine/StateMachineLimits.hpp"
 
 #include <cstddef>
 #include <map>

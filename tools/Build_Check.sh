@@ -23,20 +23,24 @@ if [ -f "${0%/*}/../Description.xml" ] ; then
 fi
 
 ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
-BUILD_DIR="${ROOT_DIR}/build"
+if [ -n "$CMAKE_PRESET" ] ; then
+   BUILD_DIR="${ROOT_DIR}/build/${CMAKE_PRESET}"
+else
+   BUILD_DIR="${ROOT_DIR}/build"
+fi
 DIST_DIR="${ROOT_DIR}/dist"
 REPORT_DIR="${ROOT_DIR}/build-check"
 
 mkdir -p "${BUILD_DIR}" "${DIST_DIR}" "${REPORT_DIR}" "${REPORT_DIR}/cppcheck" || exit 1
 
-cd "${BUILD_DIR}" || exit 1
-
-${CMAKE} -G "Unix Makefiles" ..
-if [ $? -ne 0 ]; then
-   exit 1;
+if [ -n "$CMAKE_PRESET" ] ; then
+   cd "${ROOT_DIR}" || exit 1
+   ${CMAKE} --preset "${CMAKE_PRESET}" || exit 1
+else
+   cd "${BUILD_DIR}" || exit 1
+   ${CMAKE} -G "Unix Makefiles" .. || exit 1
+   cd "${ROOT_DIR}" || exit 1
 fi
-
-cd "${ROOT_DIR}" || exit 1
 
 # Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
 # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:41'
@@ -44,7 +48,7 @@ cd "${ROOT_DIR}" || exit 1
 # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:50'
 # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51'
 # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52'
-cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project=build/compile_commands.json \
+cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project="${BUILD_DIR}/compile_commands.json" \
    --library=boost \
    --library="${ROOT_DIR}/tools/cppcheck-thirdparty.cfg" \
    -ilib \

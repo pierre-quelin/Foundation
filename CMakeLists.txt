@@ -82,7 +82,7 @@ endif()
 include(tools/FoundationLib.cmake)
 foundation_add_static_library()
 
-if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
+if ($ENV{BUILD_TARGET} MATCHES "linux-.*")
     set(CMAKE_C_FLAGS   "-O0 -g3 -Wall -Wextra")
     if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 6)
         set(CMAKE_CXX_FLAGS "-O0 -g3 -Wall -Wextra -Wnon-virtual-dtor -Wcast-align -Wunused -Wno-overloaded-virtual -Wlogical-op -Wdouble-promotion -Wshadow -Wpedantic -Wmisleading-indentation -Wduplicated-cond -Wnull-dereference ")
@@ -117,7 +117,7 @@ target_link_libraries(foundation PUBLIC
     ${_FOUNDATION_PAHO_TARGET}
 )
 
-if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
+if ($ENV{BUILD_TARGET} MATCHES "linux-.*")
    target_link_libraries(foundation PUBLIC c rt pthread)
    find_package(PkgConfig QUIET)
    if(PkgConfig_FOUND)

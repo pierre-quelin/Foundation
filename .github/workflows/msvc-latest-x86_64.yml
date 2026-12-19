@@ -36,12 +36,12 @@ jobs:
           choco install -y cmake
 
       - name: Fetch and compile the application
-        shell: cmd
-        run: .\Build.bat all
+        shell: pwsh
+        run: .\Build.ps1 all -Config Release
 
       - name: Run unit tests
-        shell: cmd
-        run: .\Build.bat utest
+        shell: pwsh
+        run: .\Build.ps1 utest -Config Release
 
       - name: Publish unit test log
         if: always()
@@ -49,13 +49,13 @@ jobs:
         with:
           name: foundation-msvc-latest-x86_64-utest
           path: |
-            build/foundation_utests.log
-            build/foundation_utests-summary.md
+            build/*/foundation_utests.log
+            build/*/foundation_utests-summary.md
           if-no-files-found: warn
 
       - name: Run static checks
-        shell: cmd
-        run: .\Build.bat check
+        shell: pwsh
+        run: .\Build.ps1 check -Config Release
 
       - name: Publish static check report
         if: always()
@@ -68,8 +68,8 @@ jobs:
           if-no-files-found: warn
 
       - name: Generate documentation
-        shell: cmd
-        run: .\Build.bat doc
+        shell: pwsh
+        run: .\Build.ps1 doc
 
       - name: Publish successful artifact
         if: success()

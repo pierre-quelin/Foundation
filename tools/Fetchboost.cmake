@@ -39,10 +39,6 @@ endif()
 
 if(NOT TARGET FoundationBoostMsm)
     add_library(FoundationBoostMsm INTERFACE)
-    target_compile_definitions(FoundationBoostMsm INTERFACE
-        BOOST_MPL_CFG_NO_PREPROCESSED_HEADERS
-        BOOST_MPL_LIMIT_VECTOR_SIZE=30
-    )
     if(MSVC)
         # Boost.MSM: compile-time branches in state_machine.hpp (third-party).
         target_compile_options(FoundationBoostMsm INTERFACE /wd4127)

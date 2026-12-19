@@ -15,13 +15,17 @@
 #include "tools/os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 
+#include <atomic>
 #include <condition_variable>
 #include <cstddef>
 #include <deque>
 #include <functional>
+#include <future>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 
 namespace tools::design::config
@@ -90,6 +94,48 @@ public:
 
     [[nodiscard]] std::size_t maxPending() const noexcept { return _maxPending; }
 
+    /** @brief Returns true when called from this scheduler's worker thread. */
+    [[nodiscard]] bool isCurrentThread() const noexcept;
+
+    /**
+     * @brief Executes @p work synchronously on the scheduler thread.
+     *
+     * Runs inline if already on the worker thread (preventing self-deadlock),
+     * otherwise schedules and blocks until completion.
+     */
+    template <typename F>
+    auto invoke(F&& work) -> std::invoke_result_t<F>
+    {
+        using R = std::invoke_result_t<F>;
+        if (isCurrentThread())
+        {
+            return std::forward<F>(work)();
+        }
+
+        std::promise<R> done;
+        auto fut = done.get_future();
+        schedule([fn = std::forward<F>(work), &done]() mutable
+                 {
+                     try
+                     {
+                         if constexpr (std::is_void_v<R>)
+                         {
+                             fn();
+                             done.set_value();
+                         }
+                         else
+                         {
+                             done.set_value(fn());
+                         }
+                     }
+                     catch (...)
+                     {
+                         done.set_exception(std::current_exception());
+                     }
+                 });
+        return fut.get();
+    }
+
 protected:
     void body() override;
 
@@ -107,6 +153,7 @@ private:
     std::deque<std::function<void()>> _queue;
     bool _quit{false};
     bool _processing{false};
+    std::atomic<std::thread::id> _workerThreadId{};
 };
 
 } // namespace tools::design::scheduler

@@ -629,8 +629,8 @@ void EventBus::handleReplyMessage(const std::string& corr, const std::string& da
         std::lock_guard<std::mutex> lock(pending->mutex);
         pending->reply = data;
         pending->done  = true;
+        pending->cv.notify_all();
     }
-    pending->cv.notify_all();
 }
 
 } // namespace tools::design::ipc

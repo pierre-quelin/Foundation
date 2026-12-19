@@ -21,6 +21,27 @@ end()
 echo ${0%/*}
 
 # ===================== Select Service =======================================
+_PRESET=""
+_ARGS=""
+while [ $# -gt 0 ] ; do
+   case "$1" in
+      "--preset")
+         shift
+         _PRESET="$1"
+         export CMAKE_PRESET="$_PRESET"
+         ;;
+      "--preset="*)
+         _PRESET="${1#--preset=}"
+         export CMAKE_PRESET="$_PRESET"
+         ;;
+      *)
+         _ARGS="$_ARGS $1"
+         ;;
+   esac
+   shift
+done
+set -- $_ARGS
+
 # Interactive
 if [ $# -eq 0 ] ; then
 {
@@ -70,8 +91,9 @@ else
          "coverage") _COVERAGE=1; echo "coverage";;
          "perf")     _PERF=1; echo "perf";;
          "clean")    _CLEAN=1; echo "clean";;
+         "list-presets") cmake --list-presets=all; exit $?;;
          "all")   _FETCH=1; _GEN=1; echo "all" ;;
-         *)       echo "$_USRINPUT -> Bad choice -> Bye"; end $_PAUSE;;
+         *)       echo "$a -> Bad choice -> Bye"; end $_PAUSE 1;;
       esac
    done
 }

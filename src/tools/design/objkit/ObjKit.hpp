@@ -25,6 +25,8 @@
 #include <cstddef>
 #include <memory>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 
 namespace tools::design::objkit
 {
@@ -59,6 +61,14 @@ public:
      * Applies optional @c LogLevel from the component config node.
      */
     void needLogger();
+
+    /**
+     * @brief Binds a @c Logger named after @ref shortName, or @p fallbackName
+     *        when the component has an empty config node (not factory-instantiated).
+     */
+    void needLogger(std::string_view fallbackName);
+
+    [[nodiscard]] bool hasLogger() const noexcept { return _logger != nullptr; }
 
     [[nodiscard]] util::logger::Logger& logger() const;
 
