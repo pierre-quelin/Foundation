@@ -7,7 +7,7 @@
 #   - Debian stable : `apt install clang-tidy`  → clang-tidy-19
 #   - Windows MinGW (MSYS2 ucrt64) :
 #       pacman -S mingw-w64-ucrt-x86_64-clang-tools-extra
-#       PATH = C:/msys64/ucrt64/bin  (même que Build_Gen.bat mingw64)
+#       PATH = C:/msys64/ucrt64/bin  (déjà préfixé par Build.ps1 -Preset mingw64-release)
 #       binaire : clang-tidy.exe (ex. 22.x — options ≥19 OK)
 #
 # Complète .clang-format : le formatage ne couvre pas les conventions d'identifiants.

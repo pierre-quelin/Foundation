@@ -155,7 +155,7 @@ function Invoke-Gen {
     if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
 
     Write-Host "[INFO] Build preset: $($presets.Build)"
-    & $cmake --build --preset $presets.Build --target foundation --parallel
+    & $cmake --build --preset $presets.Build --parallel
     if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
 
     Write-Host "[INFO] Install from: $binDir"
