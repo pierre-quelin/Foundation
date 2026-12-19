@@ -2,7 +2,7 @@
 
 set(_SPDLOG_ROOT "${FOUNDATION_SRC_ROOT}/lib/spdlog")
 if(NOT EXISTS "${_SPDLOG_ROOT}/CMakeLists.txt")
-    message(FATAL_ERROR "lib/spdlog missing — run Build.bat fetch")
+    message(FATAL_ERROR "lib/spdlog missing — run Build.ps1 fetch")
 endif()
 
 if(NOT TARGET spdlog::spdlog)

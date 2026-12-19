@@ -22,6 +22,7 @@ $ErrorActionPreference = "Stop"
 $RootDir = $PSScriptRoot
 $ToolsDir = Join-Path $RootDir "tools"
 $DescriptionFile = Join-Path $RootDir "Description.xml"
+$DependenciesScript = Join-Path $ToolsDir "Dependencies.py"
 
 function Invoke-Python {
     param([string[]]$Arguments)
@@ -50,8 +51,8 @@ function Find-CMake {
 }
 
 function Resolve-Description {
-    if (-not (Test-Path $DescriptionFile)) { return }
-    $lines = Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "resolve", "--shell", "powershell")
+    if (-not (Test-Path $DescriptionFile) -or -not (Test-Path $DependenciesScript)) { return }
+    $lines = Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "resolve", "--shell", "powershell")
     foreach ($line in $lines) {
         if ($line -match '^\$env:([A-Za-z0-9_]+)\s*=\s*''(.*)''$') {
             $name = $Matches[1]
@@ -134,8 +135,8 @@ function Get-PresetBinaryDir {
 
 function Invoke-Fetch {
     Resolve-Description
-    if (Test-Path $DescriptionFile) {
-        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "fetch")
+    if ((Test-Path $DescriptionFile) -and (Test-Path $DependenciesScript)) {
+        Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "fetch")
     }
 }
 
@@ -205,8 +206,8 @@ function Invoke-UTest {
 
 function Invoke-Check {
     Resolve-Description
-    if (Test-Path $DescriptionFile) {
-        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "check")
+    if ((Test-Path $DescriptionFile) -and (Test-Path $DependenciesScript)) {
+        Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "check")
     }
 
     $cfg = Get-EffectiveConfig
@@ -222,29 +223,30 @@ function Invoke-Check {
     $distDir = Join-Path $RootDir "dist"
     New-Item -ItemType Directory -Force -Path $cppcheckDir, $distDir | Out-Null
 
-    $cppcheck = (Get-Command cppcheck -ErrorAction SilentlyContinue).Source
-    if (-not $cppcheck) {
-        foreach ($p in @("$env:ProgramFiles\Cppcheck\cppcheck.exe", "${env:ProgramFiles(x86)}\Cppcheck\cppcheck.exe", "$env:ProgramData\chocolatey\bin\cppcheck.exe")) {
-            if ($p -and (Test-Path $p)) { $cppcheck = $p; break }
-        }
-    }
-    if (-not $cppcheck) { throw "cppcheck.exe not found in PATH, Program Files or Chocolatey." }
-
     $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
-    $choco = if ($env:ChocolateyInstall) { $env:ChocolateyInstall } else { "C:\ProgramData\chocolatey" }
+
+    $cppcheck = $null
+    foreach ($p in @(
+        "$env:ProgramFiles\Cppcheck\cppcheck.exe",
+        "${env:ProgramFiles(x86)}\Cppcheck\cppcheck.exe",
+        (Join-Path $msys "ucrt64\bin\cppcheck.exe")
+    )) {
+        if ($p -and (Test-Path $p)) { $cppcheck = $p; break }
+    }
+    if (-not $cppcheck) {
+        $cmd = Get-Command cppcheck -ErrorAction SilentlyContinue
+        if ($cmd) { $cppcheck = $cmd.Source }
+    }
+    if (-not $cppcheck) { throw "cppcheck.exe not found in Program Files, MSYS2 or PATH." }
+
     $cppcheckBinDir = Split-Path -Parent $cppcheck
     $cfgCandidates = @(
-        (Join-Path $choco "lib\cppcheck\tools\cfg"),
         (Join-Path $cppcheckBinDir "cfg"),
         "$env:ProgramFiles\Cppcheck\cfg",
         "${env:ProgramFiles(x86)}\Cppcheck\cfg",
         (Join-Path $msys "ucrt64\share\Cppcheck\cfg")
     )
     $cppcheckCfgDir = $cfgCandidates | Where-Object { $_ -and (Test-Path (Join-Path $_ "std.cfg")) } | Select-Object -First 1
-    if (-not $cppcheckCfgDir -and (Test-Path (Join-Path $choco "lib\cppcheck"))) {
-        $foundStd = Get-ChildItem -Path (Join-Path $choco "lib\cppcheck") -Filter "std.cfg" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($foundStd) { $cppcheckCfgDir = $foundStd.DirectoryName }
-    }
 
     $cppcheckArgs = @("-j$env:NUMBER_OF_PROCESSORS", "--cppcheck-build-dir=$cppcheckDir")
     if ($presets.Configure -like "mingw64*") {
@@ -281,16 +283,20 @@ function Invoke-Check {
         "--enable=all", "--suppress=missingIncludeSystem", "--inconclusive", "--inline-suppr",
         "--xml", "--xml-version=2"
     )
+
     & $cppcheck @cppcheckArgs 2> $xmlOut
     if ($LASTEXITCODE -ne 0) { throw "cppcheck failed ($LASTEXITCODE)" }
 
-    $targetName = if ($env:BUILD_TARGET) { $env:BUILD_TARGET } else { $presets.Configure }
-    Invoke-Python -Arguments @(
-        (Join-Path $ToolsDir "CppcheckSummary.py"),
-        "--xml", $xmlOut,
-        "--root", $RootDir,
-        "--artifact-name", "foundation-$targetName-cppcheck"
-    )
+    $summaryScript = Join-Path $ToolsDir "CppcheckSummary.py"
+    if (Test-Path $summaryScript) {
+        $targetName = if ($env:BUILD_TARGET) { $env:BUILD_TARGET } else { $presets.Configure }
+        Invoke-Python -Arguments @(
+            $summaryScript,
+            "--xml", $xmlOut,
+            "--root", $RootDir,
+            "--artifact-name", "foundation-$targetName-cppcheck"
+        )
+    }
 }
 
 function Invoke-Doc {
@@ -312,8 +318,8 @@ function Invoke-Doc {
 
 function Invoke-Clean {
     Resolve-Description
-    if (Test-Path $DescriptionFile) {
-        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "clean")
+    if ((Test-Path $DescriptionFile) -and (Test-Path $DependenciesScript)) {
+        Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "clean")
     }
     foreach ($dir in @("build", "build-cov", "build-check", "build-perf", "dist")) {
         $full = Join-Path $RootDir $dir

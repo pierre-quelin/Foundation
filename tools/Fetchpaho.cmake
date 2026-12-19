@@ -3,7 +3,7 @@
 
 set(_PAHO_CPP_ROOT "${FOUNDATION_SRC_ROOT}/lib/paho.mqtt.cpp")
 if(NOT EXISTS "${_PAHO_CPP_ROOT}/CMakeLists.txt")
-    message(FATAL_ERROR "lib/paho.mqtt.cpp missing — run Build.bat fetch")
+    message(FATAL_ERROR "lib/paho.mqtt.cpp missing — run Build.ps1 fetch")
 endif()
 
 set(_PAHO_C_ROOT "${_PAHO_CPP_ROOT}/externals/paho.mqtt.c")
@@ -20,7 +20,7 @@ if(NOT EXISTS "${_PAHO_C_ROOT}/CMakeLists.txt")
     if(NOT EXISTS "${_PAHO_C_ROOT}/CMakeLists.txt")
         message(FATAL_ERROR
             "lib/paho.mqtt.cpp/externals/paho.mqtt.c missing — "
-            "run Build.bat fetch then: git -C lib/paho.mqtt.cpp submodule update --init --recursive")
+            "run Build.ps1 fetch then: git -C lib/paho.mqtt.cpp submodule update --init --recursive")
     endif()
 endif()
 

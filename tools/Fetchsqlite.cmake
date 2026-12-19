@@ -14,7 +14,7 @@ if(NOT EXISTS "${_SQLITE_ROOT}/sqlite3.c" OR NOT EXISTS "${_SQLITE_ROOT}/sqlite3
 endif()
 
 if(NOT EXISTS "${_SQLITE_ROOT}/sqlite3.c" OR NOT EXISTS "${_SQLITE_ROOT}/sqlite3.h")
-    message(FATAL_ERROR "lib/sqlite missing sqlite3.c/h — run Build.bat fetch (sqlite amalgamation)")
+    message(FATAL_ERROR "lib/sqlite missing sqlite3.c/h — run Build.ps1 fetch (sqlite amalgamation)")
 endif()
 
 if(NOT TARGET sqlite3)

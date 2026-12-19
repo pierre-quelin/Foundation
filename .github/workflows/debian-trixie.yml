@@ -27,23 +27,23 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            pkg-config \
-            libusb-1.0-0-dev \
             build-essential \
             ca-certificates \
-            cmake \
-            doxygen \
-            git \
-            python3 \
-            python3-xmlschema \
             clang \
             clang-format \
             clang-tidy \
+            cmake \
             cppcheck \
+            doxygen \
             gcovr \
-            valgrind \
+            git \
             graphviz \
-            python3-pip
+            libusb-1.0-0-dev \
+            pkg-config \
+            python3 \
+            python3-pip \
+            python3-xmlschema \
+            valgrind
 
       - name: Install gprof2dot
         shell: bash
