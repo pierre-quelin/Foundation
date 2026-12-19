@@ -200,7 +200,6 @@ jobs:
     env:
       BUILD_TARGET: linux-aarch64-trixie
       BUILD_CONFIG: Release
-      PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -210,15 +209,33 @@ jobs:
           dpkg --add-architecture arm64
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            pkg-config gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libusb-1.0-0-dev:arm64 \
-            make cmake ca-certificates git python3 python3-xmlschema
+            ca-certificates \
+            cmake \
+            g++ \
+            g++-aarch64-linux-gnu \
+            gcc-aarch64-linux-gnu \
+            git \
+            libusb-1.0-0-dev \
+            libusb-1.0-0-dev:arm64 \
+            make \
+            pkg-config \
+            python3 \
+            python3-xmlschema
       - name: Fetch dependencies
         shell: bash
         run: ./Build.sh fetch
-      - name: Configure, build and install ARM64 library
+      - name: Build host statemachine_gen tool
         shell: bash
         run: |
-          cmake --preset linux-aarch64-release
+          BUILD_TARGET=linux-x86_64-trixie cmake --preset linux-gcc-release
+          cmake --build --preset linux-gcc-release --target statemachine_gen --parallel "$(nproc)"
+      - name: Configure, build and install ARM64 library
+        shell: bash
+        env:
+          PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig
+        run: |
+          cmake --preset linux-aarch64-release \
+            -DSTATEMACHINE_GEN_EXECUTABLE="$PWD/build/linux-gcc-release/src/tools/statemachine_gen/statemachine_gen"
           cmake --build --preset linux-aarch64-release --target foundation --parallel "$(nproc)"
           cmake --install build/linux-aarch64-release
       - name: Publish ARM64 artifact

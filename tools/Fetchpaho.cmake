@@ -45,6 +45,22 @@ if(NOT TARGET PahoMqttCpp::paho-mqttpp3 AND NOT TARGET paho-mqttpp3-static)
     set(PAHO_HIGH_PERFORMANCE ON CACHE BOOL "" FORCE)
 
     add_subdirectory("${_PAHO_CPP_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/paho.mqtt.cpp" SYSTEM EXCLUDE_FROM_ALL)
+
+    # paho.mqtt.c passes DWORD* to int* on Windows; Clang 19+ / GCC 14+ treat this as an error by default
+    if(MINGW OR CMAKE_C_COMPILER_ID MATCHES "Clang")
+        foreach(_paho_c_target IN ITEMS
+            paho-mqtt3a-static
+            paho-mqtt3as-static
+            paho-mqtt3c-static
+            paho-mqtt3cs-static
+            common_obj_static
+            common_ssl_obj_static
+        )
+            if(TARGET ${_paho_c_target})
+                target_compile_options(${_paho_c_target} PRIVATE -Wno-incompatible-pointer-types)
+            endif()
+        endforeach()
+    endif()
 endif()
 
 if(TARGET PahoMqttCpp::paho-mqttpp3)

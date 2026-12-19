@@ -28,7 +28,14 @@ function(foundation_add_smd_statemachine smd_path)
     if(NOT smd_path)
         message(FATAL_ERROR "foundation_add_smd_statemachine: SMD path required")
     endif()
-    if(NOT TARGET statemachine_gen)
+
+    if(DEFINED STATEMACHINE_GEN_EXECUTABLE AND NOT "${STATEMACHINE_GEN_EXECUTABLE}" STREQUAL "" AND EXISTS "${STATEMACHINE_GEN_EXECUTABLE}")
+        set(_sm_gen_cmd "${STATEMACHINE_GEN_EXECUTABLE}")
+        set(_sm_gen_dep "${STATEMACHINE_GEN_EXECUTABLE}")
+    elseif(TARGET statemachine_gen)
+        set(_sm_gen_cmd "$<TARGET_FILE:statemachine_gen>")
+        set(_sm_gen_dep statemachine_gen)
+    else()
         message(FATAL_ERROR "foundation_add_smd_statemachine: statemachine_gen target missing")
     endif()
     if(NOT PKG_INCPATH)
@@ -44,10 +51,10 @@ function(foundation_add_smd_statemachine smd_path)
 
     add_custom_command(
         OUTPUT "${_sm_h}" "${_sm_cpp}" "${_sm_fwd}" "${_sm_decl}"
-        COMMAND "$<TARGET_FILE:statemachine_gen>"
+        COMMAND "${_sm_gen_cmd}"
                 --smd "${smd_path}"
                 --out "${_gen_dir}"
-        DEPENDS "${smd_path}" statemachine_gen
+        DEPENDS "${smd_path}" "${_sm_gen_dep}"
         COMMENT "Generating state machine ${_machine} from ${smd_path}"
         VERBATIM
     )
