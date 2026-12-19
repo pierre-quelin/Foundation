@@ -34,6 +34,14 @@
       <build_path>C:/workspace/Foundation</build_path>
       <build_target>msvc-latest-x86_64</build_target>
     </variant>
+    <variant>
+      <name>Foundation</name>
+      <id>000005</id>
+      <env>build-linux</env>
+      <env_version>1.0.0</env_version>
+      <build_path>/home/user/workspace/Foundation</build_path>
+      <build_target>linux-aarch64-trixie</build_target>
+    </variant>
   </variants>
 
   <components>
@@ -47,6 +55,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
     <component>
@@ -59,6 +68,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
     <component>
@@ -70,6 +80,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
     <component>
@@ -82,6 +93,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
     <component>
@@ -94,6 +106,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
     <component>
@@ -105,6 +118,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
     <component>
@@ -117,6 +131,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
     <!-- Init externals/paho.mqtt.c (v1.3.16) after the C++ clone above -->
@@ -129,6 +144,7 @@
       <build_target>msvc16-x86_64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
     </component>
 
   </components>

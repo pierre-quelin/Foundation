@@ -174,6 +174,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: debian:trixie
+      options: --security-opt seccomp=unconfined
     env:
       BUILD_TARGET: linux-x86_64-trixie
       BUILD_CONFIG: Debug

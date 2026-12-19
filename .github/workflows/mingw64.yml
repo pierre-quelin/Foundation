@@ -11,12 +11,18 @@ permissions:
 jobs:
   build-test-publish:
     name: Build, run unit tests and publish
-    runs-on: windows-2025
+    runs-on: windows-latest
     env:
       BUILD_TARGET: mingw64
       BUILD_CONFIG: Release
 
     steps:
+      - name: Redirect TEMP/TMP to runner temp drive
+        shell: pwsh
+        run: |
+          "TEMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Checkout repository
         uses: actions/checkout@v6
 

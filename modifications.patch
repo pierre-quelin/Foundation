@@ -1,0 +1,2830 @@
+diff --git a/.github/workflows/debian-trixie.yml b/.github/workflows/debian-trixie.yml
+index 266dfeb..f79dd18 100755
+--- a/.github/workflows/debian-trixie.yml
++++ b/.github/workflows/debian-trixie.yml
+@@ -51,11 +51,11 @@ jobs:
+ 
+       - name: Fetch and compile the application
+         shell: bash
+-        run: ./Build.sh all
++        run: ./Build.sh --preset linux-gcc-release all
+ 
+       - name: Run unit tests
+         shell: bash
+-        run: ./Build.sh utest
++        run: ./Build.sh --preset linux-gcc-release utest
+ 
+       - name: Publish unit test report
+         if: always()
+@@ -63,8 +63,8 @@ jobs:
+         with:
+           name: foundation-trixie-utest
+           path: |
+-            build/foundation_utests.log
+-            build/foundation_utests-summary.md
++            build/linux-gcc-release/foundation_utests.log
++            build/linux-gcc-release/foundation_utests-summary.md
+           if-no-files-found: warn
+ 
+       - name: Run unit tests with coverage
+@@ -84,7 +84,7 @@ jobs:
+ 
+       - name: Run static checks
+         shell: bash
+-        run: ./Build.sh check
++        run: ./Build.sh --preset linux-gcc-release check
+ 
+       - name: Publish static check report
+         if: always()
+@@ -125,3 +125,104 @@ jobs:
+         with:
+           name: foundation-trixie-dist
+           path: dist/
++
++  clang-release:
++    name: Clang Release + Unit Tests
++    runs-on: ubuntu-latest
++    container:
++      image: debian:trixie
++    env:
++      BUILD_TARGET: linux-x86_64-trixie
++      BUILD_CONFIG: Release
++    steps:
++      - name: Checkout repository
++        uses: actions/checkout@v6
++      - name: Install build dependencies
++        shell: bash
++        run: |
++          apt-get update
++          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
++            pkg-config libusb-1.0-0-dev clang lld cmake make ca-certificates git python3 python3-xmlschema
++      - name: Fetch, build and test with Clang
++        shell: bash
++        run: ./Build.sh --preset linux-clang-release fetch gen utest
++
++  utest-asan-ubsan:
++    name: Unit Tests (ASan + UBSan)
++    runs-on: ubuntu-latest
++    container:
++      image: debian:trixie
++    env:
++      BUILD_TARGET: linux-x86_64-trixie
++      BUILD_CONFIG: Debug
++      ASAN_OPTIONS: detect_leaks=0
++    steps:
++      - name: Checkout repository
++        uses: actions/checkout@v6
++      - name: Install build dependencies
++        shell: bash
++        run: |
++          apt-get update
++          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
++            pkg-config libusb-1.0-0-dev build-essential cmake ca-certificates git python3 python3-xmlschema
++      - name: Fetch, build and test (ASan + UBSan)
++        shell: bash
++        run: ./Build.sh --preset linux-gcc-asan fetch gen utest
++
++  utest-tsan:
++    name: Unit Tests (TSan)
++    runs-on: ubuntu-latest
++    container:
++      image: debian:trixie
++    env:
++      BUILD_TARGET: linux-x86_64-trixie
++      BUILD_CONFIG: Debug
++      TSAN_OPTIONS: suppressions=tools/tsan.supp
++    steps:
++      - name: Checkout repository
++        uses: actions/checkout@v6
++      - name: Install build dependencies
++        shell: bash
++        run: |
++          apt-get update
++          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
++            pkg-config libusb-1.0-0-dev build-essential cmake ca-certificates git python3 python3-xmlschema
++      - name: Fetch, build and test (TSan)
++        shell: bash
++        run: setarch x86_64 -R ./Build.sh --preset linux-gcc-tsan fetch gen utest
++
++  linux-aarch64-trixie:
++    name: Cross-build Raspberry Pi (linux-aarch64-trixie)
++    runs-on: ubuntu-latest
++    container:
++      image: debian:trixie
++    env:
++      BUILD_TARGET: linux-aarch64-trixie
++      BUILD_CONFIG: Release
++      PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig
++    steps:
++      - name: Checkout repository
++        uses: actions/checkout@v6
++      - name: Install ARM64 cross-toolchain and dependencies
++        shell: bash
++        run: |
++          dpkg --add-architecture arm64
++          apt-get update
++          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
++            pkg-config gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libusb-1.0-0-dev:arm64 \
++            make cmake ca-certificates git python3 python3-xmlschema
++      - name: Fetch dependencies
++        shell: bash
++        run: ./Build.sh fetch
++      - name: Configure, build and install ARM64 library
++        shell: bash
++        run: |
++          cmake --preset linux-aarch64-release
++          cmake --build --preset linux-aarch64-release --target foundation --parallel "$(nproc)"
++          cmake --install build/linux-aarch64-release
++      - name: Publish ARM64 artifact
++        if: success()
++        uses: actions/upload-artifact@v6
++        with:
++          name: foundation-trixie-aarch64-dist
++          path: dist/linux-aarch64-trixie/
+diff --git a/.github/workflows/mingw64.yml b/.github/workflows/mingw64.yml
+index 88897d2..1d39097 100755
+--- a/.github/workflows/mingw64.yml
++++ b/.github/workflows/mingw64.yml
+@@ -57,12 +57,12 @@ jobs:
+           python -m pip install -r tools\requirements.txt
+ 
+       - name: Fetch and compile the application
+-        shell: cmd
+-        run: .\Build.bat all
++        shell: pwsh
++        run: .\Build.ps1 all -Preset mingw64-release
+ 
+       - name: Run unit tests
+-        shell: cmd
+-        run: .\Build.bat utest
++        shell: pwsh
++        run: .\Build.ps1 utest -Preset mingw64-release
+ 
+       - name: Publish unit test log
+         if: always()
+@@ -70,13 +70,13 @@ jobs:
+         with:
+           name: foundation-mingw64-utest
+           path: |
+-            build/foundation_utests.log
+-            build/foundation_utests-summary.md
++            build/mingw64-release/foundation_utests.log
++            build/mingw64-release/foundation_utests-summary.md
+           if-no-files-found: warn
+ 
+       - name: Run static checks
+-        shell: cmd
+-        run: .\Build.bat check
++        shell: pwsh
++        run: .\Build.ps1 check -Preset mingw64-release
+ 
+       - name: Publish static check report
+         if: always()
+@@ -89,8 +89,8 @@ jobs:
+           if-no-files-found: warn
+ 
+       - name: Generate documentation
+-        shell: cmd
+-        run: .\Build.bat doc
++        shell: pwsh
++        run: .\Build.ps1 doc
+ 
+       - name: Publish successful artifact
+         if: success()
+diff --git a/.github/workflows/msvc-latest-x86_64.yml b/.github/workflows/msvc-latest-x86_64.yml
+index 0954bf5..9bdb6ce 100755
+--- a/.github/workflows/msvc-latest-x86_64.yml
++++ b/.github/workflows/msvc-latest-x86_64.yml
+@@ -36,12 +36,12 @@ jobs:
+           choco install -y cmake
+ 
+       - name: Fetch and compile the application
+-        shell: cmd
+-        run: .\Build.bat all
++        shell: pwsh
++        run: .\Build.ps1 all -Config Release
+ 
+       - name: Run unit tests
+-        shell: cmd
+-        run: .\Build.bat utest
++        shell: pwsh
++        run: .\Build.ps1 utest -Config Release
+ 
+       - name: Publish unit test log
+         if: always()
+@@ -49,13 +49,13 @@ jobs:
+         with:
+           name: foundation-msvc-latest-x86_64-utest
+           path: |
+-            build/foundation_utests.log
+-            build/foundation_utests-summary.md
++            build/*/foundation_utests.log
++            build/*/foundation_utests-summary.md
+           if-no-files-found: warn
+ 
+       - name: Run static checks
+-        shell: cmd
+-        run: .\Build.bat check
++        shell: pwsh
++        run: .\Build.ps1 check -Config Release
+ 
+       - name: Publish static check report
+         if: always()
+@@ -68,8 +68,8 @@ jobs:
+           if-no-files-found: warn
+ 
+       - name: Generate documentation
+-        shell: cmd
+-        run: .\Build.bat doc
++        shell: pwsh
++        run: .\Build.ps1 doc
+ 
+       - name: Publish successful artifact
+         if: success()
+diff --git a/Build.ps1 b/Build.ps1
+new file mode 100755
+index 0000000..6bd2c7a
+--- /dev/null
++++ b/Build.ps1
+@@ -0,0 +1,342 @@
++<#
++.SYNOPSIS
++    Unified PowerShell build entrypoint for Foundation (CMakePresets-based).
++.EXAMPLE
++    .\Build.ps1 all
++    .\Build.ps1 utest -Preset msvc-x64 -Config Debug
++    .\Build.ps1 all utest -Preset mingw64-release
++    .\Build.ps1 list-presets
++#>
++[CmdletBinding()]
++param(
++    [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
++    [string[]]$Tasks,
++
++    [string]$Preset = "",
++
++    [ValidateSet("Debug", "Release", "RelWithDebInfo", "MinSizeRel", "")]
++    [string]$Config = ""
++)
++
++$ErrorActionPreference = "Stop"
++$RootDir = $PSScriptRoot
++$ToolsDir = Join-Path $RootDir "tools"
++$DescriptionFile = Join-Path $RootDir "Description.xml"
++
++function Invoke-Python {
++    param([string[]]$Arguments)
++    if (Get-Command python -ErrorAction SilentlyContinue) {
++        & python @Arguments
++    } elseif (Get-Command py -ErrorAction SilentlyContinue) {
++        & py -3 @Arguments
++    } elseif (Get-Command python3 -ErrorAction SilentlyContinue) {
++        & python3 @Arguments
++    } else {
++        throw "Python 3 is required but was not found in PATH."
++    }
++    if ($LASTEXITCODE -ne 0) { throw "Python command failed with exit code $LASTEXITCODE" }
++}
++
++function Find-CMake {
++    if (Get-Command cmake -ErrorAction SilentlyContinue) { return "cmake" }
++    $candidates = @(
++        "$env:ProgramFiles\CMake\bin\cmake.exe",
++        "${env:ProgramFiles(x86)}\CMake\bin\cmake.exe"
++    )
++    foreach ($c in $candidates) {
++        if ($c -and (Test-Path $c)) { return $c }
++    }
++    throw "CMake was not found in PATH or Program Files."
++}
++
++function Resolve-Description {
++    if (-not (Test-Path $DescriptionFile)) { return }
++    $lines = Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "resolve", "--shell", "powershell")
++    foreach ($line in $lines) {
++        if ($line -match '^\$env:([A-Za-z0-9_]+)\s*=\s*''(.*)''$') {
++            $name = $Matches[1]
++            $val = $Matches[2].Replace("''", "'")
++            Set-Item -Path "Env:$name" -Value $val
++        }
++    }
++    Write-Host "[INFO] Description resolve: BUILD_TARGET=$($env:BUILD_TARGET) VARIANT_ID=$($env:VARIANT_ID) ENV=$($env:VARIANT_ENV) ENV_VERSION=$($env:ENV_VERSION)"
++}
++
++function Get-EffectiveConfig {
++    if ($Config) { return $Config }
++    if ($env:BUILD_CONFIG) { return $env:BUILD_CONFIG }
++    return "Release"
++}
++
++function Get-MsvcConfigurePreset {
++    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
++    if (Test-Path $vswhere) {
++        $ver = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion 2>$null
++        if ($ver -match '^18\.') {
++            $cmake = Find-CMake
++            $helpText = (& $cmake --help 2>$null) -join "`n"
++            if ($helpText -match 'Visual Studio 18 2026') {
++                return "msvc2026-x64"
++            }
++        }
++    }
++    return "msvc-x64"
++}
++
++function Resolve-Presets {
++    param([string]$Cfg)
++    if ($Preset) {
++        $cfgPreset = $Preset
++        $buildPreset = $Preset
++        $testPreset = $Preset
++        if ($Preset -in @("msvc-x64", "msvc2026-x64")) {
++            $suffix = if ($Cfg -eq "Debug") { "debug" } else { "release" }
++            $buildPreset = "$Preset-$suffix"
++            $testPreset = "$Preset-$suffix"
++        }
++        return @{ Configure = $cfgPreset; Build = $buildPreset; Test = $testPreset }
++    }
++
++    $target = $env:BUILD_TARGET
++    if (-not $target) {
++        $target = "msvc-latest-x86_64"
++        $env:BUILD_TARGET = $target
++    }
++
++    if ($target -eq "mingw64") {
++        $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
++        $ucrtBin = Join-Path $msys "ucrt64\bin"
++        if (Test-Path $ucrtBin) { $env:PATH = "$ucrtBin;$env:PATH" }
++        $p = if ($Cfg -eq "Debug") { "mingw64-debug" } else { "mingw64-release" }
++        return @{ Configure = $p; Build = $p; Test = $p }
++    }
++
++    if ($target -like "msvc*") {
++        $cfgPreset = Get-MsvcConfigurePreset
++        $suffix = if ($Cfg -eq "Debug") { "debug" } else { "release" }
++        return @{ Configure = $cfgPreset; Build = "$cfgPreset-$suffix"; Test = "$cfgPreset-$suffix" }
++    }
++
++    throw "Unsupported BUILD_TARGET '$target' for Windows. Pass -Preset explicitly."
++}
++
++function Get-PresetBinaryDir {
++    param([string]$ConfigurePreset)
++    if ($ConfigurePreset -eq "linux-gcc-coverage") { return (Join-Path $RootDir "build-cov") }
++    if ($ConfigurePreset -eq "linux-gcc-perf") { return (Join-Path $RootDir "build-perf") }
++    return (Join-Path $RootDir "build\$ConfigurePreset")
++}
++
++function Invoke-Fetch {
++    Resolve-Description
++    if (Test-Path $DescriptionFile) {
++        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "fetch")
++    }
++}
++
++function Invoke-Gen {
++    Resolve-Description
++    $cfg = Get-EffectiveConfig
++    $presets = Resolve-Presets -Cfg $cfg
++    $cmake = Find-CMake
++    $binDir = Get-PresetBinaryDir -ConfigurePreset $presets.Configure
++
++    $distDir = Join-Path $RootDir "dist"
++    if (-not (Test-Path $distDir)) { New-Item -ItemType Directory -Path $distDir | Out-Null }
++
++    Write-Host "[INFO] Configure preset: $($presets.Configure) (Config: $cfg)"
++    & $cmake --preset $presets.Configure
++    if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
++
++    Write-Host "[INFO] Build preset: $($presets.Build)"
++    & $cmake --build --preset $presets.Build --parallel
++    if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
++
++    Write-Host "[INFO] Install from: $binDir"
++    & $cmake --install $binDir --config $cfg
++    if ($LASTEXITCODE -ne 0) { throw "CMake install failed ($LASTEXITCODE)" }
++}
++
++function Invoke-UTest {
++    Resolve-Description
++    $cfg = Get-EffectiveConfig
++    $presets = Resolve-Presets -Cfg $cfg
++    $cmake = Find-CMake
++    $binDir = Get-PresetBinaryDir -ConfigurePreset $presets.Configure
++
++    if (-not (Test-Path (Join-Path $binDir "CMakeCache.txt"))) {
++        Invoke-Gen
++    } else {
++        & $cmake --build --preset $presets.Build --target foundation_utests --parallel
++        if ($LASTEXITCODE -ne 0) { throw "Building foundation_utests failed ($LASTEXITCODE)" }
++    }
++
++    if ($env:BUILD_TARGET -like "msvc*") {
++        $env:PATH = "$(Join-Path $RootDir "dist\$($env:BUILD_TARGET)");$env:PATH"
++    }
++
++    $logFile = Join-Path $binDir "foundation_utests.log"
++    Push-Location $RootDir
++    try {
++        $prevEap = $ErrorActionPreference
++        $ErrorActionPreference = "Continue"
++        & ctest --preset $presets.Test --verbose 2>&1 | Tee-Object -FilePath $logFile
++        $testExit = $LASTEXITCODE
++        $ErrorActionPreference = $prevEap
++    } finally {
++        Pop-Location
++    }
++
++    $targetName = if ($env:BUILD_TARGET) { $env:BUILD_TARGET } else { $presets.Configure }
++    Invoke-Python -Arguments @(
++        (Join-Path $ToolsDir "UTestSummary.py"),
++        "--log", $logFile,
++        "--target", $targetName,
++        "--artifact-name", "foundation-$targetName-utest",
++        "--exit-code", "$testExit"
++    )
++    if ($testExit -ne 0) { throw "Unit tests failed with exit code $testExit" }
++}
++
++function Invoke-Check {
++    Resolve-Description
++    if (Test-Path $DescriptionFile) {
++        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "check")
++    }
++
++    $cfg = Get-EffectiveConfig
++    $presets = Resolve-Presets -Cfg $cfg
++    $cmake = Find-CMake
++    $binDir = Get-PresetBinaryDir -ConfigurePreset $presets.Configure
++    if (-not (Test-Path (Join-Path $binDir "CMakeCache.txt"))) {
++        & $cmake --preset $presets.Configure
++        if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
++    }
++
++    $cppcheckDir = Join-Path $RootDir "build-check\cppcheck"
++    $distDir = Join-Path $RootDir "dist"
++    New-Item -ItemType Directory -Force -Path $cppcheckDir, $distDir | Out-Null
++
++    $cppcheck = (Get-Command cppcheck -ErrorAction SilentlyContinue).Source
++    if (-not $cppcheck) {
++        foreach ($p in @("$env:ProgramFiles\Cppcheck\cppcheck.exe", "${env:ProgramFiles(x86)}\Cppcheck\cppcheck.exe", "$env:ProgramData\chocolatey\bin\cppcheck.exe")) {
++            if ($p -and (Test-Path $p)) { $cppcheck = $p; break }
++        }
++    }
++    if (-not $cppcheck) { throw "cppcheck.exe not found in PATH, Program Files or Chocolatey." }
++
++    $cppcheckArgs = @("-j$env:NUMBER_OF_PROCESSORS", "--cppcheck-build-dir=$cppcheckDir")
++    if ($presets.Configure -like "mingw64*") {
++        $ccJson = Join-Path $binDir "compile_commands.json"
++        if (-not (Test-Path $ccJson)) { throw "compile_commands.json not found in $binDir" }
++        $cppcheckArgs += "--project=$ccJson"
++        $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
++        $stdCfg = Join-Path $msys "ucrt64\share\Cppcheck\cfg\std.cfg"
++        $boostCfg = Join-Path $msys "ucrt64\share\Cppcheck\cfg\boost.cfg"
++        if (Test-Path $stdCfg) {
++            $cppcheckArgs += @("--library=$stdCfg", "--library=$boostCfg")
++        } else {
++            $cppcheckArgs += "--library=boost"
++        }
++    } else {
++        $vcxproj = Join-Path $binDir "foundation.vcxproj"
++        $cppcheckArgs += @("--project=$vcxproj", "--project-configuration=$cfg|x64", "--library=windows", "--library=boost")
++    }
++
++    $xmlOut = Join-Path $distDir "cppcheck-result.xml"
++    $cppcheckArgs += @(
++        "--library=$(Join-Path $ToolsDir 'cppcheck-thirdparty.cfg')",
++        "-i$(Join-Path $RootDir 'lib')", "--suppress=*:*lib/*",
++        "-i*_linux*", "--suppress=*:*_linux*/*",
++        "--enable=all", "--suppress=missingIncludeSystem", "--inconclusive", "--inline-suppr",
++        "--xml", "--xml-version=2"
++    )
++    & $cppcheck @cppcheckArgs 2> $xmlOut
++    if ($LASTEXITCODE -ne 0) { throw "cppcheck failed ($LASTEXITCODE)" }
++
++    $targetName = if ($env:BUILD_TARGET) { $env:BUILD_TARGET } else { $presets.Configure }
++    Invoke-Python -Arguments @(
++        (Join-Path $ToolsDir "CppcheckSummary.py"),
++        "--xml", $xmlOut,
++        "--root", $RootDir,
++        "--artifact-name", "foundation-$targetName-cppcheck"
++    )
++}
++
++function Invoke-Doc {
++    $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
++    foreach ($dotDir in @((Join-Path $msys "ucrt64\bin"), "$env:ProgramFiles\Graphviz\bin", "${env:ProgramFiles(x86)}\Graphviz\bin")) {
++        if ($dotDir -and (Test-Path (Join-Path $dotDir "dot.exe"))) { $env:PATH = "$dotDir;$env:PATH" }
++    }
++    if (-not (Get-Command doxygen -ErrorAction SilentlyContinue)) { throw "doxygen not found in PATH." }
++    if (-not (Get-Command dot -ErrorAction SilentlyContinue)) { throw "Graphviz dot.exe not found in PATH." }
++
++    Push-Location $RootDir
++    try {
++        & doxygen Doxyfile
++        if ($LASTEXITCODE -ne 0) { throw "Doxygen failed ($LASTEXITCODE)" }
++    } finally {
++        Pop-Location
++    }
++}
++
++function Invoke-Clean {
++    Resolve-Description
++    if (Test-Path $DescriptionFile) {
++        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "clean")
++    }
++    foreach ($dir in @("build", "build-cov", "build-check", "build-perf", "dist")) {
++        $full = Join-Path $RootDir $dir
++        if (Test-Path $full) {
++            Write-Host "Deleting $full"
++            Remove-Item -Recurse -Force $full
++        }
++    }
++}
++
++# --- Entrypoint ---
++$pause = $false
++if (-not $Tasks -or $Tasks.Count -eq 0) {
++    $pause = $true
++    Write-Host "--------------------"
++    Write-Host "-> Select service <-"
++    Write-Host "--------------------"
++    Write-Host "[ ] - all          (fetch + gen)"
++    Write-Host "[1] - fetch        (retrieve all dependencies)"
++    Write-Host "[2] - gen          (configure + build + install via CMakePresets)"
++    Write-Host "[3] - check        (run cppcheck)"
++    Write-Host "[4] - doc          (generate Doxygen documentation)"
++    Write-Host "[5] - utest        (build and run unit tests via ctest)"
++    Write-Host "[6] - list-presets (show available CMake presets)"
++    Write-Host "[9] - clean"
++    Write-Host "[0] - Quit"
++    $choice = Read-Host "Enter your choice"
++    $Tasks = switch ($choice) {
++        "0" { exit 0 }
++        "1" { @("fetch") }
++        "2" { @("gen") }
++        "3" { @("check") }
++        "4" { @("doc") }
++        "5" { @("utest") }
++        "6" { @("list-presets") }
++        "9" { @("clean") }
++        ""  { @("all") }
++        default { throw "Invalid choice: $choice" }
++    }
++}
++
++foreach ($t in $Tasks) {
++    switch ($t.ToLowerInvariant()) {
++        "all"          { Invoke-Fetch; Invoke-Gen }
++        "fetch"        { Invoke-Fetch }
++        "gen"          { Invoke-Gen }
++        "utest"        { Invoke-UTest }
++        "check"        { Invoke-Check }
++        "doc"          { Invoke-Doc }
++        "clean"        { Invoke-Clean }
++        "list-presets" { & (Find-CMake) --list-presets=all }
++        default        { throw "Unknown task '$t'. Valid: all, fetch, gen, utest, check, doc, clean, list-presets." }
++    }
++}
++
++if ($pause) { Read-Host "Press Enter to continue" | Out-Null }
+diff --git a/Build.sh b/Build.sh
+index 5973a50..8604815 100755
+--- a/Build.sh
++++ b/Build.sh
+@@ -21,6 +21,27 @@ end()
+ echo ${0%/*}
+ 
+ # ===================== Select Service =======================================
++_PRESET=""
++_ARGS=""
++while [ $# -gt 0 ] ; do
++   case "$1" in
++      "--preset")
++         shift
++         _PRESET="$1"
++         export CMAKE_PRESET="$_PRESET"
++         ;;
++      "--preset="*)
++         _PRESET="${1#--preset=}"
++         export CMAKE_PRESET="$_PRESET"
++         ;;
++      *)
++         _ARGS="$_ARGS $1"
++         ;;
++   esac
++   shift
++done
++set -- $_ARGS
++
+ # Interactive
+ if [ $# -eq 0 ] ; then
+ {
+@@ -70,8 +91,9 @@ else
+          "coverage") _COVERAGE=1; echo "coverage";;
+          "perf")     _PERF=1; echo "perf";;
+          "clean")    _CLEAN=1; echo "clean";;
++         "list-presets") cmake --list-presets=all; exit $?;;
+          "all")   _FETCH=1; _GEN=1; echo "all" ;;
+-         *)       echo "$_USRINPUT -> Bad choice -> Bye"; end $_PAUSE;;
++         *)       echo "$a -> Bad choice -> Bye"; end $_PAUSE 1;;
+       esac
+    done
+ }
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3f5d3e8..185358d 100755
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -82,7 +82,7 @@ endif()
+ include(tools/FoundationLib.cmake)
+ foundation_add_static_library()
+ 
+-if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
++if ($ENV{BUILD_TARGET} MATCHES "linux-.*")
+     set(CMAKE_C_FLAGS   "-O0 -g3 -Wall -Wextra")
+     if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 6)
+         set(CMAKE_CXX_FLAGS "-O0 -g3 -Wall -Wextra -Wnon-virtual-dtor -Wcast-align -Wunused -Wno-overloaded-virtual -Wlogical-op -Wdouble-promotion -Wshadow -Wpedantic -Wmisleading-indentation -Wduplicated-cond -Wnull-dereference ")
+@@ -117,7 +117,7 @@ target_link_libraries(foundation PUBLIC
+     ${_FOUNDATION_PAHO_TARGET}
+ )
+ 
+-if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
++if ($ENV{BUILD_TARGET} MATCHES "linux-.*")
+    target_link_libraries(foundation PUBLIC c rt pthread)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+diff --git a/CMakePresets.json b/CMakePresets.json
+new file mode 100755
+index 0000000..5d88a73
+--- /dev/null
++++ b/CMakePresets.json
+@@ -0,0 +1,320 @@
++{
++  "version": 6,
++  "cmakeMinimumRequired": {
++    "major": 3,
++    "minor": 25,
++    "patch": 0
++  },
++  "configurePresets": [
++    {
++      "name": "base",
++      "hidden": true,
++      "binaryDir": "${sourceDir}/build/${presetName}",
++      "cacheVariables": {
++        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
++      }
++    },
++    {
++      "name": "base-linux",
++      "hidden": true,
++      "inherits": "base",
++      "generator": "Unix Makefiles",
++      "condition": {
++        "type": "equals",
++        "lhs": "${hostSystemName}",
++        "rhs": "Linux"
++      },
++      "environment": {
++        "BUILD_TARGET": "linux-x86_64-trixie"
++      }
++    },
++    {
++      "name": "base-windows",
++      "hidden": true,
++      "inherits": "base",
++      "condition": {
++        "type": "equals",
++        "lhs": "${hostSystemName}",
++        "rhs": "Windows"
++      }
++    },
++    {
++      "name": "linux-gcc-debug",
++      "displayName": "Linux GCC Debug",
++      "description": "Debian/Linux GCC Debug build with unit tests",
++      "inherits": "base-linux",
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "Debug",
++        "CMAKE_C_COMPILER": "gcc",
++        "CMAKE_CXX_COMPILER": "g++"
++      }
++    },
++    {
++      "name": "linux-gcc-release",
++      "displayName": "Linux GCC Release",
++      "description": "Debian/Linux GCC Release build with unit tests",
++      "inherits": "base-linux",
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "Release",
++        "CMAKE_C_COMPILER": "gcc",
++        "CMAKE_CXX_COMPILER": "g++"
++      }
++    },
++    {
++      "name": "linux-gcc-coverage",
++      "displayName": "Linux GCC Coverage",
++      "description": "Debian/Linux GCC Debug build with gcov/gcovr coverage instrumentation",
++      "inherits": "linux-gcc-debug",
++      "binaryDir": "${sourceDir}/build-cov",
++      "cacheVariables": {
++        "ENABLE_COVERAGE": "ON"
++      }
++    },
++    {
++      "name": "linux-gcc-perf",
++      "displayName": "Linux GCC Benchmark",
++      "description": "Debian/Linux GCC RelWithDebInfo build for Callgrind/DHAT benchmarks",
++      "inherits": "base-linux",
++      "binaryDir": "${sourceDir}/build-perf",
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
++        "ENABLE_BENCHMARK": "ON",
++        "CMAKE_C_COMPILER": "gcc",
++        "CMAKE_CXX_COMPILER": "g++"
++      }
++    },
++    {
++      "name": "linux-gcc-asan",
++      "displayName": "Linux GCC ASan+UBSan",
++      "description": "Debian/Linux GCC Debug build with AddressSanitizer and UndefinedBehaviorSanitizer",
++      "inherits": "linux-gcc-debug",
++      "cacheVariables": {
++        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
++        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
++        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
++      }
++    },
++    {
++      "name": "linux-gcc-tsan",
++      "displayName": "Linux GCC TSan",
++      "description": "Debian/Linux GCC Debug build with ThreadSanitizer",
++      "inherits": "linux-gcc-debug",
++      "environment": {
++        "TSAN_OPTIONS": "suppressions=${sourceDir}/tools/tsan.supp"
++      },
++      "cacheVariables": {
++        "CMAKE_C_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
++        "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
++        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread"
++      }
++    },
++    {
++      "name": "linux-clang-debug",
++      "displayName": "Linux Clang Debug",
++      "description": "Debian/Linux Clang Debug build with unit tests",
++      "inherits": "base-linux",
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "Debug",
++        "CMAKE_C_COMPILER": "clang",
++        "CMAKE_CXX_COMPILER": "clang++"
++      }
++    },
++    {
++      "name": "linux-clang-release",
++      "displayName": "Linux Clang Release",
++      "description": "Debian/Linux Clang Release build with unit tests",
++      "inherits": "base-linux",
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "Release",
++        "CMAKE_C_COMPILER": "clang",
++        "CMAKE_CXX_COMPILER": "clang++"
++      }
++    },
++    {
++      "name": "linux-aarch64-release",
++      "displayName": "Linux AArch64 Release",
++      "description": "Raspberry Pi / Debian AArch64 Release cross-build",
++      "inherits": "base-linux",
++      "environment": {
++        "BUILD_TARGET": "linux-aarch64-trixie"
++      },
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "Release",
++        "CMAKE_SYSTEM_NAME": "Linux",
++        "CMAKE_SYSTEM_PROCESSOR": "aarch64",
++        "CMAKE_C_COMPILER": "aarch64-linux-gnu-gcc",
++        "CMAKE_CXX_COMPILER": "aarch64-linux-gnu-g++"
++      }
++    },
++    {
++      "name": "msvc-x64",
++      "displayName": "MSVC 2022 x64",
++      "description": "Windows Visual Studio 17 2022 x64 (multi-config)",
++      "inherits": "base-windows",
++      "generator": "Visual Studio 17 2022",
++      "architecture": {
++        "value": "x64",
++        "strategy": "set"
++      },
++      "environment": {
++        "BUILD_TARGET": "msvc-latest-x86_64"
++      }
++    },
++    {
++      "name": "msvc2026-x64",
++      "displayName": "MSVC 2026 x64",
++      "description": "Windows Visual Studio 18 2026 x64 (multi-config)",
++      "inherits": "base-windows",
++      "generator": "Visual Studio 18 2026",
++      "architecture": {
++        "value": "x64",
++        "strategy": "set"
++      },
++      "environment": {
++        "BUILD_TARGET": "msvc-latest-x86_64"
++      }
++    },
++    {
++      "name": "mingw64-debug",
++      "displayName": "MinGW64 UCRT Debug",
++      "description": "Windows MSYS2 UCRT64 MinGW-w64 GCC Debug",
++      "inherits": "base-windows",
++      "generator": "MinGW Makefiles",
++      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-gcc.cmake",
++      "environment": {
++        "BUILD_TARGET": "mingw64"
++      },
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "Debug"
++      }
++    },
++    {
++      "name": "mingw64-release",
++      "displayName": "MinGW64 UCRT Release",
++      "description": "Windows MSYS2 UCRT64 MinGW-w64 GCC Release",
++      "inherits": "base-windows",
++      "generator": "MinGW Makefiles",
++      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-gcc.cmake",
++      "environment": {
++        "BUILD_TARGET": "mingw64"
++      },
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "Release"
++      }
++    }
++  ],
++  "buildPresets": [
++    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc-debug" },
++    { "name": "linux-gcc-release", "configurePreset": "linux-gcc-release" },
++    { "name": "linux-gcc-coverage", "configurePreset": "linux-gcc-coverage", "targets": ["foundation_utests"] },
++    { "name": "linux-gcc-perf", "configurePreset": "linux-gcc-perf", "targets": ["foundation_bench"] },
++    { "name": "linux-gcc-asan", "configurePreset": "linux-gcc-asan", "targets": ["foundation_utests"] },
++    { "name": "linux-gcc-tsan", "configurePreset": "linux-gcc-tsan", "targets": ["foundation_utests"] },
++    { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug" },
++    { "name": "linux-clang-release", "configurePreset": "linux-clang-release" },
++    { "name": "linux-aarch64-release", "configurePreset": "linux-aarch64-release" },
++    { "name": "msvc-x64-debug", "configurePreset": "msvc-x64", "configuration": "Debug" },
++    { "name": "msvc-x64-release", "configurePreset": "msvc-x64", "configuration": "Release" },
++    { "name": "msvc2026-x64-debug", "configurePreset": "msvc2026-x64", "configuration": "Debug" },
++    { "name": "msvc2026-x64-release", "configurePreset": "msvc2026-x64", "configuration": "Release" },
++    { "name": "mingw64-debug", "configurePreset": "mingw64-debug" },
++    { "name": "mingw64-release", "configurePreset": "mingw64-release" }
++  ],
++  "testPresets": [
++    {
++      "name": "linux-gcc-debug",
++      "configurePreset": "linux-gcc-debug",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "linux-gcc-release",
++      "configurePreset": "linux-gcc-release",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "linux-gcc-coverage",
++      "configurePreset": "linux-gcc-coverage",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "linux-gcc-asan",
++      "configurePreset": "linux-gcc-asan",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "linux-gcc-tsan",
++      "configurePreset": "linux-gcc-tsan",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "linux-clang-debug",
++      "configurePreset": "linux-clang-debug",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "linux-clang-release",
++      "configurePreset": "linux-clang-release",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "msvc-x64-debug",
++      "configurePreset": "msvc-x64",
++      "configuration": "Debug",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "msvc-x64-release",
++      "configurePreset": "msvc-x64",
++      "configuration": "Release",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "msvc2026-x64-debug",
++      "configurePreset": "msvc2026-x64",
++      "configuration": "Debug",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "msvc2026-x64-release",
++      "configurePreset": "msvc2026-x64",
++      "configuration": "Release",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "mingw64-debug",
++      "configurePreset": "mingw64-debug",
++      "output": { "outputOnFailure": true }
++    },
++    {
++      "name": "mingw64-release",
++      "configurePreset": "mingw64-release",
++      "output": { "outputOnFailure": true }
++    }
++  ],
++  "workflowPresets": [
++    {
++      "name": "ci-linux-gcc-release",
++      "steps": [
++        { "type": "configure", "name": "linux-gcc-release" },
++        { "type": "build", "name": "linux-gcc-release" },
++        { "type": "test", "name": "linux-gcc-release" }
++      ]
++    },
++    {
++      "name": "ci-msvc-x64-release",
++      "steps": [
++        { "type": "configure", "name": "msvc-x64" },
++        { "type": "build", "name": "msvc-x64-release" },
++        { "type": "test", "name": "msvc-x64-release" }
++      ]
++    },
++    {
++      "name": "ci-mingw64-release",
++      "steps": [
++        { "type": "configure", "name": "mingw64-release" },
++        { "type": "build", "name": "mingw64-release" },
++        { "type": "test", "name": "mingw64-release" }
++      ]
++    }
++  ]
++}
+diff --git a/src/protocol/serial/iso1745/CMakeLists.txt b/src/protocol/serial/iso1745/CMakeLists.txt
+new file mode 100755
+index 0000000..84258be
+--- /dev/null
++++ b/src/protocol/serial/iso1745/CMakeLists.txt
+@@ -0,0 +1,4 @@
++set_inc_path(protocol/serial/iso1745)
++add_inc(Iso1745Checksum.hpp)
++add_inc(Iso1745Framing.hpp)
++add_src(Iso1745Framing.cpp)
+diff --git a/src/protocol/serial/iso1745/Iso1745Checksum.hpp b/src/protocol/serial/iso1745/Iso1745Checksum.hpp
+new file mode 100755
+index 0000000..876ef77
+--- /dev/null
++++ b/src/protocol/serial/iso1745/Iso1745Checksum.hpp
+@@ -0,0 +1,49 @@
++/**
++ * @file Iso1745Checksum.hpp
++ * @brief Standard serial link checksums: CRC-16/ARC (ISO 1745 / STP403) and XOR LRC (ISO 1155).
++ */
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++
++namespace protocol::serial::iso1745
++{
++
++/**
++ * @brief Compute CRC-16/ARC (polynomial 0xA001, init 0x0000).
++ * @note ISO 1745 / STP403 wire format stores the 16-bit value in little-endian (LSB then MSB).
++ */
++[[nodiscard]] inline std::uint16_t crc16Arc(const std::uint8_t* data, const std::size_t len) noexcept
++{
++    std::uint16_t crc = 0;
++    for (std::size_t i = 0; i < len; ++i)
++    {
++        crc ^= static_cast<std::uint16_t>(data[i]);
++        for (int b = 0; b < 8; ++b)
++        {
++            if ((crc & 1U) != 0U)
++            {
++                crc = static_cast<std::uint16_t>((crc >> 1) ^ 0xA001U);
++            }
++            else
++            {
++                crc = static_cast<std::uint16_t>(crc >> 1);
++            }
++        }
++    }
++    return crc;
++}
++
++/** @brief Compute ISO 1155 Longitudinal Redundancy Check (XOR of all bytes). */
++[[nodiscard]] inline std::uint8_t lrcXor(const std::uint8_t* data, const std::size_t len) noexcept
++{
++    std::uint8_t lrc = 0;
++    for (std::size_t i = 0; i < len; ++i)
++    {
++        lrc ^= data[i];
++    }
++    return lrc;
++}
++
++} // namespace protocol::serial::iso1745
+diff --git a/src/protocol/serial/iso1745/Iso1745Framing.cpp b/src/protocol/serial/iso1745/Iso1745Framing.cpp
+new file mode 100755
+index 0000000..9f13e23
+--- /dev/null
++++ b/src/protocol/serial/iso1745/Iso1745Framing.cpp
+@@ -0,0 +1,146 @@
++/**
++ * @file Iso1745Framing.cpp
++ */
++
++#include "protocol/serial/iso1745/Iso1745Framing.hpp"
++
++#include "protocol/serial/iso1745/Iso1745Checksum.hpp"
++
++namespace protocol::serial::iso1745
++{
++
++std::vector<std::uint8_t> Iso1745Framing::encodeBlock(const std::vector<std::uint8_t>& payload,
++                                                      const std::uint8_t terminator,
++                                                      const bool stuffEtb)
++{
++    std::vector<std::uint8_t> forCrc = payload;
++    forCrc.push_back(terminator);
++    const std::uint16_t crc = crc16Arc(forCrc.data(), forCrc.size());
++
++    std::vector<std::uint8_t> frame;
++    frame.reserve(payload.size() * 2U + 4U);
++    frame.push_back(toByte(ControlByte::Stx));
++    for (const auto b : payload)
++    {
++        if (b == toByte(ControlByte::Etx) || b == toByte(ControlByte::Dle) ||
++            (stuffEtb && b == toByte(ControlByte::Etb)))
++        {
++            frame.push_back(toByte(ControlByte::Dle));
++        }
++        frame.push_back(b);
++    }
++    frame.push_back(terminator);
++    frame.push_back(static_cast<std::uint8_t>(crc & 0xFFU));
++    frame.push_back(static_cast<std::uint8_t>((crc >> 8U) & 0xFFU));
++    return frame;
++}
++
++std::vector<std::vector<std::uint8_t>> Iso1745Framing::encodeBlocks(
++    const std::vector<std::uint8_t>& payload,
++    const std::size_t maxBlockSize,
++    const bool etbEnabled)
++{
++    std::vector<std::vector<std::uint8_t>> blocks;
++    if (!etbEnabled || maxBlockSize == 0U || payload.size() <= maxBlockSize)
++    {
++        blocks.push_back(encodeBlock(payload, toByte(ControlByte::Etx), etbEnabled));
++        return blocks;
++    }
++
++    std::size_t offset = 0U;
++    while (offset < payload.size())
++    {
++        const std::size_t remaining = payload.size() - offset;
++        const bool isLast           = remaining <= maxBlockSize;
++        const std::size_t chunkLen  = isLast ? remaining : maxBlockSize;
++        std::vector<std::uint8_t> chunk(payload.begin() + static_cast<std::ptrdiff_t>(offset),
++                                        payload.begin() +
++                                            static_cast<std::ptrdiff_t>(offset + chunkLen));
++        blocks.push_back(encodeBlock(
++            chunk,
++            isLast ? toByte(ControlByte::Etx) : toByte(ControlByte::Etb),
++            true));
++        offset += chunkLen;
++    }
++    return blocks;
++}
++
++std::vector<std::uint8_t> Iso1745Framing::encodeFrame(const std::vector<std::uint8_t>& payload)
++{
++    return encodeBlock(payload, toByte(ControlByte::Etx), false);
++}
++
++bool Iso1745Framing::tryDecodeBlock(const std::vector<std::uint8_t>& stream,
++                                    std::size_t& consumed,
++                                    std::vector<std::uint8_t>& payload,
++                                    std::uint8_t& terminatorOut,
++                                    const bool etbEnabled)
++{
++    consumed      = 0;
++    terminatorOut = 0;
++    payload.clear();
++
++    std::size_t i = 0;
++    while (i < stream.size() && stream[i] != toByte(ControlByte::Stx))
++    {
++        ++i;
++    }
++    if (i >= stream.size())
++    {
++        return false;
++    }
++    ++i; // skip STX
++
++    std::vector<std::uint8_t> raw;
++    bool escaped = false;
++    for (; i < stream.size(); ++i)
++    {
++        const auto b = stream[i];
++        if (escaped)
++        {
++            raw.push_back(b);
++            escaped = false;
++            continue;
++        }
++        if (b == toByte(ControlByte::Dle))
++        {
++            escaped = true;
++            continue;
++        }
++        if (b == toByte(ControlByte::Etx) ||
++            (etbEnabled && b == toByte(ControlByte::Etb)))
++        {
++            if (i + 2U >= stream.size())
++            {
++                return false; // need CRC
++            }
++            const auto crcLo = stream[i + 1U];
++            const auto crcHi = stream[i + 2U];
++            std::vector<std::uint8_t> forCrc = raw;
++            forCrc.push_back(b);
++            const std::uint16_t expect = crc16Arc(forCrc.data(), forCrc.size());
++            const std::uint16_t got =
++                static_cast<std::uint16_t>((static_cast<std::uint16_t>(crcHi) << 8U) | crcLo);
++            if (expect != got)
++            {
++                return false;
++            }
++            payload       = std::move(raw);
++            terminatorOut = b;
++            consumed      = i + 3U;
++            return true;
++        }
++        raw.push_back(b);
++    }
++    return false;
++}
++
++bool Iso1745Framing::tryDecodeFrame(const std::vector<std::uint8_t>& stream,
++                                    std::size_t& consumed,
++                                    std::vector<std::uint8_t>& payload)
++{
++    std::uint8_t term = 0;
++    return tryDecodeBlock(stream, consumed, payload, term, false);
++}
++
++} // namespace protocol::serial::iso1745
+diff --git a/src/protocol/serial/iso1745/Iso1745Framing.hpp b/src/protocol/serial/iso1745/Iso1745Framing.hpp
+new file mode 100755
+index 0000000..dcbceb7
+--- /dev/null
++++ b/src/protocol/serial/iso1745/Iso1745Framing.hpp
+@@ -0,0 +1,71 @@
++/**
++ * @file Iso1745Framing.hpp
++ * @brief ISO/IEC 1745 (Basic Mode Control Procedures) block framing with DLE transparency and CRC-16/ARC.
++ */
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++#include <vector>
++
++namespace protocol::serial::iso1745
++{
++
++/** @brief ISO/IEC 646 / ISO/IEC 1745 transmission control characters. */
++enum class ControlByte : std::uint8_t
++{
++    Stx = 0x02, ///< Start of Text
++    Etx = 0x03, ///< End of Text
++    Eot = 0x04, ///< End of Transmission
++    Ack = 0x06, ///< Positive Acknowledge
++    Dle = 0x10, ///< Data Link Escape
++    Dc1 = 0x11, ///< Device Control 1 (Polling)
++    Dc2 = 0x12, ///< Device Control 2 (Selecting)
++    Nak = 0x15, ///< Negative Acknowledge
++    Etb = 0x17, ///< End of Transmission Block (intermediate multi-block terminator)
++};
++
++[[nodiscard]] constexpr std::uint8_t toByte(const ControlByte c) noexcept
++{
++    return static_cast<std::uint8_t>(c);
++}
++
++/**
++ * @brief Stateless ISO/IEC 1745 frame/block encoder & incremental decoder
++ *        with DLE byte-stuffing and little-endian CRC-16/ARC.
++ */
++class Iso1745Framing
++{
++public:
++    [[nodiscard]] static std::vector<std::uint8_t> encodeFrame(
++        const std::vector<std::uint8_t>& payload);
++
++    /** @brief Encode one block with explicit @p terminator (Etx or Etb) and optional ETB DLE-stuffing. */
++    [[nodiscard]] static std::vector<std::uint8_t> encodeBlock(
++        const std::vector<std::uint8_t>& payload,
++        std::uint8_t terminator,
++        bool stuffEtb);
++
++    /** @brief Split @p payload into ETB-chained blocks when @p etbEnabled and @p maxBlockSize > 0. */
++    [[nodiscard]] static std::vector<std::vector<std::uint8_t>> encodeBlocks(
++        const std::vector<std::uint8_t>& payload,
++        std::size_t maxBlockSize,
++        bool etbEnabled);
++
++    /** @return true if a complete valid ETX frame was consumed from @p stream into @p payload. */
++    [[nodiscard]] static bool tryDecodeFrame(const std::vector<std::uint8_t>& stream,
++                                             std::size_t& consumed,
++                                             std::vector<std::uint8_t>& payload);
++
++    /**
++     * @brief Decode one ETX or ETB block from @p stream; sets @p terminatorOut to Etx or Etb.
++     * @return true if a complete valid block was consumed.
++     */
++    [[nodiscard]] static bool tryDecodeBlock(const std::vector<std::uint8_t>& stream,
++                                             std::size_t& consumed,
++                                             std::vector<std::uint8_t>& payload,
++                                             std::uint8_t& terminatorOut,
++                                             bool etbEnabled);
++};
++
++} // namespace protocol::serial::iso1745
+diff --git a/src/protocol/serial/iso1745/_docs/README.fr.md b/src/protocol/serial/iso1745/_docs/README.fr.md
+new file mode 100755
+index 0000000..00a930a
+--- /dev/null
++++ b/src/protocol/serial/iso1745/_docs/README.fr.md
+@@ -0,0 +1,6 @@
++# Encapsulation série ISO/IEC 1745 (`protocol::serial::iso1745`)
++
++- **`Iso1745Framing`** (`Iso1745Framing.hpp`) : encodeur et décodeur incrémental sans état implémentant l'encapsulation **ISO/IEC 1745** (*Basic Mode Control Procedures*) avec transparence `DLE` (*byte-stuffing*) et segmentation multi-blocs `ETX`/`ETB`.
++- **`ControlByte`** : caractères de contrôle de transmission **ISO/IEC 646 / ISO/IEC 1745** fortement typés (`STX`, `ETX`, `EOT`, `ACK`, `DLE`, `DC1`, `DC2`, `NAK`, `ETB`).
++- **`Iso1745Checksum`** (`Iso1745Checksum.hpp`) : **CRC-16/ARC** (polynôme `0xA001`, little-endian sur le fil) et LRC XOR **ISO 1155**.
++- Tests unitaires sans matériel dans `tests/protocol/serial/iso1745/iso1745_protocol_test.cpp` (`iso1745_protocol_suite`).
+diff --git a/src/protocol/serial/iso1745/_docs/README.md b/src/protocol/serial/iso1745/_docs/README.md
+new file mode 100755
+index 0000000..bc77abb
+--- /dev/null
++++ b/src/protocol/serial/iso1745/_docs/README.md
+@@ -0,0 +1,6 @@
++# ISO/IEC 1745 Serial Framing (`protocol::serial::iso1745`)
++
++- **`Iso1745Framing`** (`Iso1745Framing.hpp`): stateless encoder and incremental block decoder implementing **ISO/IEC 1745** (*Basic Mode Control Procedures*) framing with `DLE` byte-stuffing transparency and `ETX`/`ETB` multi-block segmentation.
++- **`ControlByte`**: strongly typed **ISO/IEC 646 / ISO/IEC 1745** transmission control characters (`STX`, `ETX`, `EOT`, `ACK`, `DLE`, `DC1`, `DC2`, `NAK`, `ETB`).
++- **`Iso1745Checksum`** (`Iso1745Checksum.hpp`): **CRC-16/ARC** (polynomial `0xA001`, little-endian on the wire) and **ISO 1155** XOR LRC.
++- Hardware-free unit tests are in `tests/protocol/serial/iso1745/iso1745_protocol_test.cpp` (`iso1745_protocol_suite`).
+diff --git a/src/tools/design/ipc/EventBus.cpp b/src/tools/design/ipc/EventBus.cpp
+index d86c1cf..6fbfe39 100755
+--- a/src/tools/design/ipc/EventBus.cpp
++++ b/src/tools/design/ipc/EventBus.cpp
+@@ -629,8 +629,8 @@ void EventBus::handleReplyMessage(const std::string& corr, const std::string& da
+         std::lock_guard<std::mutex> lock(pending->mutex);
+         pending->reply = data;
+         pending->done  = true;
++        pending->cv.notify_all();
+     }
+-    pending->cv.notify_all();
+ }
+ 
+ } // namespace tools::design::ipc
+diff --git a/src/tools/design/objkit/ObjKit.cpp b/src/tools/design/objkit/ObjKit.cpp
+old mode 100644
+new mode 100755
+index 3f01c7d..0b919be
+--- a/src/tools/design/objkit/ObjKit.cpp
++++ b/src/tools/design/objkit/ObjKit.cpp
+@@ -66,13 +66,22 @@ std::string ObjKit::shortName() const
+ }
+ 
+ void ObjKit::needLogger()
++{
++    needLogger(std::string_view{});
++}
++
++void ObjKit::needLogger(const std::string_view fallbackName)
+ {
+     if (_logger != nullptr)
+     {
+         return;
+     }
+ 
+-    const std::string base = shortName();
++    std::string base = shortName();
++    if (base.empty())
++    {
++        base.assign(fallbackName);
++    }
+     if (base.empty())
+     {
+         throw std::runtime_error("ObjKit::needLogger: config node has no instance name");
+diff --git a/src/tools/design/objkit/ObjKit.hpp b/src/tools/design/objkit/ObjKit.hpp
+index 2e98154..d93fcac 100755
+--- a/src/tools/design/objkit/ObjKit.hpp
++++ b/src/tools/design/objkit/ObjKit.hpp
+@@ -25,6 +25,8 @@
+ #include <cstddef>
+ #include <memory>
+ #include <stdexcept>
++#include <string>
++#include <string_view>
+ 
+ namespace tools::design::objkit
+ {
+@@ -60,6 +62,14 @@ public:
+      */
+     void needLogger();
+ 
++    /**
++     * @brief Binds a @c Logger named after @ref shortName, or @p fallbackName
++     *        when the component has an empty config node (not factory-instantiated).
++     */
++    void needLogger(std::string_view fallbackName);
++
++    [[nodiscard]] bool hasLogger() const noexcept { return _logger != nullptr; }
++
+     [[nodiscard]] util::logger::Logger& logger() const;
+ 
+     /**
+diff --git a/src/tools/design/scheduler/EventScheduler.cpp b/src/tools/design/scheduler/EventScheduler.cpp
+index 02a7fed..b96412d 100755
+--- a/src/tools/design/scheduler/EventScheduler.cpp
++++ b/src/tools/design/scheduler/EventScheduler.cpp
+@@ -59,8 +59,8 @@ void EventScheduler::enqueue(std::function<void()> task)
+             throw std::runtime_error("EventScheduler::schedule: queue full");
+         }
+         _queue.push_back(std::move(task));
++        _cv.notify_one();
+     }
+-    _cv.notify_one();
+ }
+ 
+ bool EventScheduler::synchronise(util::chrono::Delay timeout)
+@@ -85,12 +85,30 @@ void EventScheduler::quit()
+     {
+         std::lock_guard lock(_mutex);
+         _quit = true;
++        _cv.notify_all();
+     }
+-    _cv.notify_all();
++}
++
++bool EventScheduler::isCurrentThread() const noexcept
++{
++    return _workerThreadId.load(std::memory_order_acquire) == std::this_thread::get_id();
+ }
+ 
+ void EventScheduler::body()
+ {
++    struct WorkerIdGuard
++    {
++        std::atomic<std::thread::id>& slot;
++        explicit WorkerIdGuard(std::atomic<std::thread::id>& s) noexcept : slot(s)
++        {
++            slot.store(std::this_thread::get_id(), std::memory_order_release);
++        }
++        ~WorkerIdGuard()
++        {
++            slot.store(std::thread::id{}, std::memory_order_release);
++        }
++    } guard{_workerThreadId};
++
+     while (true)
+     {
+         std::function<void()> work;
+@@ -123,8 +141,8 @@ void EventScheduler::body()
+         {
+             std::lock_guard lock(_mutex);
+             _processing = false;
++            _cv.notify_all();
+         }
+-        _cv.notify_all();
+     }
+ }
+ 
+diff --git a/src/tools/design/scheduler/EventScheduler.hpp b/src/tools/design/scheduler/EventScheduler.hpp
+index 5860915..76d9dfa 100755
+--- a/src/tools/design/scheduler/EventScheduler.hpp
++++ b/src/tools/design/scheduler/EventScheduler.hpp
+@@ -15,13 +15,17 @@
+ #include "tools/os/thread/Thread.h"
+ #include "util/chrono/Delay.hpp"
+ 
++#include <atomic>
+ #include <condition_variable>
+ #include <cstddef>
+ #include <deque>
+ #include <functional>
++#include <future>
+ #include <mutex>
+ #include <string>
++#include <thread>
+ #include <tuple>
++#include <type_traits>
+ #include <utility>
+ 
+ namespace tools::design::config
+@@ -90,6 +94,48 @@ public:
+ 
+     [[nodiscard]] std::size_t maxPending() const noexcept { return _maxPending; }
+ 
++    /** @brief Returns true when called from this scheduler's worker thread. */
++    [[nodiscard]] bool isCurrentThread() const noexcept;
++
++    /**
++     * @brief Executes @p work synchronously on the scheduler thread.
++     *
++     * Runs inline if already on the worker thread (preventing self-deadlock),
++     * otherwise schedules and blocks until completion.
++     */
++    template <typename F>
++    auto invoke(F&& work) -> std::invoke_result_t<F>
++    {
++        using R = std::invoke_result_t<F>;
++        if (isCurrentThread())
++        {
++            return std::forward<F>(work)();
++        }
++
++        std::promise<R> done;
++        auto fut = done.get_future();
++        schedule([fn = std::forward<F>(work), &done]() mutable
++                 {
++                     try
++                     {
++                         if constexpr (std::is_void_v<R>)
++                         {
++                             fn();
++                             done.set_value();
++                         }
++                         else
++                         {
++                             done.set_value(fn());
++                         }
++                     }
++                     catch (...)
++                     {
++                         done.set_exception(std::current_exception());
++                     }
++                 });
++        return fut.get();
++    }
++
+ protected:
+     void body() override;
+ 
+@@ -107,6 +153,7 @@ private:
+     std::deque<std::function<void()>> _queue;
+     bool _quit{false};
+     bool _processing{false};
++    std::atomic<std::thread::id> _workerThreadId{};
+ };
+ 
+ } // namespace tools::design::scheduler
+diff --git a/src/tools/design/statemachine/CMakeLists.txt b/src/tools/design/statemachine/CMakeLists.txt
+old mode 100644
+new mode 100755
+index eb26f80..e997ebc
+--- a/src/tools/design/statemachine/CMakeLists.txt
++++ b/src/tools/design/statemachine/CMakeLists.txt
+@@ -5,7 +5,6 @@ add_inc(SmdParser.hpp)
+ add_inc(SmdNaming.hpp)
+ add_inc(SmdPilotValidator.hpp)
+ add_inc(StateMachineCppGenerator.hpp)
+-add_inc(StateMachineLimits.hpp)
+ add_inc(StateMachinePlantUmlExporter.hpp)
+ add_src(FrontEnd.cpp)
+ add_src(SmdParser.cpp)
+diff --git a/src/tools/design/statemachine/SmdParser.cpp b/src/tools/design/statemachine/SmdParser.cpp
+old mode 100644
+new mode 100755
+index 2b30e70..4bc9ae6
+--- a/src/tools/design/statemachine/SmdParser.cpp
++++ b/src/tools/design/statemachine/SmdParser.cpp
+@@ -152,6 +152,8 @@ private:
+ struct ActionSpec
+ {
+     bool hasHandler{false};
++    bool isVirtual{false};
++    bool defaultNoOp{false};
+     bool armsCheck{false};
+     std::vector<std::string> arm;
+     std::vector<std::string> cancel;
+@@ -336,6 +338,18 @@ void parseTimerReferences(const util::json::Json& node,
+         {
+             spec.hasHandler = true;
+         }
++        else if (value == "^virtualHandler")
++        {
++            spec.hasHandler  = true;
++            spec.isVirtual   = true;
++            spec.defaultNoOp = true;
++        }
++        else if (value == "^virtual")
++        {
++            spec.hasHandler  = true;
++            spec.isVirtual   = true;
++            spec.defaultNoOp = false;
++        }
+         else if (value == "^check")
+         {
+             spec.armsCheck = true;
+@@ -478,7 +492,9 @@ void parseStateEvents(const std::string& from,
+             transition.elseTo = requireString(row, "else", "smd guard");
+         }
+         const ActionSpec action = parseActionSpec(row);
+-        transition.hasAction    = action.hasHandler;
++        transition.hasAction         = action.hasHandler;
++        transition.actionVirtual     = action.isVirtual;
++        transition.actionDefaultNoOp = action.defaultNoOp;
+         doc.transitions.push_back(std::move(transition));
+     };
+ 
+@@ -587,14 +603,18 @@ void parseStateEvents(const std::string& qualified,
+         const bool hasAction    = row.contains("action");
+         if (isEntry)
+         {
+-            state.hasEntry  = action.hasHandler || !hasAction;
++            state.hasEntry         = action.hasHandler || !hasAction;
++            state.entryVirtual     = action.isVirtual;
++            state.entryDefaultNoOp = action.defaultNoOp;
+             state.entryCheck = action.armsCheck;
+             state.arm.insert(state.arm.end(), action.arm.begin(), action.arm.end());
+             state.cancel.insert(state.cancel.end(), action.cancel.begin(), action.cancel.end());
+         }
+         else
+         {
+-            state.hasExit = action.hasHandler || !hasAction;
++            state.hasExit         = action.hasHandler || !hasAction;
++            state.exitVirtual     = action.isVirtual;
++            state.exitDefaultNoOp = action.defaultNoOp;
+             state.cancel.insert(state.cancel.end(), action.cancel.begin(), action.cancel.end());
+         }
+     };
+@@ -794,7 +814,7 @@ void parseTimeRequests(const util::json::Json& root, Document& doc)
+         throw std::runtime_error("smd: missing or invalid 'genopt'");
+     }
+     const auto& genopt = root["genopt"];
+-    ensureObjectKeys(genopt, {"namespace", "generator", "trace", "stateSignal"}, "smd genopt");
++    ensureObjectKeys(genopt, {"namespace", "generator", "trace", "stateSignal", "virtualHandlers"}, "smd genopt");
+     doc.ns = requireString(genopt, "namespace", "smd genopt");
+     if (genopt.contains("generator"))
+     {
+@@ -812,6 +832,14 @@ void parseTimeRequests(const util::json::Json& root, Document& doc)
+         }
+         doc.smTrace = genopt["trace"].get<bool>();
+     }
++    if (genopt.contains("virtualHandlers"))
++    {
++        if (!genopt["virtualHandlers"].is_boolean())
++        {
++            throw std::runtime_error("smd: genopt.virtualHandlers must be a Boolean");
++        }
++        doc.virtualHandlers = genopt["virtualHandlers"].get<bool>();
++    }
+     if (genopt.contains("stateSignal"))
+     {
+         doc.stateSignal = requireString(genopt, "stateSignal", "smd genopt");
+@@ -1034,11 +1062,13 @@ void SmdParser::finalize(Document& doc)
+     {
+         if (state.hasEntry)
+         {
+-            state.onEntry.push_back(HandlerRef{entryHandlerName(state.localName)});
++            state.onEntry.push_back(
++                HandlerRef{entryHandlerName(state.localName), state.entryVirtual, state.entryDefaultNoOp});
+         }
+         if (state.hasExit)
+         {
+-            state.onExit.push_back(HandlerRef{exitHandlerName(state.localName)});
++            state.onExit.push_back(
++                HandlerRef{exitHandlerName(state.localName), state.exitVirtual, state.exitDefaultNoOp});
+         }
+     };
+     for (auto& state : doc.states)
+diff --git a/src/tools/design/statemachine/SmdParser.hpp b/src/tools/design/statemachine/SmdParser.hpp
+old mode 100644
+new mode 100755
+index 7051377..b09e1e2
+--- a/src/tools/design/statemachine/SmdParser.hpp
++++ b/src/tools/design/statemachine/SmdParser.hpp
+@@ -43,6 +43,8 @@ struct TimeRequestSpec
+ struct HandlerRef
+ {
+     std::string handler;
++    bool isVirtual{false};
++    bool defaultNoOp{false};
+ };
+ 
+ struct Transition
+@@ -57,6 +59,8 @@ struct Transition
+     std::size_t guardGroup{0}; /**< Identifies one source guard expression and its else branch. */
+     std::string elseTo;
+     bool hasAction{false};
++    bool actionVirtual{false};
++    bool actionDefaultNoOp{false};
+     std::string actionHandler;
+ };
+ 
+@@ -69,7 +73,11 @@ struct State
+     bool initial{false};
+     bool isComposite{false};
+     bool hasEntry{false};
++    bool entryVirtual{false};
++    bool entryDefaultNoOp{false};
+     bool hasExit{false};
++    bool exitVirtual{false};
++    bool exitDefaultNoOp{false};
+     bool entryCheck{false}; /**< @c entry / ^check — posts @c CheckEvt after entry */
+     std::vector<HandlerRef> onEntry;
+     std::vector<HandlerRef> onExit;
+@@ -86,6 +94,7 @@ struct Document
+     std::string ns;
+     std::string generator;
+     bool smTrace{false};              /**< @c genopt.trace — trace globale machine (pas par état) */
++    bool virtualHandlers{false};      /**< @c genopt.virtualHandlers — protected virtual {} handlers */
+     std::string stateSignal{"state"}; /**< pilot @c Signal in @c setStateId — default @c state */
+     std::string initial;
+     std::vector<std::string> events; /**< deduced from transition events */
+diff --git a/src/tools/design/statemachine/SmdPilotValidator.cpp b/src/tools/design/statemachine/SmdPilotValidator.cpp
+old mode 100644
+new mode 100755
+index a766d73..9766530
+--- a/src/tools/design/statemachine/SmdPilotValidator.cpp
++++ b/src/tools/design/statemachine/SmdPilotValidator.cpp
+@@ -51,11 +51,17 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
+     {
+         for (const auto& handler : state.onEntry)
+         {
+-            appendUnique(methods, seen, handler.handler, false);
++            if (!handler.defaultNoOp)
++            {
++                appendUnique(methods, seen, handler.handler, false);
++            }
+         }
+         for (const auto& handler : state.onExit)
+         {
+-            appendUnique(methods, seen, handler.handler, false);
++            if (!handler.defaultNoOp)
++            {
++                appendUnique(methods, seen, handler.handler, false);
++            }
+         }
+     }
+ 
+@@ -63,11 +69,17 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
+     {
+         for (const auto& handler : composite.onEntry)
+         {
+-            appendUnique(methods, seen, handler.handler, false);
++            if (!handler.defaultNoOp)
++            {
++                appendUnique(methods, seen, handler.handler, false);
++            }
+         }
+         for (const auto& handler : composite.onExit)
+         {
+-            appendUnique(methods, seen, handler.handler, false);
++            if (!handler.defaultNoOp)
++            {
++                appendUnique(methods, seen, handler.handler, false);
++            }
+         }
+     }
+ 
+@@ -80,7 +92,7 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
+                 appendUnique(methods, seen, guard, true);
+             }
+         }
+-        if (!tr.actionHandler.empty())
++        if (!tr.actionHandler.empty() && !tr.actionDefaultNoOp)
+         {
+             appendUnique(methods, seen, tr.actionHandler, false);
+         }
+@@ -96,6 +108,10 @@ std::vector<RequiredPilotMethod> SmdPilotValidator::requiredMethods(const Docume
+ 
+ void SmdPilotValidator::validateSource(const Document& doc, const std::string_view handlersSource)
+ {
++    if (doc.virtualHandlers)
++    {
++        return;
++    }
+     for (const auto& method : requiredMethods(doc))
+     {
+         if (!hasMethodDefinition(handlersSource, doc.machine, method.name, method.isGuard))
+diff --git a/src/tools/design/statemachine/StateMachineCppGenerator.cpp b/src/tools/design/statemachine/StateMachineCppGenerator.cpp
+old mode 100644
+new mode 100755
+index ce98937..9276a57
+--- a/src/tools/design/statemachine/StateMachineCppGenerator.cpp
++++ b/src/tools/design/statemachine/StateMachineCppGenerator.cpp
+@@ -11,7 +11,6 @@
+ 
+ #include "tools/design/statemachine/SmdNaming.hpp"
+ #include "tools/design/statemachine/SmdParser.hpp"
+-#include "tools/design/statemachine/StateMachineLimits.hpp"
+ 
+ #include <filesystem>
+ #include <fstream>
+@@ -178,12 +177,6 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const
+     return out.str();
+ }
+ 
+-[[nodiscard]] std::string mplVectorType(std::size_t count)
+-{
+-    (void)count;
+-    return "boost::mpl::vector";
+-}
+-
+ void appendScheduledCall(std::ostringstream& out, const std::string& indent, const std::string& call)
+ {
+     out << indent << "frontEnd().schedule([this]() { " << call << "; });\n";
+@@ -420,97 +413,83 @@ struct ActionAdapterKeyHash
+     return GuardAdapterKey{transition.guardGroup, transition.guard, transition.on, branch};
+ }
+ 
+-[[nodiscard]] std::string smRowStructName(const std::string& prefix, const std::string& from, const std::string& evt, const std::string& to, const std::string& suffix = {})
++[[nodiscard]] std::string actionFunctorName(const std::string& actionMethod)
+ {
+-    return prefix + "_" + from + "_" + evt + "_" + to + suffix;
++    return "Act_" + actionMethod;
+ }
+ 
+-void emitGuardRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& from, const std::string& evtType, const std::string& to, const std::string& guardMethod)
++[[nodiscard]] std::string guardFunctorName(const std::string& guardMethod)
+ {
+-    out << "    struct " << name << "\n    {\n";
+-    out << "        typedef ::boost::msm::g_row_tag row_type_tag;\n";
+-    out << "        typedef " << from << " Source;\n";
+-    out << "        typedef " << to << " Target;\n";
+-    out << "        typedef " << evtType << " Evt;\n";
+-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
+-    out << "        static bool guard_call(FSM& fsm, " << evtType << " const& evt,\n";
+-    out << "                                  SourceState&, TargetState&, AllStates&)\n";
+-    out << "        {\n";
+-    out << "            return static_cast<" << smStruct << "&>(fsm)." << guardMethod << "(evt);\n";
+-    out << "        }\n";
+-    out << "    };\n\n";
++    return "Grd_" + guardMethod;
+ }
+ 
+-void emitActionRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& from, const std::string& evtType, const std::string& to, const std::string& actionMethod)
++void emitTransitionFunctors(std::ostringstream& out,
++                            const Document& doc,
++                            const std::string& smStruct)
+ {
+-    out << "    struct " << name << "\n    {\n";
+-    out << "        typedef ::boost::msm::a_row_tag row_type_tag;\n";
+-    out << "        typedef " << from << " Source;\n";
+-    out << "        typedef " << to << " Target;\n";
+-    out << "        typedef " << evtType << " Evt;\n";
+-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
+-    out << "        static ::boost::msm::back::HandledEnum action_call(FSM& fsm, " << evtType
+-        << " const& evt,\n";
+-    out << "                                                         SourceState&, TargetState&, AllStates&)\n";
+-    out << "        {\n";
+-    out << "            static_cast<" << smStruct << "&>(fsm)." << actionMethod << "(evt);\n";
+-    out << "            return ::boost::msm::back::HANDLED_TRUE;\n";
+-    out << "        }\n";
+-    out << "    };\n\n";
+-}
++    out << "    using None = boost::msm::front::none;\n";
++    out << "    template<class Source, class Event, class Target, class Action = None, class Guard = None>\n";
++    out << "    using Row = boost::msm::front::Row<Source, Event, Target, Action, Guard>;\n\n";
+ 
+-void emitActionGuardRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& from, const std::string& evtType, const std::string& to, const std::string& actionMethod, const std::string& guardMethod)
+-{
+-    out << "    struct " << name << "\n    {\n";
+-    out << "        typedef ::boost::msm::row_tag row_type_tag;\n";
+-    out << "        typedef " << from << " Source;\n";
+-    out << "        typedef " << to << " Target;\n";
+-    out << "        typedef " << evtType << " Evt;\n";
+-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
+-    out << "        static ::boost::msm::back::HandledEnum action_call(FSM& fsm, " << evtType
+-        << " const& evt,\n";
+-    out << "                                                         SourceState&, TargetState&, AllStates&)\n";
+-    out << "        {\n";
+-    out << "            static_cast<" << smStruct << "&>(fsm)." << actionMethod << "(evt);\n";
+-    out << "            return ::boost::msm::back::HANDLED_TRUE;\n";
+-    out << "        }\n";
+-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
+-    out << "        static bool guard_call(FSM& fsm, " << evtType << " const& evt,\n";
+-    out << "                                  SourceState&, TargetState&, AllStates&)\n";
+-    out << "        {\n";
+-    out << "            return static_cast<" << smStruct << "&>(fsm)." << guardMethod << "(evt);\n";
+-    out << "        }\n";
+-    out << "    };\n\n";
+-}
++    std::unordered_set<std::string> emittedActions;
++    for (const auto& action : collectTransitionActions(doc))
++    {
++        const std::string method = smActionMethodName(action.actionHandler);
++        if (!emittedActions.insert(method).second)
++        {
++            continue;
++        }
++        out << "    struct " << actionFunctorName(method) << "\n    {\n";
++        out << "        template<class Evt, class Fsm, class SourceState, class TargetState>\n";
++        out << "        void operator()(Evt const& evt, Fsm& fsm, SourceState&, TargetState&) const\n";
++        out << "        {\n";
++        out << "            static_cast<" << smStruct << "&>(fsm)." << method << "(evt);\n";
++        out << "        }\n";
++        out << "    };\n\n";
++    }
+ 
+-void emitInternalActionRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& state, const std::string& evtType, const std::string& actionMethod)
+-{
+-    out << "    struct " << name << "\n    {\n";
+-    out << "        typedef ::boost::msm::a_irow_tag row_type_tag;\n";
+-    out << "        typedef " << state << " Source;\n";
+-    out << "        typedef " << state << " Target;\n";
+-    out << "        typedef " << evtType << " Evt;\n";
+-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
+-    out << "        static ::boost::msm::back::HandledEnum action_call(FSM& fsm, " << evtType
+-        << " const& evt,\n";
+-    out << "                                                         SourceState&, TargetState&, AllStates&)\n";
+-    out << "        {\n";
+-    out << "            static_cast<" << smStruct << "&>(fsm)." << actionMethod << "(evt);\n";
+-    out << "            return ::boost::msm::back::HANDLED_TRUE;\n";
+-    out << "        }\n";
+-    out << "    };\n\n";
++    for (const auto& trigger : collectTriggerChecks(doc))
++    {
++        const std::string method = triggerCheckMethodName(trigger.event);
++        if (!emittedActions.insert(method).second)
++        {
++            continue;
++        }
++        out << "    struct " << actionFunctorName(method) << "\n    {\n";
++        out << "        template<class Evt, class Fsm, class SourceState, class TargetState>\n";
++        out << "        void operator()(Evt const& evt, Fsm& fsm, SourceState&, TargetState&) const\n";
++        out << "        {\n";
++        out << "            static_cast<" << smStruct << "&>(fsm)." << method << "(evt);\n";
++        out << "        }\n";
++        out << "    };\n\n";
++    }
++
++    std::unordered_set<std::string> emittedGuards;
++    for (const auto& adapter : collectGuardAdapters(doc))
++    {
++        const std::string method = guardAdapterMethodName(adapter);
++        if (!emittedGuards.insert(method).second)
++        {
++            continue;
++        }
++        out << "    struct " << guardFunctorName(method) << "\n    {\n";
++        out << "        template<class Evt, class Fsm, class SourceState, class TargetState>\n";
++        out << "        bool operator()(Evt const& evt, Fsm& fsm, SourceState&, TargetState&) const\n";
++        out << "        {\n";
++        out << "            return static_cast<" << smStruct << "&>(fsm)." << method << "(evt);\n";
++        out << "        }\n";
++        out << "    };\n\n";
++    }
+ }
+ 
+-void appendTransitionRows(std::ostringstream& structOut, std::vector<std::string>& rowRefs, const Transition& tr, const std::string& smStruct)
++void appendTransitionRows(std::vector<std::string>& rowRefs, const Transition& tr)
+ {
+-    const std::string evt        = msmEventName(tr.on);
+-    const std::string corePrefix = tr.from + ", " + evt + ", ";
++    const std::string evt = msmEventName(tr.on);
+ 
+     if (tr.kind == TransitionKind::TriggerCheck)
+     {
+-        const std::string name = smRowStructName("SmAiRow", tr.from, evt, tr.from);
+-        emitInternalActionRowStruct(structOut, smStruct, name, tr.from, evt, triggerCheckMethodName(tr.on));
+-        rowRefs.push_back(name);
++        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", None, " +
++                          actionFunctorName(triggerCheckMethodName(tr.on)) + ">");
+         return;
+     }
+ 
+@@ -518,109 +497,71 @@ void appendTransitionRows(std::ostringstream& structOut, std::vector<std::string
+     {
+         if (!tr.guard.empty() && !tr.elseTo.empty())
+         {
+-            const std::string trueName =
+-                smRowStructName("SmGRow", tr.from, evt, tr.to);
+-            emitGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to,
+-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+-            rowRefs.push_back(trueName);
+-
+-            const std::string falseName =
+-                smRowStructName("SmGRow", tr.from, evt, tr.elseTo, "_else");
+-            emitGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
+-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
+-            rowRefs.push_back(falseName);
++            const std::string trueGuard =
++                guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
++            const std::string falseGuard =
++                guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
++            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", None, " + trueGuard + ">");
++            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.elseTo + ", None, " + falseGuard + ">");
+             return;
+         }
+         if (!tr.guard.empty())
+         {
+-            const std::string name = smRowStructName("SmGRow", tr.from, evt, tr.to);
+-            emitGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to,
+-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+-            rowRefs.push_back(name);
++            const std::string trueGuard =
++                guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
++            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", None, " + trueGuard + ">");
+             return;
+         }
+-        rowRefs.push_back("_row<" + corePrefix + tr.to + ">");
++        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ">");
+         return;
+     }
+ 
+-    const std::string actionMethod = smActionMethodName(tr.actionHandler);
++    const std::string actionFunctor = actionFunctorName(smActionMethodName(tr.actionHandler));
+ 
+     if (tr.kind == TransitionKind::Internal)
+     {
+-        const std::string name = smRowStructName("SmAiRow", tr.from, evt, tr.from);
+-        emitInternalActionRowStruct(structOut, smStruct, name, tr.from, evt, actionMethod);
+-        rowRefs.push_back(name);
++        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", None, " + actionFunctor + ">");
+         return;
+     }
+ 
+     if (!tr.guard.empty() && !tr.elseTo.empty())
+     {
+-        const std::string trueName = smRowStructName("SmRow", tr.from, evt, tr.to);
+-        emitActionGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to, actionMethod,
+-                                 guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+-        rowRefs.push_back(trueName);
+-
+-        const std::string falseName = smRowStructName(
+-            tr.kind == TransitionKind::OnCheck ? "SmGRow" : "SmRow",
+-            tr.from, evt, tr.elseTo, "_else");
++        const std::string trueGuard =
++            guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
++        const std::string falseGuard =
++            guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
++        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", " + actionFunctor + ", " + trueGuard + ">");
+         if (tr.kind == TransitionKind::OnCheck)
+         {
+-            emitGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
+-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
++            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.elseTo + ", None, " + falseGuard + ">");
+         }
+         else
+         {
+-            emitActionGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
+-                                     actionMethod,
+-                                     guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
++            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.elseTo + ", " + actionFunctor + ", " + falseGuard + ">");
+         }
+-        rowRefs.push_back(falseName);
+         return;
+     }
+     if (!tr.guard.empty())
+     {
+-        const std::string name = smRowStructName("SmRow", tr.from, evt, tr.to);
+-        emitActionGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to, actionMethod,
+-                                 guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+-        rowRefs.push_back(name);
++        const std::string trueGuard =
++            guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
++        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", " + actionFunctor + ", " + trueGuard + ">");
+         return;
+     }
+ 
+-    const std::string name = smRowStructName("SmARow", tr.from, evt, tr.to);
+-    emitActionRowStruct(structOut, smStruct, name, tr.from, evt, tr.to, actionMethod);
+-    rowRefs.push_back(name);
++    rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", " + actionFunctor + ">");
+ }
+ 
+-[[nodiscard]] std::vector<std::string> emitAllTransitionRows(const Document& doc,
+-                                                             const std::string& smStruct)
++[[nodiscard]] std::vector<std::string> emitAllTransitionRows(const Document& doc)
+ {
+-    std::ostringstream structOut;
+     std::vector<std::string> rows;
+     for (const auto& tr : doc.transitions)
+     {
+-        appendTransitionRows(structOut, rows, tr, smStruct);
++        appendTransitionRows(rows, tr);
+     }
+     return rows;
+ }
+ 
+-void emitAllTransitionRowStructs(std::ostringstream& out, const Document& doc, const std::string& smStruct)
+-{
+-    std::vector<std::string> unused;
+-    for (const auto& tr : doc.transitions)
+-    {
+-        appendTransitionRows(out, unused, tr, smStruct);
+-    }
+-}
+-
+-void validateTransitionRowCount(const Document& doc)
+-{
+-    const std::size_t count = emitAllTransitionRows(doc, smStructName(doc)).size();
+-    if (count > MsmMaxTransitionRows)
+-    {
+-        throw std::runtime_error("statemachine-cpp: " + doc.machine + " exceeds transition row limit (" + std::to_string(count) + " > " + std::to_string(MsmMaxTransitionRows) + ")");
+-    }
+-}
+-
+ [[nodiscard]] std::string emitSmHeader(const Document& doc)
+ {
+     const std::string smStruct = smStructName(doc);
+@@ -629,15 +570,10 @@ void validateTransitionRowCount(const Document& doc)
+     std::ostringstream out;
+     out << generatedBanner(doc, " (state machine header)");
+     out << "#pragma once\n\n";
+-    out << "#ifndef BOOST_MPL_CFG_NO_PREPROCESSED_HEADERS\n";
+-    out << "#define BOOST_MPL_CFG_NO_PREPROCESSED_HEADERS\n";
+-    out << "#endif\n";
+-    out << "#ifndef BOOST_MPL_LIMIT_VECTOR_SIZE\n";
+-    out << "#define BOOST_MPL_LIMIT_VECTOR_SIZE " << MsmMaxTransitionRows << "\n";
+-    out << "#endif\n\n";
+-    out << "#include <boost/msm/back/state_machine.hpp>\n";
++    out << "#include <boost/mp11.hpp>\n";
++    out << "#include <boost/msm/backmp11/state_machine.hpp>\n";
++    out << "#include <boost/msm/front/functor_row.hpp>\n";
+     out << "#include <boost/msm/front/state_machine_def.hpp>\n";
+-    out << "#include <boost/mpl/vector.hpp>\n";
+     out << "#include <cstddef>\n\n";
+     out << "namespace " << doc.ns << "\n{\n\n";
+     out << "class " << doc.machine << ";\n\n";
+@@ -718,13 +654,13 @@ void validateTransitionRowCount(const Document& doc)
+             << msmEventName(trigger.event) << " const&);\n\n";
+     }
+ 
+-    emitAllTransitionRowStructs(out, doc, smStruct);
++    emitTransitionFunctors(out, doc, smStruct);
+ 
+-    const auto transitionRows = emitAllTransitionRows(doc, smStruct);
++    const auto transitionRows = emitAllTransitionRows(doc);
+     out << "    static constexpr std::size_t TransitionRowCount = " << transitionRows.size()
+         << "u;\n\n";
+     out << "    using initial_state = " << doc.initial << ";\n\n";
+-    out << "    using transition_table = " << mplVectorType(transitionRows.size()) << "<\n";
++    out << "    using transition_table = boost::mp11::mp_list<\n";
+     // Boost.MSM evaluates matching rows in reverse transition-table order.
+     for (std::size_t i = 0; i < transitionRows.size(); ++i)
+     {
+@@ -736,14 +672,11 @@ void validateTransitionRowCount(const Document& doc)
+         out << "\n";
+     }
+     out << "        >;\n";
+-    out << "    static_assert(TransitionRowCount <= " << MsmMaxTransitionRows
+-        << "u, \"" << doc.machine
+-        << ": transition table exceeds Foundation MSM limit (see StateMachineLimits.hpp)\");\n";
+     out << "};\n\n";
+-    out << "class " << smType << " : public boost::msm::back::state_machine<" << smStruct << ">\n";
++    out << "class " << smType << " : public boost::msm::backmp11::state_machine<" << smStruct << ">\n";
+     out << "{\n";
+     out << "public:\n";
+-    out << "    using Base = boost::msm::back::state_machine<" << smStruct << ">;\n";
++    out << "    using Base = boost::msm::backmp11::state_machine<" << smStruct << ">;\n";
+     out << "    using Base::Base;\n";
+     out << "    template<class Event>\n";
+     out << "    decltype(auto) process_event(const Event& event)\n";
+@@ -817,7 +750,8 @@ void validateTransitionRowCount(const Document& doc)
+             out << "    owner->frontEnd().schedule([owner = owner]() { owner->"
+                 << tr->actionHandler << "(); });\n";
+         }
+-        out << "    static_cast<" << smTypeName(doc) << "*>(this)->process_event("
++        out << "    this->resetGuardEvaluations();\n";
++        out << "    static_cast<" << smTypeName(doc) << "*>(this)->enqueue_event("
+             << msmEventName(CheckEvent) << "{});\n";
+         out << "}\n\n";
+     }
+@@ -1019,28 +953,44 @@ void validateTransitionRowCount(const Document& doc)
+         }
+     }
+ 
+-    out << "\n    /** @brief Message handlers (device thread, " << handlersFile(doc.machine)
+-        << "). */\n";
++    std::vector<HandlerRef> privateHandlers;
++    std::vector<HandlerRef> protectedHandlers;
++    auto classifyHandler = [&](const HandlerRef& h)
++    {
++        if (doc.virtualHandlers)
++        {
++            protectedHandlers.push_back(HandlerRef{h.handler, true, true});
++        }
++        else if (h.isVirtual)
++        {
++            protectedHandlers.push_back(h);
++        }
++        else
++        {
++            privateHandlers.push_back(h);
++        }
++    };
++
+     for (const auto& state : doc.states)
+     {
+         for (const auto& handler : state.onEntry)
+         {
+-            out << "    void " << handler.handler << "();\n";
++            classifyHandler(handler);
+         }
+         for (const auto& handler : state.onExit)
+         {
+-            out << "    void " << handler.handler << "();\n";
++            classifyHandler(handler);
+         }
+     }
+     for (const auto& composite : doc.composites)
+     {
+         for (const auto& handler : composite.onEntry)
+         {
+-            out << "    void " << handler.handler << "();\n";
++            classifyHandler(handler);
+         }
+         for (const auto& handler : composite.onExit)
+         {
+-            out << "    void " << handler.handler << "();\n";
++            classifyHandler(handler);
+         }
+     }
+ 
+@@ -1055,7 +1005,27 @@ void validateTransitionRowCount(const Document& doc)
+             }
+         }
+     }
+-    if (!guards.empty())
++
++    std::unordered_set<std::string> seenActions;
++    for (const auto& tr : doc.transitions)
++    {
++        if (!tr.actionHandler.empty() && seenActions.insert(tr.actionHandler).second)
++        {
++            classifyHandler(HandlerRef{tr.actionHandler, tr.actionVirtual, tr.actionDefaultNoOp});
++        }
++    }
++
++    if (!privateHandlers.empty())
++    {
++        out << "\n    /** @brief Message handlers (device thread, " << handlersFile(doc.machine)
++            << "). */\n";
++        for (const auto& h : privateHandlers)
++        {
++            out << "    void " << h.handler << "();\n";
++        }
++    }
++
++    if (!doc.virtualHandlers && !guards.empty())
+     {
+         out << "\n    /** @brief Transition guards (" << handlersFile(doc.machine) << "). */\n";
+         for (const auto& guard : guards)
+@@ -1064,21 +1034,23 @@ void validateTransitionRowCount(const Document& doc)
+         }
+     }
+ 
+-    std::unordered_set<std::string> actionHandlers;
+-    for (const auto& tr : doc.transitions)
++    if (!protectedHandlers.empty() || (doc.virtualHandlers && !guards.empty()))
+     {
+-        if (!tr.actionHandler.empty())
++        out << "\nprotected:\n";
++        out << "    /** @brief Virtual message handlers (overridable by subclasses). */\n";
++        for (const auto& h : protectedHandlers)
+         {
+-            actionHandlers.insert(tr.actionHandler);
++            out << "    virtual void " << h.handler << (h.defaultNoOp ? "() {}\n" : "();\n");
+         }
+-    }
+-    if (!actionHandlers.empty())
+-    {
+-        out << "\n    /** @brief Transition actions (" << handlersFile(doc.machine) << "). */\n";
+-        for (const auto& action : actionHandlers)
++        if (doc.virtualHandlers && !guards.empty())
+         {
+-            out << "    void " << action << "();\n";
++            out << "\n    /** @brief Virtual transition guards (overridable by subclasses). */\n";
++            for (const auto& guard : guards)
++            {
++                out << "    virtual bool " << guard << "() { return false; }\n";
++            }
+         }
++        out << "\nprivate:\n";
+     }
+ 
+     out << "\n    std::unique_ptr<" << smTypeName(doc) << "> _stateMachine;\n";
+@@ -1177,8 +1149,6 @@ GeneratedSources StateMachineCppGenerator::emit(const Document& doc,
+         throw std::runtime_error("statemachine-cpp: unsupported generator '" + doc.generator + "'");
+     }
+ 
+-    validateTransitionRowCount(doc);
+-
+     const std::string prefix =
+         options.includePrefix.empty() ? defaultIncludePrefix(doc.ns) : options.includePrefix;
+ 
+@@ -1187,7 +1157,7 @@ GeneratedSources StateMachineCppGenerator::emit(const Document& doc,
+     files.emplace(smSourceFile(doc.machine), emitSmSource(doc, prefix));
+     files.emplace(smFwdFile(doc.machine), emitSmFwd(doc));
+     files.emplace(smDeclFile(doc.machine), emitSmDecl(doc));
+-    if (options.writeMhSkeleton)
++    if (options.writeMhSkeleton && !doc.virtualHandlers)
+     {
+         files.emplace(handlersFile(doc.machine), emitMhSkeleton(doc, prefix));
+     }
+@@ -1218,7 +1188,7 @@ void StateMachineCppGenerator::writeFiles(const Document& doc, const GeneratorOp
+ 
+ std::size_t StateMachineCppGenerator::countTransitionRows(const Document& doc)
+ {
+-    return emitAllTransitionRows(doc, smStructName(doc)).size();
++    return emitAllTransitionRows(doc).size();
+ }
+ 
+ } // namespace tools::design::statemachine::smd
+diff --git a/src/tools/design/statemachine/StateMachineCppGenerator.hpp b/src/tools/design/statemachine/StateMachineCppGenerator.hpp
+old mode 100644
+new mode 100755
+index a13fa1e..0d83d48
+--- a/src/tools/design/statemachine/StateMachineCppGenerator.hpp
++++ b/src/tools/design/statemachine/StateMachineCppGenerator.hpp
+@@ -12,7 +12,6 @@
+ #pragma once
+ 
+ #include "tools/design/statemachine/SmdParser.hpp"
+-#include "tools/design/statemachine/StateMachineLimits.hpp"
+ 
+ #include <cstddef>
+ #include <map>
+diff --git a/src/tools/design/statemachine/StateMachineLimits.hpp b/src/tools/design/statemachine/StateMachineLimits.hpp
+deleted file mode 100644
+index 1a3d771..0000000
+--- a/src/tools/design/statemachine/StateMachineLimits.hpp
++++ /dev/null
+@@ -1,27 +0,0 @@
+-/**
+- * Copyright (c) 2021-2026 - Pierre Quélin <pierre.quelin.1972@gmail.com>
+- *
+- * All rights reserved
+- *
+- * For the full license text, see:
+- * https://opensource.org/license/lgpl-3-0
+- *
+- * @file StateMachineLimits.hpp
+- * @brief Backend-specific limits for @c statemachine-cpp (Boost.MSM).
+- */
+-#pragma once
+-
+-#include <cstddef>
+-
+-namespace tools::design::statemachine::smd
+-{
+-
+-/**
+- * @brief Max MSM transition rows per machine.
+- *
+- * Must match @c BOOST_MPL_LIMIT_VECTOR_SIZE (see @c FoundationBoostMsm and generated @c *_sm.h).
+- * Above 20 rows, @c BOOST_MPL_CFG_NO_PREPROCESSED_HEADERS is required (plain MPL headers cap at 20).
+- */
+-inline constexpr std::size_t MsmMaxTransitionRows = 30U;
+-
+-} // namespace tools::design::statemachine::smd
+diff --git a/src/tools/design/statemachine/_schemas/foundation-smd-5.schema.json b/src/tools/design/statemachine/_schemas/foundation-smd-5.schema.json
+old mode 100644
+new mode 100755
+index 0c773fe..d6498fe
+--- a/src/tools/design/statemachine/_schemas/foundation-smd-5.schema.json
++++ b/src/tools/design/statemachine/_schemas/foundation-smd-5.schema.json
+@@ -55,6 +55,10 @@
+         "stateSignal": {
+           "type": "string",
+           "description": "Pilot Signal name in setStateId (default: state)"
++        },
++        "virtualHandlers": {
++          "type": "boolean",
++          "description": "Generate protected virtual handlers/guards with default no-op implementations in *_sm_decl.h and omit *_mh.cpp"
+         }
+       }
+     },
+@@ -127,7 +131,7 @@
+       ]
+     },
+     "actionItem": {
+-      "description": "^handler | ^check | method name | { ^arm | ^cancel }",
++      "description": "^handler | ^virtualHandler | ^virtual | ^check | method name | { ^arm | ^cancel }",
+       "oneOf": [
+         {
+           "type": "string",
+diff --git a/src/tools/statemachine_gen/main.cpp b/src/tools/statemachine_gen/main.cpp
+old mode 100644
+new mode 100755
+index e1df5ae..e83cbbb
+--- a/src/tools/statemachine_gen/main.cpp
++++ b/src/tools/statemachine_gen/main.cpp
+@@ -13,7 +13,6 @@
+ #include "tools/design/statemachine/SmdParser.hpp"
+ #include "tools/design/statemachine/SmdPilotValidator.hpp"
+ #include "tools/design/statemachine/StateMachineCppGenerator.hpp"
+-#include "tools/design/statemachine/StateMachineLimits.hpp"
+ #include "tools/design/statemachine/StateMachinePlantUmlExporter.hpp"
+ 
+ #include <cstddef>
+@@ -122,12 +121,10 @@ int main(const int argc, char* argv[])
+ 
+         if (reportRows)
+         {
+-            std::cout << doc.machine << ": transition_rows=" << rowCount
+-                      << " limit=" << tools::design::statemachine::smd::MsmMaxTransitionRows
+-                      << '\n';
++            std::cout << doc.machine << ": transition_rows=" << rowCount << '\n';
+             if (outDir.empty() && emitPlantUmlPath.empty())
+             {
+-                return rowCount > tools::design::statemachine::smd::MsmMaxTransitionRows ? 2 : 0;
++                return 0;
+             }
+         }
+ 
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+old mode 100644
+new mode 100755
+index a53c263..907a3f1
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -65,6 +65,7 @@ set(FOUNDATION_UTEST_SRCS
+     tools/design/ipc/topic_scheme_test.cpp
+     tools/design/ipc/bridge_protocol_test.cpp
+     tools/design/ipc/transport_loopback_test.cpp
++    protocol/serial/iso1745/iso1745_protocol_test.cpp
+     protocol/usb/usb_aoa_transport_test.cpp
+     tools/design/ipc/transport_mqtt_test.cpp
+     tools/design/objkit/objkit_test.cpp
+diff --git a/tests/protocol/serial/iso1745/iso1745_protocol_test.cpp b/tests/protocol/serial/iso1745/iso1745_protocol_test.cpp
+new file mode 100755
+index 0000000..3097cdc
+--- /dev/null
++++ b/tests/protocol/serial/iso1745/iso1745_protocol_test.cpp
+@@ -0,0 +1,69 @@
++/**
++ * @file iso1745_protocol_test.cpp
++ * @brief Unit tests for protocol::serial::iso1745 (Iso1745Checksum, Iso1745Framing).
++ */
++
++#include <boost/test/unit_test.hpp>
++
++#include "protocol/serial/iso1745/Iso1745Checksum.hpp"
++#include "protocol/serial/iso1745/Iso1745Framing.hpp"
++
++#include <algorithm>
++#include <vector>
++
++using namespace protocol::serial::iso1745;
++
++BOOST_AUTO_TEST_SUITE(iso1745_protocol_suite)
++
++BOOST_AUTO_TEST_CASE(checksums_crc16_arc_and_lrc_xor)
++{
++    const std::uint8_t empty = 0;
++    BOOST_CHECK_EQUAL(crc16Arc(&empty, 0), 0x0000U);
++
++    const std::vector<std::uint8_t> vec{'1', '2', '3', '4', '5', '6', '7', '8', '9'};
++    BOOST_CHECK_EQUAL(crc16Arc(vec.data(), vec.size()), 0xBB3DU);
++
++    const std::vector<std::uint8_t> lrcVec{0x01, 0x02, 0x03, 0xFF};
++    BOOST_CHECK_EQUAL(lrcXor(lrcVec.data(), lrcVec.size()), 0xFFU);
++}
++
++BOOST_AUTO_TEST_CASE(iso1745_framing_roundtrip_stuffing_and_etb)
++{
++    const std::vector<std::uint8_t> payload{
++        0x11, toByte(ControlByte::Dle), toByte(ControlByte::Etx), toByte(ControlByte::Etb), 0x22};
++    const auto blocks = Iso1745Framing::encodeBlocks(payload, 3U, true);
++    BOOST_REQUIRE_EQUAL(blocks.size(), 2U);
++
++    std::vector<std::uint8_t> concatenated;
++    for (const auto& b : blocks)
++    {
++        concatenated.insert(concatenated.end(), b.begin(), b.end());
++    }
++
++    // Feed 2 bytes at a time to verify incremental decoding across partial chunks
++    std::vector<std::uint8_t> stream;
++    std::vector<std::uint8_t> reassembled;
++    for (std::size_t off = 0; off < concatenated.size(); off += 2U)
++    {
++        const auto end = std::min(concatenated.size(), off + 2U);
++        stream.insert(stream.end(),
++                      concatenated.begin() + static_cast<std::ptrdiff_t>(off),
++                      concatenated.begin() + static_cast<std::ptrdiff_t>(end));
++        for (;;)
++        {
++            std::size_t consumed = 0;
++            std::vector<std::uint8_t> out;
++            std::uint8_t term = 0;
++            if (!Iso1745Framing::tryDecodeBlock(stream, consumed, out, term, true))
++            {
++                break;
++            }
++            stream.erase(stream.begin(), stream.begin() + static_cast<std::ptrdiff_t>(consumed));
++            reassembled.insert(reassembled.end(), out.begin(), out.end());
++        }
++    }
++    BOOST_CHECK(stream.empty());
++    BOOST_CHECK(reassembled == payload);
++}
++
++BOOST_AUTO_TEST_SUITE_END()
+diff --git a/tests/tools/design/objkit/objkit_test.cpp b/tests/tools/design/objkit/objkit_test.cpp
+index 82d3fab..82a9365 100755
+--- a/tests/tools/design/objkit/objkit_test.cpp
++++ b/tests/tools/design/objkit/objkit_test.cpp
+@@ -281,3 +281,29 @@ BOOST_AUTO_TEST_CASE(objkit_error_paths_and_drain)
+     kitSched.releaseScheduler();
+     BOOST_CHECK_THROW((void)kitSched.scheduler(), std::logic_error);
+ }
++
++BOOST_AUTO_TEST_CASE(objkit_need_logger_fallback_and_has_logger)
++{
++    ApplicationServices app;
++    app.logs = std::make_shared<util::logger::LogService>();
++
++    tools::design::objkit::ObjKit kitEmpty(app, Node{});
++    BOOST_CHECK(!kitEmpty.hasLogger());
++    BOOST_CHECK_THROW(kitEmpty.needLogger(""), std::runtime_error);
++    kitEmpty.needLogger("FallbackComp");
++    BOOST_CHECK(kitEmpty.hasLogger());
++    BOOST_CHECK_NO_THROW((void)kitEmpty.logger());
++
++    auto names = app.logs->registeredLoggerNames();
++    BOOST_CHECK(std::find(names.begin(), names.end(), "FallbackComp") != names.end());
++
++    const auto center = createLocalFromString(R"({"Named": {}})");
++    tools::design::objkit::ObjKit kitNamed(app, center->root()["Named"]);
++    BOOST_CHECK(!kitNamed.hasLogger());
++    kitNamed.needLogger("IgnoredFallback");
++    BOOST_CHECK(kitNamed.hasLogger());
++
++    names = app.logs->registeredLoggerNames();
++    BOOST_CHECK(std::find(names.begin(), names.end(), "Named") != names.end());
++    BOOST_CHECK(std::find(names.begin(), names.end(), "IgnoredFallback") == names.end());
++}
+diff --git a/tests/tools/design/scheduler/scheduler_test.cpp b/tests/tools/design/scheduler/scheduler_test.cpp
+index cca0548..049a05a 100755
+--- a/tests/tools/design/scheduler/scheduler_test.cpp
++++ b/tests/tools/design/scheduler/scheduler_test.cpp
+@@ -165,3 +165,44 @@ BOOST_AUTO_TEST_CASE(scheduler_quit_stops_accepting_or_drains)
+     evt.join();
+     BOOST_CHECK_THROW(evt.schedule([&]() { ++count; }), std::logic_error);
+ }
++
++BOOST_AUTO_TEST_CASE(scheduler_is_current_thread)
++{
++    EventScheduler evt(16, "CurThreadTest");
++    BOOST_CHECK(!evt.isCurrentThread());
++
++    evt.start();
++    BOOST_CHECK(!evt.isCurrentThread());
++
++    bool insideWorker = false;
++    evt.schedule([&]() { insideWorker = evt.isCurrentThread(); });
++    BOOST_REQUIRE(evt.synchronise());
++    BOOST_CHECK(insideWorker);
++
++    evt.quit();
++    evt.join();
++    BOOST_CHECK(!evt.isCurrentThread());
++}
++
++BOOST_AUTO_TEST_CASE(scheduler_invoke_external_and_reentrant)
++{
++    EventScheduler evt(16, "InvokeTest");
++    evt.start();
++
++    bool voidRan = false;
++    evt.invoke([&]() { voidRan = true; });
++    BOOST_CHECK(voidRan);
++
++    const int answer = evt.invoke([&]() -> int
++                                  {
++                                      BOOST_CHECK(evt.isCurrentThread());
++                                      return 42;
++                                  });
++    BOOST_CHECK_EQUAL(answer, 42);
++
++    const int nested = evt.invoke([&]() -> int
++                                  { return evt.invoke([]() -> int { return 99; }); });
++    BOOST_CHECK_EQUAL(nested, 99);
++
++    BOOST_CHECK_THROW(evt.invoke([]() { throw std::runtime_error("boom"); }), std::runtime_error);
++}
+diff --git a/tests/tools/design/statemachine/smd_generator_test.cpp b/tests/tools/design/statemachine/smd_generator_test.cpp
+old mode 100644
+new mode 100755
+index 5b96cfc..0cbedfa
+--- a/tests/tools/design/statemachine/smd_generator_test.cpp
++++ b/tests/tools/design/statemachine/smd_generator_test.cpp
+@@ -10,7 +10,6 @@
+ #include "tools/design/statemachine/SmdNaming.hpp"
+ #include "tools/design/statemachine/SmdParser.hpp"
+ #include "tools/design/statemachine/StateMachineCppGenerator.hpp"
+-#include "tools/design/statemachine/StateMachineLimits.hpp"
+ 
+ #include <boost/test/unit_test.hpp>
+ 
+@@ -28,21 +27,25 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_smd5_my_device)
+     BOOST_REQUIRE(files.count(smDeclFile("MyDevice")) != 0);
+ 
+     const auto& smh = files.at(smHeaderFile("MyDevice"));
++    BOOST_CHECK(smh.find("<boost/mp11.hpp>") != std::string::npos);
++    BOOST_CHECK(smh.find("<boost/msm/backmp11/state_machine.hpp>") != std::string::npos);
++    BOOST_CHECK(smh.find("<boost/msm/front/functor_row.hpp>") != std::string::npos);
++    BOOST_CHECK(smh.find("BOOST_MPL_LIMIT_VECTOR_SIZE") == std::string::npos);
++    BOOST_CHECK(smh.find("boost::mp11::mp_list<") != std::string::npos);
++    BOOST_CHECK(smh.find("boost::msm::backmp11::state_machine<MyDeviceSm_>") != std::string::npos);
+     BOOST_CHECK(smh.find("struct TransferEvt") != std::string::npos);
+     BOOST_CHECK(smh.find("struct CheckEvt") != std::string::npos);
+-    BOOST_CHECK(smh.find("SmAiRow_Ready_Idle_TransferEvt") != std::string::npos);
+-    BOOST_CHECK(smh.find("SmGRow_Ready_Idle_CheckEvt_Ready_WaitingTray") != std::string::npos);
+-    BOOST_CHECK(smh.find("SmGRow_Ready_Idle_CheckEvt_Ready_NoTray_else") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_Idle, TransferEvt, None, Act_triggerCheck_Transfer>") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_Idle, CheckEvt, Ready_WaitingTray, None, Grd_guard_2_Check>") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_Idle, CheckEvt, Ready_NoTray, None, Grd_guard_else_2_Check>") != std::string::npos);
+     BOOST_CHECK(smh.find("callEntry_Ready_WaitingTray") != std::string::npos);
+     BOOST_CHECK(smh.find("callExit_Ready_WaitingTray") != std::string::npos);
+-    BOOST_CHECK(smh.find("_row<Ready_WaitingTray, TrayPresentEvt, Ready_Tray>") != std::string::npos);
+-    BOOST_CHECK(smh.find("SmAiRow_Ready_Idle_HeartbeatEvt") != std::string::npos);
+-    BOOST_CHECK(smh.find("SmRow_Ready_WaitingTray_BlockedEvt_Ready_Jam") != std::string::npos);
+-    BOOST_CHECK(smh.find("SmGRow_Ready_Tray_TransferEvt_Ready_WaitingTray") != std::string::npos);
+-    BOOST_CHECK(smh.find("SmARow_Ready_Tray_TrayAbsentEvt_Ready_NoTray") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_WaitingTray, TrayPresentEvt, Ready_Tray>") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_Idle, HeartbeatEvt, None, Act_action_idleOnHeartbeat>") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_WaitingTray, BlockedEvt, Ready_Jam, Act_action_waitingTrayOnBlocked, Grd_guard_3_Blocked>") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_Tray, TransferEvt, Ready_WaitingTray, None, Grd_guard_4_Transfer>") != std::string::npos);
++    BOOST_CHECK(smh.find("Row<Ready_Tray, TrayAbsentEvt, Ready_NoTray, Act_action_trayOnTrayAbsent>") != std::string::npos);
+     BOOST_CHECK(smh.find("TransitionRowCount = 22u") != std::string::npos);
+-    BOOST_CHECK(smh.find("static_assert(TransitionRowCount <= " +
+-                         std::to_string(MsmMaxTransitionRows)) != std::string::npos);
+     BOOST_CHECK(smh.find("resetGuardEvaluations()") != std::string::npos);
+ 
+     const auto& smcpp = files.at(smSourceFile("MyDevice"));
+@@ -93,10 +96,10 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_preserves_guard_order_and_evalua
+     const auto& smcpp = files.at(smSourceFile("Gate"));
+     const auto tableStart = smh.find("using transition_table");
+     BOOST_REQUIRE(tableStart != std::string::npos);
+-    const auto triggerPosition = smh.find("SmAiRow_Idle_StartEvt_Idle", tableStart);
+-    const auto firstGuardPosition = smh.find("SmRow_Idle_CheckEvt_Ready", tableStart);
+-    const auto elsePosition = smh.find("SmGRow_Idle_CheckEvt_Rejected_else", tableStart);
+-    const auto secondGuardPosition = smh.find("SmGRow_Idle_CheckEvt_Rejected", tableStart);
++    const auto triggerPosition = smh.find("Row<Idle, StartEvt, None, Act_triggerCheck_Start>", tableStart);
++    const auto firstGuardPosition = smh.find("Row<Idle, CheckEvt, Ready, Act_action_idleOnCheck, Grd_guard_1_Check>", tableStart);
++    const auto elsePosition = smh.find("Row<Idle, CheckEvt, Rejected, None, Grd_guard_else_1_Check>", tableStart);
++    const auto secondGuardPosition = smh.find("Row<Idle, CheckEvt, Rejected, None, Grd_guard_2_Check>", tableStart);
+     BOOST_REQUIRE(triggerPosition != std::string::npos);
+     BOOST_REQUIRE(firstGuardPosition != std::string::npos);
+     BOOST_REQUIRE(elsePosition != std::string::npos);
+@@ -105,19 +108,13 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_preserves_guard_order_and_evalua
+     BOOST_CHECK(elsePosition < firstGuardPosition);
+     BOOST_CHECK(firstGuardPosition < triggerPosition);
+ 
+-    BOOST_CHECK(smh.find("struct SmGRow_Idle_CheckEvt_Rejected_else") != std::string::npos);
++    BOOST_CHECK(smh.find("struct Grd_guard_else_1_Check") != std::string::npos);
+     BOOST_CHECK(smh.find("action_idleOnCheck") != std::string::npos);
+     const auto cacheResetPosition = smh.find("this->resetGuardEvaluations();");
+     const auto eventDispatchPosition = smh.find("return Base::process_event(event);");
+     BOOST_REQUIRE(cacheResetPosition != std::string::npos);
+     BOOST_REQUIRE(eventDispatchPosition != std::string::npos);
+     BOOST_CHECK(cacheResetPosition < eventDispatchPosition);
+-    const auto elseRowStart = smh.find("struct SmGRow_Idle_CheckEvt_Rejected_else");
+-    const auto elseRowEnd = smh.find("};", elseRowStart);
+-    BOOST_REQUIRE(elseRowStart != std::string::npos);
+-    BOOST_REQUIRE(elseRowEnd != std::string::npos);
+-    BOOST_CHECK(smh.substr(elseRowStart, elseRowEnd - elseRowStart).find("action_call") ==
+-                std::string::npos);
+ 
+     BOOST_CHECK(smcpp.find(
+                     "_guardValue_1 = ((owner->left() && (!owner->right())) || owner->third());") !=
+@@ -210,5 +207,39 @@ BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_enforces_transition_row_limit)
+     }
+ 
+     BOOST_REQUIRE_EQUAL(StateMachineCppGenerator::countTransitionRows(doc), 31u);
+-    BOOST_CHECK_THROW((void)StateMachineCppGenerator::emit(doc), std::runtime_error);
++    BOOST_CHECK_NO_THROW((void)StateMachineCppGenerator::emit(doc));
++}
++
++BOOST_AUTO_TEST_CASE(statemachine_cpp_generator_emits_virtual_handlers)
++{
++    constexpr const char* json = R"({
++      "$schema": "foundation-smd-5",
++      "machine": "BaseHal",
++      "genopt": { "namespace": "sample::statemachine", "virtualHandlers": true },
++      "initial": "Idle",
++      "states": [
++        {
++          "name": "Idle",
++          "events": [
++            { "event": "^entry", "action": "^handler" },
++            { "event": "^exit", "action": "^handler" },
++            { "event": "go", "to": "Done", "action": "^handler" }
++          ],
++          "guards": [{ "guard": "canAdvance", "to": "Done" }]
++        },
++        { "name": "Done" }
++      ]
++    })";
++
++    const auto files = StateMachineCppGenerator::emit(SmdParser::parse(json));
++    BOOST_CHECK(files.count(handlersFile("BaseHal")) == 0);
++
++    const auto& decl = files.at(smDeclFile("BaseHal"));
++    BOOST_CHECK(decl.find("protected:") != std::string::npos);
++    BOOST_CHECK(decl.find("virtual void idleEntry() {}") != std::string::npos);
++    BOOST_CHECK(decl.find("virtual void idleExit() {}") != std::string::npos);
++    BOOST_CHECK(decl.find("virtual bool canAdvance() { return false; }") != std::string::npos);
++    BOOST_CHECK(decl.find("virtual void idleOnGo() {}") != std::string::npos);
++    BOOST_CHECK(decl.find("private:\n\n    std::unique_ptr<BaseHalSm> _stateMachine;") !=
++                std::string::npos);
+ }
+diff --git a/tools/Build_Check.sh b/tools/Build_Check.sh
+index e6f2171..c38cd8d 100755
+--- a/tools/Build_Check.sh
++++ b/tools/Build_Check.sh
+@@ -23,28 +23,32 @@ if [ -f "${0%/*}/../Description.xml" ] ; then
+ fi
+ 
+ ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
+-BUILD_DIR="${ROOT_DIR}/build"
++if [ -n "$CMAKE_PRESET" ] ; then
++   BUILD_DIR="${ROOT_DIR}/build/${CMAKE_PRESET}"
++else
++   BUILD_DIR="${ROOT_DIR}/build"
++fi
+ DIST_DIR="${ROOT_DIR}/dist"
+ REPORT_DIR="${ROOT_DIR}/build-check"
+ 
+ mkdir -p "${BUILD_DIR}" "${DIST_DIR}" "${REPORT_DIR}" "${REPORT_DIR}/cppcheck" || exit 1
+ 
+-cd "${BUILD_DIR}" || exit 1
+-
+-${CMAKE} -G "Unix Makefiles" ..
+-if [ $? -ne 0 ]; then
+-   exit 1;
++if [ -n "$CMAKE_PRESET" ] ; then
++   cd "${ROOT_DIR}" || exit 1
++   ${CMAKE} --preset "${CMAKE_PRESET}" || exit 1
++else
++   cd "${BUILD_DIR}" || exit 1
++   ${CMAKE} -G "Unix Makefiles" .. || exit 1
++   cd "${ROOT_DIR}" || exit 1
+ fi
+ 
+-cd "${ROOT_DIR}" || exit 1
+-
+ # Deferred suppressions for the generated MyDevice callbacks; leave the findings visible for now.
+ # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:41'
+ # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:42'
+ # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:50'
+ # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:51'
+ # --suppress='functionStatic:*generated*statemachine*MyDevice_sm_decl.h:52'
+-cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project=build/compile_commands.json \
++cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project="${BUILD_DIR}/compile_commands.json" \
+    --library=boost \
+    --library="${ROOT_DIR}/tools/cppcheck-thirdparty.cfg" \
+    -ilib \
+diff --git a/tools/Build_Gen.sh b/tools/Build_Gen.sh
+index c4c499d..6f2118d 100755
+--- a/tools/Build_Gen.sh
++++ b/tools/Build_Gen.sh
+@@ -17,6 +17,23 @@ export BUILD_TARGET
+ 
+ TARGET=foundation
+ 
++if [ -n "$CMAKE_PRESET" ] ; then
++   ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
++   mkdir -p "${ROOT_DIR}/dist"
++   cmake --preset "$CMAKE_PRESET" || exit 1
++   cmake --build --preset "$CMAKE_PRESET" --target "$TARGET" --parallel "$(nproc)" || exit 1
++   cmake --build --preset "$CMAKE_PRESET" --target foundation_utests --parallel "$(nproc)" || exit 1
++   if [ "$CMAKE_PRESET" = "linux-gcc-coverage" ] ; then
++      BIN_DIR="${ROOT_DIR}/build-cov"
++   elif [ "$CMAKE_PRESET" = "linux-gcc-perf" ] ; then
++      BIN_DIR="${ROOT_DIR}/build-perf"
++   else
++      BIN_DIR="${ROOT_DIR}/build/${CMAKE_PRESET}"
++   fi
++   cmake --install "$BIN_DIR" || exit 1
++   exit 0
++fi
++
+ if [ ! -d ${0%/*}/../build ] ; then
+ {
+    echo "mkdir ${0%/*}/../build"
+diff --git a/tools/Build_UTest.sh b/tools/Build_UTest.sh
+index 59c1c39..2b2ef10 100755
+--- a/tools/Build_UTest.sh
++++ b/tools/Build_UTest.sh
+@@ -2,6 +2,22 @@
+ 
+ SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
+ "${SCRIPT_DIR}/Build_Gen.sh" || exit 1
++
++if [ -n "$CMAKE_PRESET" ] ; then
++   ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
++   BIN_DIR="${ROOT_DIR}/build/${CMAKE_PRESET}"
++   LOG="${BIN_DIR}/foundation_utests.log"
++   ctest --preset "$CMAKE_PRESET" --verbose 2>&1 | tee "$LOG"
++   TEST_EXIT=${PIPESTATUS[0]}
++   TARGET="${BUILD_TARGET:-$CMAKE_PRESET}"
++   python3 "${SCRIPT_DIR}/UTestSummary.py" \
++      --log "$LOG" \
++      --target "$TARGET" \
++      --artifact-name "foundation-${TARGET}-utest" \
++      --exit-code "$TEST_EXIT" || exit 1
++   exit "$TEST_EXIT"
++fi
++
+ cd "${SCRIPT_DIR}/../build" || exit 1
+ 
+ if [ ! -f CMakeCache.txt ] ; then
+diff --git a/tools/Dependencies.py b/tools/Dependencies.py
+index ac79191..fb23c89 100755
+--- a/tools/Dependencies.py
++++ b/tools/Dependencies.py
+@@ -180,6 +180,10 @@ def emit_resolve(variant: ET.Element, shell: str) -> None:
+             # Escape for cmd SET
+             safe = value.replace("%", "%%")
+             print(f"SET {key}={safe}")
++    elif shell == "powershell":
++        for key, value in pairs:
++            safe = value.replace("'", "''")
++            print(f"$env:{key} = '{safe}'")
+     else:
+         for key, value in pairs:
+             safe = value.replace("'", "'\"'\"'")
+@@ -717,7 +721,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
+     )
+     p.add_argument(
+         "--shell",
+-        choices=("bat", "sh"),
++        choices=("bat", "sh", "powershell"),
+         default="sh",
+         help="Shell syntax for resolve/gen output",
+     )
+diff --git a/tools/Fetchboost.cmake b/tools/Fetchboost.cmake
+old mode 100644
+new mode 100755
+index 059ee97..55f8aa7
+--- a/tools/Fetchboost.cmake
++++ b/tools/Fetchboost.cmake
+@@ -39,10 +39,6 @@ endif()
+ 
+ if(NOT TARGET FoundationBoostMsm)
+     add_library(FoundationBoostMsm INTERFACE)
+-    target_compile_definitions(FoundationBoostMsm INTERFACE
+-        BOOST_MPL_CFG_NO_PREPROCESSED_HEADERS
+-        BOOST_MPL_LIMIT_VECTOR_SIZE=30
+-    )
+     if(MSVC)
+         # Boost.MSM: compile-time branches in state_machine.hpp (third-party).
+         target_compile_options(FoundationBoostMsm INTERFACE /wd4127)
+diff --git a/tools/FoundationPackages.cmake b/tools/FoundationPackages.cmake
+old mode 100644
+new mode 100755
+index 8b81821..eee9e43
+--- a/tools/FoundationPackages.cmake
++++ b/tools/FoundationPackages.cmake
+@@ -10,6 +10,7 @@ macro(add_foundation_core_packages)
+     add_package(tools/design/factory)
+     add_package(tools/design/db)
+     add_package(tools/design/ipc)
++    add_package(protocol/serial/iso1745)
+     add_package(protocol/usb)
+     add_package(tools/design/scheduler)
+     add_package(tools/design/time)
+diff --git a/tools/tsan.supp b/tools/tsan.supp
+new file mode 100755
+index 0000000..4b240f3
+--- /dev/null
++++ b/tools/tsan.supp
+@@ -0,0 +1,4 @@
++# GCC libstdc++.so.6 on Debian is not built with -fsanitize=thread; internal
++# string / exception refcount operations inside libstdc++ report false-positive
++# races when accessed across std::condition_variable / std::future boundaries.
++called_from_lib:libstdc++.so.6

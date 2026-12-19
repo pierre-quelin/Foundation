@@ -176,11 +176,11 @@
     },
     {
       "name": "mingw64-debug",
-      "displayName": "MinGW64 UCRT Debug",
-      "description": "Windows MSYS2 UCRT64 MinGW-w64 GCC Debug",
+      "displayName": "MinGW64 UCRT Clang Debug",
+      "description": "Windows MSYS2 UCRT64 MinGW-w64 Clang Debug",
       "inherits": "base-windows",
       "generator": "MinGW Makefiles",
-      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-gcc.cmake",
+      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-clang.cmake",
       "environment": {
         "BUILD_TARGET": "mingw64"
       },
@@ -190,11 +190,11 @@
     },
     {
       "name": "mingw64-release",
-      "displayName": "MinGW64 UCRT Release",
-      "description": "Windows MSYS2 UCRT64 MinGW-w64 GCC Release",
+      "displayName": "MinGW64 UCRT Clang Release",
+      "description": "Windows MSYS2 UCRT64 MinGW-w64 Clang Release",
       "inherits": "base-windows",
       "generator": "MinGW Makefiles",
-      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-gcc.cmake",
+      "toolchainFile": "${sourceDir}/tools/toolchain-windows-mingw64-clang.cmake",
       "environment": {
         "BUILD_TARGET": "mingw64"
       },
@@ -293,11 +293,11 @@
   ],
   "workflowPresets": [
     {
-      "name": "ci-linux-gcc-release",
+      "name": "ci-linux-clang-release",
       "steps": [
-        { "type": "configure", "name": "linux-gcc-release" },
-        { "type": "build", "name": "linux-gcc-release" },
-        { "type": "test", "name": "linux-gcc-release" }
+        { "type": "configure", "name": "linux-clang-release" },
+        { "type": "build", "name": "linux-clang-release" },
+        { "type": "test", "name": "linux-clang-release" }
       ]
     },
     {

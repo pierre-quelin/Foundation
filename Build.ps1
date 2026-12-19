@@ -225,22 +225,39 @@ function Invoke-Check {
     }
     if (-not $cppcheck) { throw "cppcheck.exe not found in PATH, Program Files or Chocolatey." }
 
+    $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
+    $cfgCandidates = @(
+        "$env:ProgramFiles\Cppcheck\cfg",
+        "${env:ProgramFiles(x86)}\Cppcheck\cfg",
+        (Join-Path $msys "ucrt64\share\Cppcheck\cfg")
+    )
+    $cppcheckCfgDir = $cfgCandidates | Where-Object { $_ -and (Test-Path (Join-Path $_ "std.cfg")) } | Select-Object -First 1
+
     $cppcheckArgs = @("-j$env:NUMBER_OF_PROCESSORS", "--cppcheck-build-dir=$cppcheckDir")
     if ($presets.Configure -like "mingw64*") {
         $ccJson = Join-Path $binDir "compile_commands.json"
         if (-not (Test-Path $ccJson)) { throw "compile_commands.json not found in $binDir" }
         $cppcheckArgs += "--project=$ccJson"
-        $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
-        $stdCfg = Join-Path $msys "ucrt64\share\Cppcheck\cfg\std.cfg"
-        $boostCfg = Join-Path $msys "ucrt64\share\Cppcheck\cfg\boost.cfg"
-        if (Test-Path $stdCfg) {
-            $cppcheckArgs += @("--library=$stdCfg", "--library=$boostCfg")
+        if ($cppcheckCfgDir) {
+            $cppcheckArgs += @(
+                "--library=$(Join-Path $cppcheckCfgDir 'std.cfg')",
+                "--library=$(Join-Path $cppcheckCfgDir 'boost.cfg')"
+            )
         } else {
             $cppcheckArgs += "--library=boost"
         }
     } else {
         $vcxproj = Join-Path $binDir "foundation.vcxproj"
-        $cppcheckArgs += @("--project=$vcxproj", "--project-configuration=$cfg|x64", "--library=windows", "--library=boost")
+        $cppcheckArgs += @("--project=$vcxproj", "--project-configuration=$cfg|x64")
+        if ($cppcheckCfgDir) {
+            $cppcheckArgs += @(
+                "--library=$(Join-Path $cppcheckCfgDir 'std.cfg')",
+                "--library=$(Join-Path $cppcheckCfgDir 'windows.cfg')",
+                "--library=$(Join-Path $cppcheckCfgDir 'boost.cfg')"
+            )
+        } else {
+            $cppcheckArgs += @("--library=windows", "--library=boost")
+        }
     }
 
     $xmlOut = Join-Path $distDir "cppcheck-result.xml"

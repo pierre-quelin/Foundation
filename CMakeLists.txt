@@ -62,7 +62,7 @@ include(tools/Fetchpaho.cmake)
 # mcp2221 required by driver/chip/_MCP2221 (always part of foundation)
 if(NOT TARGET libmcp2221a_hid)
     if(NOT EXISTS "${FOUNDATION_SRC_ROOT}/lib/mcp2221a_hid/CMakeLists.txt")
-        message(FATAL_ERROR "lib/mcp2221a_hid missing — run Build.bat fetch")
+        message(FATAL_ERROR "lib/mcp2221a_hid missing — run Build.sh / Build.ps1 fetch")
     endif()
     # Headers stay internal; Foundation dist publishes foundation API only.
     set(MCP2221A_HID_INSTALL_PUBLIC_HEADERS OFF CACHE INTERNAL "")
@@ -73,7 +73,7 @@ endif()
 # esplora_hid required by driver/board/_EsploraBoard HID pump
 if(NOT TARGET libesplora_hid)
     if(NOT EXISTS "${FOUNDATION_SRC_ROOT}/lib/esplora_hid/CMakeLists.txt")
-        message(FATAL_ERROR "lib/esplora_hid missing — run Build.bat fetch")
+        message(FATAL_ERROR "lib/esplora_hid missing — run Build.sh / Build.ps1 fetch")
     endif()
     add_subdirectory("${FOUNDATION_SRC_ROOT}/lib/esplora_hid"
                      "${CMAKE_CURRENT_BINARY_DIR}/esplora_hid")
@@ -82,30 +82,50 @@ endif()
 include(tools/FoundationLib.cmake)
 foundation_add_static_library()
 
-if ($ENV{BUILD_TARGET} MATCHES "linux-.*")
-    set(CMAKE_C_FLAGS   "-O0 -g3 -Wall -Wextra")
-    if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 6)
-        set(CMAKE_CXX_FLAGS "-O0 -g3 -Wall -Wextra -Wnon-virtual-dtor -Wcast-align -Wunused -Wno-overloaded-virtual -Wlogical-op -Wdouble-promotion -Wshadow -Wpedantic -Wmisleading-indentation -Wduplicated-cond -Wnull-dereference ")
-    else()
-        set(CMAKE_CXX_FLAGS "-O0 -g3 -Wall -Wextra -Wnon-virtual-dtor -Wcast-align -Wunused -Wno-overloaded-virtual -Wlogical-op -Wdouble-promotion")
-    endif()
-elseif ($ENV{BUILD_TARGET} STREQUAL "mingw64")
+################################################################################
+# Compiler warnings & platform definitions
+################################################################################
+set(_FOUNDATION_COMMON_CLANG_GCC_WARNINGS
+    -Wall
+    -Wextra
+    -Wnon-virtual-dtor
+    -Wcast-align
+    -Wunused
+    -Wno-overloaded-virtual
+    -Wdouble-promotion
+    -Wshadow
+    -Wpedantic
+    -Wmisleading-indentation
+    -Wnull-dereference
+)
+
+set(_FOUNDATION_GCC_EXTRA_WARNINGS
+    -Wlogical-op
+    -Wduplicated-cond
+)
+
+target_compile_options(foundation PRIVATE
+    $<$<CXX_COMPILER_ID:Clang>:${_FOUNDATION_COMMON_CLANG_GCC_WARNINGS}>
+    $<$<CXX_COMPILER_ID:GNU>:${_FOUNDATION_COMMON_CLANG_GCC_WARNINGS} ${_FOUNDATION_GCC_EXTRA_WARNINGS}>
+    $<$<CXX_COMPILER_ID:MSVC>:/MP /permissive- /Zc:__cplusplus /EHsc /W4>
+)
+
+if(MSVC)
+    target_compile_definitions(foundation PRIVATE _CRTDBG_MAP_ALLOC _BIND_TO_CURRENT_CRT_VERSION)
+endif()
+
+if(MINGW)
     set(SEARCH_DIRS "${TOOLCHAIN_BIN}")
     find_library(_LIBUSB_IMPLIB NAMES usb-1.0 libusb-1.0 NO_CMAKE_FIND_ROOT_PATH)
     if(_LIBUSB_IMPLIB)
         get_filename_component(_libusb_lib_dir "${_LIBUSB_IMPLIB}" DIRECTORY)
         list(APPEND SEARCH_DIRS "${_libusb_lib_dir}")
     endif()
-elseif ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP")
-    add_definitions(-D_CRTDBG_MAP_ALLOC -D_BIND_TO_CURRENT_CRT_VERSION)
-    if($ENV{BUILD_TARGET} STREQUAL "msvc9" OR $ENV{BUILD_TARGET} MATCHES "msvc[0-9]+_xp")
-        add_definitions(-DWINVER=0x0501)
-    endif()
 endif()
 
-set(_foundation_targets foundation)
-
+################################################################################
+# Dependencies & system libraries
+################################################################################
 target_link_libraries(foundation PUBLIC
     spdlog::spdlog
     nlohmann_json::nlohmann_json
@@ -117,23 +137,22 @@ target_link_libraries(foundation PUBLIC
     ${_FOUNDATION_PAHO_TARGET}
 )
 
-if ($ENV{BUILD_TARGET} MATCHES "linux-.*")
-   target_link_libraries(foundation PUBLIC c rt pthread)
-   find_package(PkgConfig QUIET)
-   if(PkgConfig_FOUND)
-       pkg_check_modules(LIBUSB QUIET IMPORTED_TARGET libusb-1.0)
-       if(TARGET PkgConfig::LIBUSB)
-           target_link_libraries(foundation PUBLIC PkgConfig::LIBUSB)
-       endif()
-   endif()
-   find_package(OpenSSL QUIET)
-   if(OpenSSL_FOUND)
-       target_compile_definitions(foundation PUBLIC FOUNDATION_HAS_SYSTEM_OPENSSL=1)
-       target_link_libraries(foundation PUBLIC OpenSSL::SSL OpenSSL::Crypto)
-   endif()
-elseif ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)" OR
-    $ENV{BUILD_TARGET} STREQUAL "mingw64")
-   target_link_libraries(foundation PUBLIC ws2_32 secur32 crypt32 bcrypt winscard)
+if(UNIX AND NOT APPLE)
+    target_link_libraries(foundation PUBLIC c rt pthread)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(LIBUSB QUIET IMPORTED_TARGET libusb-1.0)
+        if(TARGET PkgConfig::LIBUSB)
+            target_link_libraries(foundation PUBLIC PkgConfig::LIBUSB)
+        endif()
+    endif()
+    find_package(OpenSSL QUIET)
+    if(OpenSSL_FOUND)
+        target_compile_definitions(foundation PUBLIC FOUNDATION_HAS_SYSTEM_OPENSSL=1)
+        target_link_libraries(foundation PUBLIC OpenSSL::SSL OpenSSL::Crypto)
+    endif()
+elseif(WIN32)
+    target_link_libraries(foundation PUBLIC ws2_32 secur32 crypt32 bcrypt winscard)
 endif()
 
 install(TARGETS foundation
@@ -148,22 +167,6 @@ if(EXISTS \"${FOUNDATION_DIST_ROOT}/include/mcp2221a\")
   file(REMOVE_RECURSE \"${FOUNDATION_DIST_ROOT}/include/mcp2221a\")
 endif()
 ")
-
-if ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)")
-    if(NOT (MSVC_VERSION LESS 1910) AND NOT ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+_xp"))
-        foreach(_t ${_foundation_targets})
-            target_compile_options(${_t} PRIVATE
-                $<$<CXX_COMPILER_ID:MSVC>:
-                    /std:c++17
-                    /permissive-
-                    /Zc:__cplusplus
-                    /EHsc
-                    /W4
-                >
-            )
-        endforeach()
-    endif()
-endif()
 
 ################################################################################
 # Unit tests & coverage
