@@ -42,7 +42,7 @@ jobs:
             toolchain:p
             make:p
             cmake:p
-            clang:p
+            clang:u
             clang-tools-extra:p
             doxygen:p
             graphviz:p

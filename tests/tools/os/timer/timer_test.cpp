@@ -30,11 +30,25 @@ struct TickCounter : ITimerListener
 {
     void onTick(Delay elapsed) override
     {
-        tickCount.fetch_add(1);
+        std::lock_guard lock(mutex);
+        ++tickCount;
         totalElapsed += elapsed;
     }
 
-    std::atomic<int> tickCount{0};
+    [[nodiscard]] int ticks() const
+    {
+        std::lock_guard lock(mutex);
+        return tickCount;
+    }
+
+    [[nodiscard]] Delay elapsed() const
+    {
+        std::lock_guard lock(mutex);
+        return totalElapsed;
+    }
+
+    mutable std::mutex mutex;
+    int tickCount{0};
     Delay totalElapsed{std::chrono::nanoseconds{0}};
 };
 
@@ -134,8 +148,8 @@ BOOST_AUTO_TEST_CASE(timer_notifies_while_running)
     std::this_thread::sleep_for(std::chrono::milliseconds{70});
 
     timer.stop();
-    BOOST_CHECK_GE(counter.tickCount.load(), 2);
-    BOOST_CHECK_GE(counter.totalElapsed.toNanoseconds().count(), (40_ms).toNanoseconds().count());
+    BOOST_CHECK_GE(counter.ticks(), 2);
+    BOOST_CHECK_GE(counter.elapsed().toNanoseconds().count(), (40_ms).toNanoseconds().count());
 }
 
 BOOST_AUTO_TEST_CASE(timer_stop_suppresses_notifications)
@@ -149,9 +163,9 @@ BOOST_AUTO_TEST_CASE(timer_stop_suppresses_notifications)
     std::this_thread::sleep_for(std::chrono::milliseconds{35});
     timer.stop();
 
-    const int ticksAfterStop = counter.tickCount.load();
+    const int ticksAfterStop = counter.ticks();
     std::this_thread::sleep_for(std::chrono::milliseconds{40});
-    BOOST_CHECK_EQUAL(counter.tickCount.load(), ticksAfterStop);
+    BOOST_CHECK_EQUAL(counter.ticks(), ticksAfterStop);
 }
 
 BOOST_AUTO_TEST_CASE(timer_period_is_configurable)

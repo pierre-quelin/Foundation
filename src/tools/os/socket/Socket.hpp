@@ -11,6 +11,7 @@
  */
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <string_view>
 
@@ -65,7 +66,12 @@ protected:
 
     explicit Socket(Handle handle);
 
-    Handle _handle = Invalid;
+    [[nodiscard]] Handle rawHandle() const noexcept
+    {
+        return _handle.load(std::memory_order_acquire);
+    }
+
+    std::atomic<Handle> _handle{Invalid};
 };
 
 } // namespace socket

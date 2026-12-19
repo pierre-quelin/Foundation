@@ -86,6 +86,11 @@ function Get-MsvcConfigurePreset {
 function Resolve-Presets {
     param([string]$Cfg)
     if ($Preset) {
+        if ($Preset -like "mingw64*") {
+            $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
+            $ucrtBin = Join-Path $msys "ucrt64\bin"
+            if (Test-Path $ucrtBin) { $env:PATH = "$ucrtBin;$env:PATH" }
+        }
         $cfgPreset = $Preset
         $buildPreset = $Preset
         $testPreset = $Preset
@@ -149,7 +154,7 @@ function Invoke-Gen {
     if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
 
     Write-Host "[INFO] Build preset: $($presets.Build)"
-    & $cmake --build --preset $presets.Build --parallel
+    & $cmake --build --preset $presets.Build --target foundation --parallel
     if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
 
     Write-Host "[INFO] Install from: $binDir"
@@ -226,12 +231,20 @@ function Invoke-Check {
     if (-not $cppcheck) { throw "cppcheck.exe not found in PATH, Program Files or Chocolatey." }
 
     $msys = if ($env:MSYS2_ROOT) { $env:MSYS2_ROOT } else { "C:\msys64" }
+    $choco = if ($env:ChocolateyInstall) { $env:ChocolateyInstall } else { "C:\ProgramData\chocolatey" }
+    $cppcheckBinDir = Split-Path -Parent $cppcheck
     $cfgCandidates = @(
+        (Join-Path $choco "lib\cppcheck\tools\cfg"),
+        (Join-Path $cppcheckBinDir "cfg"),
         "$env:ProgramFiles\Cppcheck\cfg",
         "${env:ProgramFiles(x86)}\Cppcheck\cfg",
         (Join-Path $msys "ucrt64\share\Cppcheck\cfg")
     )
     $cppcheckCfgDir = $cfgCandidates | Where-Object { $_ -and (Test-Path (Join-Path $_ "std.cfg")) } | Select-Object -First 1
+    if (-not $cppcheckCfgDir -and (Test-Path (Join-Path $choco "lib\cppcheck"))) {
+        $foundStd = Get-ChildItem -Path (Join-Path $choco "lib\cppcheck") -Filter "std.cfg" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($foundStd) { $cppcheckCfgDir = $foundStd.DirectoryName }
+    }
 
     $cppcheckArgs = @("-j$env:NUMBER_OF_PROCESSORS", "--cppcheck-build-dir=$cppcheckDir")
     if ($presets.Configure -like "mingw64*") {
