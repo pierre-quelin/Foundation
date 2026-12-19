@@ -28,7 +28,7 @@ macro(add_foundation_core_packages)
     add_package(tools/os/smartcard)
     add_package(tools/os/startup)
 
-    if ("$ENV{BUILD_TARGET}" MATCHES "linux-x86.*")
+    if ("$ENV{BUILD_TARGET}" MATCHES "linux-(x86|aarch64).*" OR (UNIX AND NOT APPLE AND "$ENV{BUILD_TARGET}" STREQUAL ""))
         add_package(util/chrono/_linux)
         add_package(tools/os/sync/_linux)
         add_package(tools/os/thread/_linux)
