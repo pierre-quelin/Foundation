@@ -63,7 +63,7 @@ public:
     void setLinkStateHandler(BridgeLinkStateHandler handler) override;
 
     /** @brief Normalized 64-char hex SHA-256 fingerprint of the local self-signed identity. */
-    [[nodiscard]] std::string localSha256Fingerprint() const;
+    [[nodiscard]] const std::string& localSha256Fingerprint() const;
 
     /** @brief Pairing payload (QR / 6-digit code) for LocalSend-style onboarding. */
     [[nodiscard]] PairingInfo pairingInfo() const;

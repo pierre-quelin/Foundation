@@ -446,7 +446,7 @@ void LanBridgeTransport::setLinkStateHandler(BridgeLinkStateHandler handler)
     _impl->linkHandler = std::move(handler);
 }
 
-std::string LanBridgeTransport::localSha256Fingerprint() const
+const std::string& LanBridgeTransport::localSha256Fingerprint() const
 {
     return _impl->localFingerprint;
 }
