@@ -281,3 +281,29 @@ BOOST_AUTO_TEST_CASE(objkit_error_paths_and_drain)
     kitSched.releaseScheduler();
     BOOST_CHECK_THROW((void)kitSched.scheduler(), std::logic_error);
 }
+
+BOOST_AUTO_TEST_CASE(objkit_need_logger_fallback_and_has_logger)
+{
+    ApplicationServices app;
+    app.logs = std::make_shared<util::logger::LogService>();
+
+    tools::design::objkit::ObjKit kitEmpty(app, Node{});
+    BOOST_CHECK(!kitEmpty.hasLogger());
+    BOOST_CHECK_THROW(kitEmpty.needLogger(""), std::runtime_error);
+    kitEmpty.needLogger("FallbackComp");
+    BOOST_CHECK(kitEmpty.hasLogger());
+    BOOST_CHECK_NO_THROW((void)kitEmpty.logger());
+
+    auto names = app.logs->registeredLoggerNames();
+    BOOST_CHECK(std::find(names.begin(), names.end(), "FallbackComp") != names.end());
+
+    const auto center = createLocalFromString(R"({"Named": {}})");
+    tools::design::objkit::ObjKit kitNamed(app, center->root()["Named"]);
+    BOOST_CHECK(!kitNamed.hasLogger());
+    kitNamed.needLogger("IgnoredFallback");
+    BOOST_CHECK(kitNamed.hasLogger());
+
+    names = app.logs->registeredLoggerNames();
+    BOOST_CHECK(std::find(names.begin(), names.end(), "Named") != names.end());
+    BOOST_CHECK(std::find(names.begin(), names.end(), "IgnoredFallback") == names.end());
+}

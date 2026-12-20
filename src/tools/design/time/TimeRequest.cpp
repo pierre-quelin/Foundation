@@ -21,9 +21,16 @@ TimeRequest::TimeRequest(util::chrono::Delay delay, bool retriggerable, std::str
 
 TimeRequest::~TimeRequest()
 {
-    if (_manager != nullptr && isRunning())
+    auto* const mgr = _manager.load(std::memory_order_acquire);
+    if (mgr != nullptr && (isRunning() || isSuspended()))
     {
-        _manager->cancel(*this);
+        try
+        {
+            mgr->cancel(*this);
+        }
+        catch (...)
+        {
+        }
     }
 }
 

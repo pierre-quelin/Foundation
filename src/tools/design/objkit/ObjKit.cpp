@@ -67,12 +67,21 @@ std::string ObjKit::shortName() const
 
 void ObjKit::needLogger()
 {
+    needLogger(std::string_view{});
+}
+
+void ObjKit::needLogger(const std::string_view fallbackName)
+{
     if (_logger != nullptr)
     {
         return;
     }
 
-    const std::string base = shortName();
+    std::string base = shortName();
+    if (base.empty())
+    {
+        base.assign(fallbackName);
+    }
     if (base.empty())
     {
         throw std::runtime_error("ObjKit::needLogger: config node has no instance name");

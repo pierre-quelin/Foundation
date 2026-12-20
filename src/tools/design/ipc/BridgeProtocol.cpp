@@ -160,7 +160,7 @@ std::vector<BridgeMessage> NdjsonFramer::feed(const std::string_view chunk)
         {
             break;
         }
-        const std::string_view line(_buffer.data() + pos, nl - pos);
+        const std::string line = _buffer.substr(pos, nl - pos);
         BridgeMessage msg;
         if (tryDecodeNdjsonLine(line, msg))
         {

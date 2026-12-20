@@ -1,3 +1,5 @@
+[:gb: English](README.md) · **:fr: Français**
+
 # IPC Foundation & Bridge unifié (`tools::design::ipc`)
 
 ## Vue d'ensemble

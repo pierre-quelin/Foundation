@@ -11,7 +11,6 @@
 
 #include "tools/design/statemachine/SmdNaming.hpp"
 #include "tools/design/statemachine/SmdParser.hpp"
-#include "tools/design/statemachine/StateMachineLimits.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -176,12 +175,6 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
     out << "    _smActiveComposites = next;\n";
     out << "}\n\n";
     return out.str();
-}
-
-[[nodiscard]] std::string mplVectorType(std::size_t count)
-{
-    (void)count;
-    return "boost::mpl::vector";
 }
 
 void appendScheduledCall(std::ostringstream& out, const std::string& indent, const std::string& call)
@@ -420,97 +413,83 @@ struct ActionAdapterKeyHash
     return GuardAdapterKey{transition.guardGroup, transition.guard, transition.on, branch};
 }
 
-[[nodiscard]] std::string smRowStructName(const std::string& prefix, const std::string& from, const std::string& evt, const std::string& to, const std::string& suffix = {})
+[[nodiscard]] std::string actionFunctorName(const std::string& actionMethod)
 {
-    return prefix + "_" + from + "_" + evt + "_" + to + suffix;
+    return "Act_" + actionMethod;
 }
 
-void emitGuardRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& from, const std::string& evtType, const std::string& to, const std::string& guardMethod)
+[[nodiscard]] std::string guardFunctorName(const std::string& guardMethod)
 {
-    out << "    struct " << name << "\n    {\n";
-    out << "        typedef ::boost::msm::g_row_tag row_type_tag;\n";
-    out << "        typedef " << from << " Source;\n";
-    out << "        typedef " << to << " Target;\n";
-    out << "        typedef " << evtType << " Evt;\n";
-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
-    out << "        static bool guard_call(FSM& fsm, " << evtType << " const& evt,\n";
-    out << "                                  SourceState&, TargetState&, AllStates&)\n";
-    out << "        {\n";
-    out << "            return static_cast<" << smStruct << "&>(fsm)." << guardMethod << "(evt);\n";
-    out << "        }\n";
-    out << "    };\n\n";
+    return "Grd_" + guardMethod;
 }
 
-void emitActionRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& from, const std::string& evtType, const std::string& to, const std::string& actionMethod)
+void emitTransitionFunctors(std::ostringstream& out,
+                            const Document& doc,
+                            const std::string& smStruct)
 {
-    out << "    struct " << name << "\n    {\n";
-    out << "        typedef ::boost::msm::a_row_tag row_type_tag;\n";
-    out << "        typedef " << from << " Source;\n";
-    out << "        typedef " << to << " Target;\n";
-    out << "        typedef " << evtType << " Evt;\n";
-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
-    out << "        static ::boost::msm::back::HandledEnum action_call(FSM& fsm, " << evtType
-        << " const& evt,\n";
-    out << "                                                         SourceState&, TargetState&, AllStates&)\n";
-    out << "        {\n";
-    out << "            static_cast<" << smStruct << "&>(fsm)." << actionMethod << "(evt);\n";
-    out << "            return ::boost::msm::back::HANDLED_TRUE;\n";
-    out << "        }\n";
-    out << "    };\n\n";
+    out << "    using None = boost::msm::front::none;\n";
+    out << "    template<class Source, class Event, class Target, class Action = None, class Guard = None>\n";
+    out << "    using Row = boost::msm::front::Row<Source, Event, Target, Action, Guard>;\n\n";
+
+    std::unordered_set<std::string> emittedActions;
+    for (const auto& action : collectTransitionActions(doc))
+    {
+        const std::string method = smActionMethodName(action.actionHandler);
+        if (!emittedActions.insert(method).second)
+        {
+            continue;
+        }
+        out << "    struct " << actionFunctorName(method) << "\n    {\n";
+        out << "        template<class Evt, class Fsm, class SourceState, class TargetState>\n";
+        out << "        void operator()(Evt const& evt, Fsm& fsm, SourceState&, TargetState&) const\n";
+        out << "        {\n";
+        out << "            static_cast<" << smStruct << "&>(fsm)." << method << "(evt);\n";
+        out << "        }\n";
+        out << "    };\n\n";
+    }
+
+    for (const auto& trigger : collectTriggerChecks(doc))
+    {
+        const std::string method = triggerCheckMethodName(trigger.event);
+        if (!emittedActions.insert(method).second)
+        {
+            continue;
+        }
+        out << "    struct " << actionFunctorName(method) << "\n    {\n";
+        out << "        template<class Evt, class Fsm, class SourceState, class TargetState>\n";
+        out << "        void operator()(Evt const& evt, Fsm& fsm, SourceState&, TargetState&) const\n";
+        out << "        {\n";
+        out << "            static_cast<" << smStruct << "&>(fsm)." << method << "(evt);\n";
+        out << "        }\n";
+        out << "    };\n\n";
+    }
+
+    std::unordered_set<std::string> emittedGuards;
+    for (const auto& adapter : collectGuardAdapters(doc))
+    {
+        const std::string method = guardAdapterMethodName(adapter);
+        if (!emittedGuards.insert(method).second)
+        {
+            continue;
+        }
+        out << "    struct " << guardFunctorName(method) << "\n    {\n";
+        out << "        template<class Evt, class Fsm, class SourceState, class TargetState>\n";
+        out << "        bool operator()(Evt const& evt, Fsm& fsm, SourceState&, TargetState&) const\n";
+        out << "        {\n";
+        out << "            return static_cast<" << smStruct << "&>(fsm)." << method << "(evt);\n";
+        out << "        }\n";
+        out << "    };\n\n";
+    }
 }
 
-void emitActionGuardRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& from, const std::string& evtType, const std::string& to, const std::string& actionMethod, const std::string& guardMethod)
+void appendTransitionRows(std::vector<std::string>& rowRefs, const Transition& tr)
 {
-    out << "    struct " << name << "\n    {\n";
-    out << "        typedef ::boost::msm::row_tag row_type_tag;\n";
-    out << "        typedef " << from << " Source;\n";
-    out << "        typedef " << to << " Target;\n";
-    out << "        typedef " << evtType << " Evt;\n";
-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
-    out << "        static ::boost::msm::back::HandledEnum action_call(FSM& fsm, " << evtType
-        << " const& evt,\n";
-    out << "                                                         SourceState&, TargetState&, AllStates&)\n";
-    out << "        {\n";
-    out << "            static_cast<" << smStruct << "&>(fsm)." << actionMethod << "(evt);\n";
-    out << "            return ::boost::msm::back::HANDLED_TRUE;\n";
-    out << "        }\n";
-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
-    out << "        static bool guard_call(FSM& fsm, " << evtType << " const& evt,\n";
-    out << "                                  SourceState&, TargetState&, AllStates&)\n";
-    out << "        {\n";
-    out << "            return static_cast<" << smStruct << "&>(fsm)." << guardMethod << "(evt);\n";
-    out << "        }\n";
-    out << "    };\n\n";
-}
-
-void emitInternalActionRowStruct(std::ostringstream& out, const std::string& smStruct, const std::string& name, const std::string& state, const std::string& evtType, const std::string& actionMethod)
-{
-    out << "    struct " << name << "\n    {\n";
-    out << "        typedef ::boost::msm::a_irow_tag row_type_tag;\n";
-    out << "        typedef " << state << " Source;\n";
-    out << "        typedef " << state << " Target;\n";
-    out << "        typedef " << evtType << " Evt;\n";
-    out << "        template<class FSM, class SourceState, class TargetState, class AllStates>\n";
-    out << "        static ::boost::msm::back::HandledEnum action_call(FSM& fsm, " << evtType
-        << " const& evt,\n";
-    out << "                                                         SourceState&, TargetState&, AllStates&)\n";
-    out << "        {\n";
-    out << "            static_cast<" << smStruct << "&>(fsm)." << actionMethod << "(evt);\n";
-    out << "            return ::boost::msm::back::HANDLED_TRUE;\n";
-    out << "        }\n";
-    out << "    };\n\n";
-}
-
-void appendTransitionRows(std::ostringstream& structOut, std::vector<std::string>& rowRefs, const Transition& tr, const std::string& smStruct)
-{
-    const std::string evt        = msmEventName(tr.on);
-    const std::string corePrefix = tr.from + ", " + evt + ", ";
+    const std::string evt = msmEventName(tr.on);
 
     if (tr.kind == TransitionKind::TriggerCheck)
     {
-        const std::string name = smRowStructName("SmAiRow", tr.from, evt, tr.from);
-        emitInternalActionRowStruct(structOut, smStruct, name, tr.from, evt, triggerCheckMethodName(tr.on));
-        rowRefs.push_back(name);
+        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", None, " +
+                          actionFunctorName(triggerCheckMethodName(tr.on)) + ">");
         return;
     }
 
@@ -518,107 +497,69 @@ void appendTransitionRows(std::ostringstream& structOut, std::vector<std::string
     {
         if (!tr.guard.empty() && !tr.elseTo.empty())
         {
-            const std::string trueName =
-                smRowStructName("SmGRow", tr.from, evt, tr.to);
-            emitGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to,
-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
-            rowRefs.push_back(trueName);
-
-            const std::string falseName =
-                smRowStructName("SmGRow", tr.from, evt, tr.elseTo, "_else");
-            emitGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
-            rowRefs.push_back(falseName);
+            const std::string trueGuard =
+                guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+            const std::string falseGuard =
+                guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
+            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", None, " + trueGuard + ">");
+            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.elseTo + ", None, " + falseGuard + ">");
             return;
         }
         if (!tr.guard.empty())
         {
-            const std::string name = smRowStructName("SmGRow", tr.from, evt, tr.to);
-            emitGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to,
-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
-            rowRefs.push_back(name);
+            const std::string trueGuard =
+                guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", None, " + trueGuard + ">");
             return;
         }
-        rowRefs.push_back("_row<" + corePrefix + tr.to + ">");
+        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ">");
         return;
     }
 
-    const std::string actionMethod = smActionMethodName(tr.actionHandler);
+    const std::string actionFunctor = actionFunctorName(smActionMethodName(tr.actionHandler));
 
     if (tr.kind == TransitionKind::Internal)
     {
-        const std::string name = smRowStructName("SmAiRow", tr.from, evt, tr.from);
-        emitInternalActionRowStruct(structOut, smStruct, name, tr.from, evt, actionMethod);
-        rowRefs.push_back(name);
+        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", None, " + actionFunctor + ">");
         return;
     }
 
     if (!tr.guard.empty() && !tr.elseTo.empty())
     {
-        const std::string trueName = smRowStructName("SmRow", tr.from, evt, tr.to);
-        emitActionGuardRowStruct(structOut, smStruct, trueName, tr.from, evt, tr.to, actionMethod,
-                                 guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
-        rowRefs.push_back(trueName);
-
-        const std::string falseName = smRowStructName(
-            tr.kind == TransitionKind::OnCheck ? "SmGRow" : "SmRow",
-            tr.from, evt, tr.elseTo, "_else");
+        const std::string trueGuard =
+            guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+        const std::string falseGuard =
+            guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
+        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", " + actionFunctor + ", " + trueGuard + ">");
         if (tr.kind == TransitionKind::OnCheck)
         {
-            emitGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
-                               guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
+            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.elseTo + ", None, " + falseGuard + ">");
         }
         else
         {
-            emitActionGuardRowStruct(structOut, smStruct, falseName, tr.from, evt, tr.elseTo,
-                                     actionMethod,
-                                     guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenFalse)));
+            rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.elseTo + ", " + actionFunctor + ", " + falseGuard + ">");
         }
-        rowRefs.push_back(falseName);
         return;
     }
     if (!tr.guard.empty())
     {
-        const std::string name = smRowStructName("SmRow", tr.from, evt, tr.to);
-        emitActionGuardRowStruct(structOut, smStruct, name, tr.from, evt, tr.to, actionMethod,
-                                 guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
-        rowRefs.push_back(name);
+        const std::string trueGuard =
+            guardFunctorName(guardAdapterMethodName(guardAdapterKey(tr, GuardBranch::WhenTrue)));
+        rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", " + actionFunctor + ", " + trueGuard + ">");
         return;
     }
 
-    const std::string name = smRowStructName("SmARow", tr.from, evt, tr.to);
-    emitActionRowStruct(structOut, smStruct, name, tr.from, evt, tr.to, actionMethod);
-    rowRefs.push_back(name);
+    rowRefs.push_back("Row<" + tr.from + ", " + evt + ", " + tr.to + ", " + actionFunctor + ">");
 }
 
-[[nodiscard]] std::vector<std::string> emitAllTransitionRows(const Document& doc,
-                                                             const std::string& smStruct)
+[[nodiscard]] std::vector<std::string> emitAllTransitionRows(const Document& doc)
 {
-    std::ostringstream structOut;
     std::vector<std::string> rows;
     for (const auto& tr : doc.transitions)
     {
-        appendTransitionRows(structOut, rows, tr, smStruct);
+        appendTransitionRows(rows, tr);
     }
     return rows;
-}
-
-void emitAllTransitionRowStructs(std::ostringstream& out, const Document& doc, const std::string& smStruct)
-{
-    std::vector<std::string> unused;
-    for (const auto& tr : doc.transitions)
-    {
-        appendTransitionRows(out, unused, tr, smStruct);
-    }
-}
-
-void validateTransitionRowCount(const Document& doc)
-{
-    const std::size_t count = emitAllTransitionRows(doc, smStructName(doc)).size();
-    if (count > MsmMaxTransitionRows)
-    {
-        throw std::runtime_error("statemachine-cpp: " + doc.machine + " exceeds transition row limit (" + std::to_string(count) + " > " + std::to_string(MsmMaxTransitionRows) + ")");
-    }
 }
 
 [[nodiscard]] std::string emitSmHeader(const Document& doc)
@@ -629,15 +570,10 @@ void validateTransitionRowCount(const Document& doc)
     std::ostringstream out;
     out << generatedBanner(doc, " (state machine header)");
     out << "#pragma once\n\n";
-    out << "#ifndef BOOST_MPL_CFG_NO_PREPROCESSED_HEADERS\n";
-    out << "#define BOOST_MPL_CFG_NO_PREPROCESSED_HEADERS\n";
-    out << "#endif\n";
-    out << "#ifndef BOOST_MPL_LIMIT_VECTOR_SIZE\n";
-    out << "#define BOOST_MPL_LIMIT_VECTOR_SIZE " << MsmMaxTransitionRows << "\n";
-    out << "#endif\n\n";
-    out << "#include <boost/msm/back/state_machine.hpp>\n";
+    out << "#include <boost/mp11.hpp>\n";
+    out << "#include <boost/msm/backmp11/state_machine.hpp>\n";
+    out << "#include <boost/msm/front/functor_row.hpp>\n";
     out << "#include <boost/msm/front/state_machine_def.hpp>\n";
-    out << "#include <boost/mpl/vector.hpp>\n";
     out << "#include <cstddef>\n\n";
     out << "namespace " << doc.ns << "\n{\n\n";
     out << "class " << doc.machine << ";\n\n";
@@ -718,13 +654,13 @@ void validateTransitionRowCount(const Document& doc)
             << msmEventName(trigger.event) << " const&);\n\n";
     }
 
-    emitAllTransitionRowStructs(out, doc, smStruct);
+    emitTransitionFunctors(out, doc, smStruct);
 
-    const auto transitionRows = emitAllTransitionRows(doc, smStruct);
+    const auto transitionRows = emitAllTransitionRows(doc);
     out << "    static constexpr std::size_t TransitionRowCount = " << transitionRows.size()
         << "u;\n\n";
     out << "    using initial_state = " << doc.initial << ";\n\n";
-    out << "    using transition_table = " << mplVectorType(transitionRows.size()) << "<\n";
+    out << "    using transition_table = boost::mp11::mp_list<\n";
     // Boost.MSM evaluates matching rows in reverse transition-table order.
     for (std::size_t i = 0; i < transitionRows.size(); ++i)
     {
@@ -736,14 +672,11 @@ void validateTransitionRowCount(const Document& doc)
         out << "\n";
     }
     out << "        >;\n";
-    out << "    static_assert(TransitionRowCount <= " << MsmMaxTransitionRows
-        << "u, \"" << doc.machine
-        << ": transition table exceeds Foundation MSM limit (see StateMachineLimits.hpp)\");\n";
     out << "};\n\n";
-    out << "class " << smType << " : public boost::msm::back::state_machine<" << smStruct << ">\n";
+    out << "class " << smType << " : public boost::msm::backmp11::state_machine<" << smStruct << ">\n";
     out << "{\n";
     out << "public:\n";
-    out << "    using Base = boost::msm::back::state_machine<" << smStruct << ">;\n";
+    out << "    using Base = boost::msm::backmp11::state_machine<" << smStruct << ">;\n";
     out << "    using Base::Base;\n";
     out << "    template<class Event>\n";
     out << "    decltype(auto) process_event(const Event& event)\n";
@@ -817,7 +750,8 @@ void validateTransitionRowCount(const Document& doc)
             out << "    owner->frontEnd().schedule([owner = owner]() { owner->"
                 << tr->actionHandler << "(); });\n";
         }
-        out << "    static_cast<" << smTypeName(doc) << "*>(this)->process_event("
+        out << "    this->resetGuardEvaluations();\n";
+        out << "    static_cast<" << smTypeName(doc) << "*>(this)->enqueue_event("
             << msmEventName(CheckEvent) << "{});\n";
         out << "}\n\n";
     }
@@ -1019,28 +953,44 @@ void validateTransitionRowCount(const Document& doc)
         }
     }
 
-    out << "\n    /** @brief Message handlers (device thread, " << handlersFile(doc.machine)
-        << "). */\n";
+    std::vector<HandlerRef> privateHandlers;
+    std::vector<HandlerRef> protectedHandlers;
+    auto classifyHandler = [&](const HandlerRef& h)
+    {
+        if (doc.virtualHandlers)
+        {
+            protectedHandlers.push_back(HandlerRef{h.handler, true, true});
+        }
+        else if (h.isVirtual)
+        {
+            protectedHandlers.push_back(h);
+        }
+        else
+        {
+            privateHandlers.push_back(h);
+        }
+    };
+
     for (const auto& state : doc.states)
     {
         for (const auto& handler : state.onEntry)
         {
-            out << "    void " << handler.handler << "();\n";
+            classifyHandler(handler);
         }
         for (const auto& handler : state.onExit)
         {
-            out << "    void " << handler.handler << "();\n";
+            classifyHandler(handler);
         }
     }
     for (const auto& composite : doc.composites)
     {
         for (const auto& handler : composite.onEntry)
         {
-            out << "    void " << handler.handler << "();\n";
+            classifyHandler(handler);
         }
         for (const auto& handler : composite.onExit)
         {
-            out << "    void " << handler.handler << "();\n";
+            classifyHandler(handler);
         }
     }
 
@@ -1055,7 +1005,27 @@ void validateTransitionRowCount(const Document& doc)
             }
         }
     }
-    if (!guards.empty())
+
+    std::unordered_set<std::string> seenActions;
+    for (const auto& tr : doc.transitions)
+    {
+        if (!tr.actionHandler.empty() && seenActions.insert(tr.actionHandler).second)
+        {
+            classifyHandler(HandlerRef{tr.actionHandler, tr.actionVirtual, tr.actionDefaultNoOp});
+        }
+    }
+
+    if (!privateHandlers.empty())
+    {
+        out << "\n    /** @brief Message handlers (device thread, " << handlersFile(doc.machine)
+            << "). */\n";
+        for (const auto& h : privateHandlers)
+        {
+            out << "    void " << h.handler << "();\n";
+        }
+    }
+
+    if (!doc.virtualHandlers && !guards.empty())
     {
         out << "\n    /** @brief Transition guards (" << handlersFile(doc.machine) << "). */\n";
         for (const auto& guard : guards)
@@ -1064,21 +1034,23 @@ void validateTransitionRowCount(const Document& doc)
         }
     }
 
-    std::unordered_set<std::string> actionHandlers;
-    for (const auto& tr : doc.transitions)
+    if (!protectedHandlers.empty() || (doc.virtualHandlers && !guards.empty()))
     {
-        if (!tr.actionHandler.empty())
+        out << "\nprotected:\n";
+        out << "    /** @brief Virtual message handlers (overridable by subclasses). */\n";
+        for (const auto& h : protectedHandlers)
         {
-            actionHandlers.insert(tr.actionHandler);
+            out << "    virtual void " << h.handler << (h.defaultNoOp ? "() {}\n" : "();\n");
         }
-    }
-    if (!actionHandlers.empty())
-    {
-        out << "\n    /** @brief Transition actions (" << handlersFile(doc.machine) << "). */\n";
-        for (const auto& action : actionHandlers)
+        if (doc.virtualHandlers && !guards.empty())
         {
-            out << "    void " << action << "();\n";
+            out << "\n    /** @brief Virtual transition guards (overridable by subclasses). */\n";
+            for (const auto& guard : guards)
+            {
+                out << "    virtual bool " << guard << "() { return false; }\n";
+            }
         }
+        out << "\nprivate:\n";
     }
 
     out << "\n    std::unique_ptr<" << smTypeName(doc) << "> _stateMachine;\n";
@@ -1177,8 +1149,6 @@ GeneratedSources StateMachineCppGenerator::emit(const Document& doc,
         throw std::runtime_error("statemachine-cpp: unsupported generator '" + doc.generator + "'");
     }
 
-    validateTransitionRowCount(doc);
-
     const std::string prefix =
         options.includePrefix.empty() ? defaultIncludePrefix(doc.ns) : options.includePrefix;
 
@@ -1187,7 +1157,7 @@ GeneratedSources StateMachineCppGenerator::emit(const Document& doc,
     files.emplace(smSourceFile(doc.machine), emitSmSource(doc, prefix));
     files.emplace(smFwdFile(doc.machine), emitSmFwd(doc));
     files.emplace(smDeclFile(doc.machine), emitSmDecl(doc));
-    if (options.writeMhSkeleton)
+    if (options.writeMhSkeleton && !doc.virtualHandlers)
     {
         files.emplace(handlersFile(doc.machine), emitMhSkeleton(doc, prefix));
     }
@@ -1218,7 +1188,7 @@ void StateMachineCppGenerator::writeFiles(const Document& doc, const GeneratorOp
 
 std::size_t StateMachineCppGenerator::countTransitionRows(const Document& doc)
 {
-    return emitAllTransitionRows(doc, smStructName(doc)).size();
+    return emitAllTransitionRows(doc).size();
 }
 
 } // namespace tools::design::statemachine::smd

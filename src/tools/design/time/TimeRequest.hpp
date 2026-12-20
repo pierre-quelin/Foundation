@@ -14,6 +14,7 @@
 #include "tools/design/scheduler/EventScheduler.hpp"
 #include "util/chrono/Delay.hpp"
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -62,16 +63,19 @@ public:
 
     [[nodiscard]] const std::string& name() const noexcept { return _name; }
 
-    [[nodiscard]] TimeRequestStatus status() const noexcept { return _status; }
+    [[nodiscard]] TimeRequestStatus status() const noexcept
+    {
+        return _status.load(std::memory_order_acquire);
+    }
 
     [[nodiscard]] bool isRunning() const noexcept
     {
-        return _status == TimeRequestStatus::Running;
+        return _status.load(std::memory_order_acquire) == TimeRequestStatus::Running;
     }
 
     [[nodiscard]] bool isSuspended() const noexcept
     {
-        return _status == TimeRequestStatus::Suspended;
+        return _status.load(std::memory_order_acquire) == TimeRequestStatus::Suspended;
     }
 
     [[nodiscard]] std::uint64_t ownerId() const noexcept { return _ownerId; }
@@ -97,9 +101,15 @@ private:
     friend class SimpleTimeManager;
     friend class TimeManagerByTimer;
 
-    void attachManager(ITimeManager* manager) noexcept { _manager = manager; }
+    void attachManager(ITimeManager* manager) noexcept
+    {
+        _manager.store(manager, std::memory_order_release);
+    }
 
-    void setStatus(TimeRequestStatus status) noexcept { _status = status; }
+    void setStatus(TimeRequestStatus status) noexcept
+    {
+        _status.store(status, std::memory_order_release);
+    }
 
     [[nodiscard]] util::chrono::Delay remaining() const noexcept { return _remaining; }
 
@@ -112,10 +122,10 @@ private:
     util::chrono::Delay _delay;
     bool _retriggerable;
     std::string _name;
-    TimeRequestStatus _status{TimeRequestStatus::Stopped};
+    std::atomic<TimeRequestStatus> _status{TimeRequestStatus::Stopped};
     util::chrono::Delay _remaining{std::chrono::nanoseconds{0}};
     std::uint64_t _ownerId{0};
-    ITimeManager* _manager{nullptr};
+    std::atomic<ITimeManager*> _manager{nullptr};
     std::function<void()> _onExpire;
 };
 

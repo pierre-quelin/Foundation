@@ -65,6 +65,7 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/ipc/topic_scheme_test.cpp
     tools/design/ipc/bridge_protocol_test.cpp
     tools/design/ipc/transport_loopback_test.cpp
+    protocol/serial/iso1745/iso1745_protocol_test.cpp
     protocol/usb/usb_aoa_transport_test.cpp
     tools/design/ipc/transport_mqtt_test.cpp
     tools/design/objkit/objkit_test.cpp
@@ -128,7 +129,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set_source_files_properties(main.cpp PROPERTIES COMPILE_OPTIONS "-Wno-cast-function-type")
 endif()
 
-if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
+if(UNIX AND NOT APPLE)
     target_link_libraries(foundation_utests PRIVATE pthread)
     if(TARGET PkgConfig::LIBUSB)
         target_link_libraries(foundation_utests PRIVATE PkgConfig::LIBUSB)
@@ -139,12 +140,13 @@ if ($ENV{BUILD_TARGET} MATCHES "linux-x86.*")
     endif()
 elseif(WIN32)
     target_link_libraries(foundation_utests PRIVATE ws2_32 secur32 crypt32 bcrypt winscard)
-    if ($ENV{BUILD_TARGET} MATCHES "msvc([0-9]+|-latest)")
-        target_compile_options(foundation_utests PRIVATE
-            $<$<CXX_COMPILER_ID:MSVC>:/std:c++17 /permissive- /Zc:__cplusplus /EHsc /W4 /Z7>
-        )
-    endif()
 endif()
+
+target_compile_options(foundation_utests PRIVATE
+    $<$<CXX_COMPILER_ID:Clang>:${_FOUNDATION_COMMON_CLANG_GCC_WARNINGS}>
+    $<$<CXX_COMPILER_ID:GNU>:${_FOUNDATION_COMMON_CLANG_GCC_WARNINGS} ${_FOUNDATION_GCC_EXTRA_WARNINGS}>
+    $<$<CXX_COMPILER_ID:MSVC>:/permissive- /Zc:__cplusplus /EHsc /W4 /Z7>
+)
 
 if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(foundation_utests PRIVATE --coverage -O0 -g)
@@ -166,9 +168,7 @@ add_test(NAME foundation_utests COMMAND foundation_utests)
 
 # Runtime libusb: MSVC → DLL installée dans dist/ via Fetchlibusb (pas de copie locale).
 # Linux / mingw : lib système (pkg-config / toolchain PATH), rien à préfixer ici.
-if(DEFINED ENV{BUILD_TARGET} AND "$ENV{BUILD_TARGET}" MATCHES "msvc([0-9]+|-latest)")
-    if(DEFINED FOUNDATION_DIST_ROOT)
-        set_tests_properties(foundation_utests PROPERTIES
-            ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${FOUNDATION_DIST_ROOT}")
-    endif()
+if(MSVC AND DEFINED FOUNDATION_DIST_ROOT)
+    set_tests_properties(foundation_utests PROPERTIES
+        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${FOUNDATION_DIST_ROOT}")
 endif()

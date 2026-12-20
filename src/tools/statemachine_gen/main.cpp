@@ -13,7 +13,6 @@
 #include "tools/design/statemachine/SmdParser.hpp"
 #include "tools/design/statemachine/SmdPilotValidator.hpp"
 #include "tools/design/statemachine/StateMachineCppGenerator.hpp"
-#include "tools/design/statemachine/StateMachineLimits.hpp"
 #include "tools/design/statemachine/StateMachinePlantUmlExporter.hpp"
 
 #include <cstddef>
@@ -122,12 +121,10 @@ int main(const int argc, char* argv[])
 
         if (reportRows)
         {
-            std::cout << doc.machine << ": transition_rows=" << rowCount
-                      << " limit=" << tools::design::statemachine::smd::MsmMaxTransitionRows
-                      << '\n';
+            std::cout << doc.machine << ": transition_rows=" << rowCount << '\n';
             if (outDir.empty() && emitPlantUmlPath.empty())
             {
-                return rowCount > tools::design::statemachine::smd::MsmMaxTransitionRows ? 2 : 0;
+                return 0;
             }
         }
 

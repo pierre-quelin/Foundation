@@ -21,6 +21,27 @@ end()
 echo ${0%/*}
 
 # ===================== Select Service =======================================
+_PRESET=""
+_ARGS=""
+while [ $# -gt 0 ] ; do
+   case "$1" in
+      "--preset")
+         shift
+         _PRESET="$1"
+         export CMAKE_PRESET="$_PRESET"
+         ;;
+      "--preset="*)
+         _PRESET="${1#--preset=}"
+         export CMAKE_PRESET="$_PRESET"
+         ;;
+      *)
+         _ARGS="$_ARGS $1"
+         ;;
+   esac
+   shift
+done
+set -- $_ARGS
+
 # Interactive
 if [ $# -eq 0 ] ; then
 {
@@ -40,11 +61,11 @@ if [ $# -eq 0 ] ; then
    echo
    echo "[0] - Quit"
    echo
-   
+
    read -p "Enter your choice: " _USRINPUT
-   
+
    case "$_USRINPUT" in
-      "0")  echo "0 -> Bye"; exit0;;
+      "0")  echo "0 -> Bye"; exit 0;;
       "1")  _FETCH=1; echo "fetch";;
       "2")  _GEN=1; echo "gen";;
       "3")  _CHECK=1; echo "check";;
@@ -70,8 +91,9 @@ else
          "coverage") _COVERAGE=1; echo "coverage";;
          "perf")     _PERF=1; echo "perf";;
          "clean")    _CLEAN=1; echo "clean";;
+         "list-presets") cmake --list-presets=all; exit $?;;
          "all")   _FETCH=1; _GEN=1; echo "all" ;;
-         *)       echo "$_USRINPUT -> Bad choice -> Bye"; end $_PAUSE;;
+         *)       echo "$a -> Bad choice -> Bye"; end $_PAUSE 1;;
       esac
    done
 }
@@ -85,7 +107,7 @@ if [ $_CLEAN -eq 1 ] ; then
    if [ -f ${0%/*}/tools/Build_Clean.sh ] ; then
    {
       ${0%/*}/tools/Build_Clean.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Clean.sh failed !"
 	      end $_PAUSE 1
       fi
@@ -100,7 +122,7 @@ if [ $_FETCH -eq 1 ] ; then
    if [ -f ${0%/*}/tools/Build_Fetch.sh ] ; then
    {
       ${0%/*}/tools/Build_Fetch.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Fetch.sh failed !"
 	      end $_PAUSE 1
       fi
@@ -108,14 +130,14 @@ if [ $_FETCH -eq 1 ] ; then
    fi
 }
 fi
- 
+
 # ===================== Gen ==================================================
 if [ $_GEN -eq 1 ] ; then
 {
    if [ -f ${0%/*}/tools/Build_Gen.sh ] ; then
    {
       ${0%/*}/tools/Build_Gen.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Gen.sh failed !"
 	      end $_PAUSE 1
       fi
@@ -130,7 +152,7 @@ if [ $_CHECK -eq 1 ] ; then
    if [ -f ${0%/*}/tools/Build_Check.sh ] ; then
    {
       ${0%/*}/tools/Build_Check.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Check.sh failed !"
          end $_PAUSE 1
       fi

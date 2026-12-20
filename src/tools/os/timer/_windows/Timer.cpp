@@ -66,29 +66,31 @@ using namespace util::chrono::literals;
     return qpcCounterToNs(counter.QuadPart, frequency);
 }
 
+[[nodiscard]] HANDLE createWaitableTimer()
+{
+#if !defined(WINVER) || (WINVER >= 0x0600)
+    HANDLE handle = CreateWaitableTimerExW(nullptr,
+                                           nullptr,
+                                           CREATE_WAITABLE_TIMER_MANUAL_RESET | CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                           TIMER_MODIFY_STATE | SYNCHRONIZE);
+    if (handle != nullptr)
+    {
+        return handle;
+    }
+#endif
+    HANDLE fallback = CreateWaitableTimerW(nullptr, TRUE, nullptr);
+    if (fallback == nullptr)
+    {
+        throw std::system_error(static_cast<int>(GetLastError()),
+                                std::generic_category(),
+                                "CreateWaitableTimer");
+    }
+    return fallback;
+}
+
 [[nodiscard]] HANDLE waitableTimerHandle()
 {
-    static thread_local const HANDLE timer = []() -> HANDLE
-    {
-#if !defined(WINVER) || (WINVER >= 0x0600)
-        HANDLE handle = CreateWaitableTimerExW(nullptr,
-                                               nullptr,
-                                               CREATE_WAITABLE_TIMER_MANUAL_RESET | CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
-                                               TIMER_MODIFY_STATE | SYNCHRONIZE);
-        if (handle != nullptr)
-        {
-            return handle;
-        }
-#endif
-        HANDLE fallback = CreateWaitableTimerW(nullptr, TRUE, nullptr);
-        if (fallback == nullptr)
-        {
-            throw std::system_error(static_cast<int>(GetLastError()),
-                                    std::generic_category(),
-                                    "CreateWaitableTimer");
-        }
-        return fallback;
-    }();
+    static thread_local const HANDLE timer = createWaitableTimer();
     return timer;
 }
 

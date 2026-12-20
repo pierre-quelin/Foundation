@@ -43,6 +43,8 @@ struct TimeRequestSpec
 struct HandlerRef
 {
     std::string handler;
+    bool isVirtual{false};
+    bool defaultNoOp{false};
 };
 
 struct Transition
@@ -57,6 +59,8 @@ struct Transition
     std::size_t guardGroup{0}; /**< Identifies one source guard expression and its else branch. */
     std::string elseTo;
     bool hasAction{false};
+    bool actionVirtual{false};
+    bool actionDefaultNoOp{false};
     std::string actionHandler;
 };
 
@@ -69,7 +73,11 @@ struct State
     bool initial{false};
     bool isComposite{false};
     bool hasEntry{false};
+    bool entryVirtual{false};
+    bool entryDefaultNoOp{false};
     bool hasExit{false};
+    bool exitVirtual{false};
+    bool exitDefaultNoOp{false};
     bool entryCheck{false}; /**< @c entry / ^check — posts @c CheckEvt after entry */
     std::vector<HandlerRef> onEntry;
     std::vector<HandlerRef> onExit;
@@ -86,6 +94,7 @@ struct Document
     std::string ns;
     std::string generator;
     bool smTrace{false};              /**< @c genopt.trace — trace globale machine (pas par état) */
+    bool virtualHandlers{false};      /**< @c genopt.virtualHandlers — protected virtual {} handlers */
     std::string stateSignal{"state"}; /**< pilot @c Signal in @c setStateId — default @c state */
     std::string initial;
     std::vector<std::string> events; /**< deduced from transition events */

@@ -5,26 +5,26 @@
     <variant>
       <name>Foundation</name>
       <id>000001</id>
-      <env>build-msvc16</env>
-      <env_version>1.0.0</env_version>
-      <build_path>C:/workspace/Foundation</build_path>
-      <build_target>msvc16-x86_64</build_target>
-    </variant>
-    <variant>
-      <name>Foundation</name>
-      <id>000002</id>
-      <env>build-mingw</env>
-      <env_version>1.0.0</env_version>
-      <build_path>C:/workspace/Foundation</build_path>
-      <build_target>mingw64</build_target>
-    </variant>
-    <variant>
-      <name>Foundation</name>
-      <id>000003</id>
       <env>build-linux</env>
       <env_version>1.0.0</env_version>
       <build_path>/home/user/workspace/Foundation</build_path>
       <build_target>linux-x86_64-trixie</build_target>
+    </variant>
+    <variant>
+      <name>Foundation</name>
+      <id>000002</id>
+      <env>build-linux</env>
+      <env_version>1.0.0</env_version>
+      <build_path>/home/user/workspace/Foundation</build_path>
+      <build_target>linux-aarch64-trixie</build_target>
+    </variant>
+    <variant>
+      <name>Foundation</name>
+      <id>000003</id>
+      <env>build-mingw</env>
+      <env_version>1.0.0</env_version>
+      <build_path>C:/workspace/Foundation</build_path>
+      <build_target>mingw64</build_target>
     </variant>
     <variant>
       <name>Foundation</name>
@@ -43,10 +43,10 @@
       <path>lib/nlohmann_json</path>
       <source type="git" artifact="tree">https://github.com/nlohmann/json.git</source>
       <build/>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
@@ -55,10 +55,10 @@
       <path>lib/spdlog</path>
       <source type="git" artifact="tree">https://github.com/gabime/spdlog.git</source>
       <build/>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
@@ -66,34 +66,34 @@
       <version>1.93.0</version>
       <path>lib/boost</path>
       <source type="https" artifact="archive">https://archives.boost.io/release/1.93.0/source/boost_1_93_0.zip</source>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
       <name>mcp2221a_hid</name>
-      <version>v0.0.2</version>
+      <version>v0.0.3</version>
       <path>lib/mcp2221a_hid</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/libmcp2221a_hid.git</source>
       <build/>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
       <name>esplora_hid</name>
-      <version>v0.0.2</version>
+      <version>v0.0.3</version>
       <path>lib/esplora_hid</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/libesplora_hid.git</source>
       <build/>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
@@ -101,10 +101,10 @@
       <version>3.55.0</version>
       <path>lib/sqlite</path>
       <source type="https" artifact="archive">https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip</source>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
@@ -113,10 +113,10 @@
       <path>lib/paho.mqtt.cpp</path>
       <source type="git" artifact="tree">https://github.com/eclipse-paho/paho.mqtt.cpp.git</source>
       <build/>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <!-- Init externals/paho.mqtt.c (v1.3.16) after the C++ clone above -->
@@ -125,10 +125,10 @@
       <version>v1.6.0</version>
       <path>lib/paho.mqtt.cpp</path>
       <source type="git-submodules" artifact="tree"/>
-      <build_target>mingw64</build_target>
-      <build_target>msvc16-x86_64</build_target>
-      <build_target>msvc-latest-x86_64</build_target>
       <build_target>linux-x86_64-trixie</build_target>
+      <build_target>linux-aarch64-trixie</build_target>
+      <build_target>mingw64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
 
   </components>

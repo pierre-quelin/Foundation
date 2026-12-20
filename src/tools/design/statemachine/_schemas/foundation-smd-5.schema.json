@@ -55,6 +55,10 @@
         "stateSignal": {
           "type": "string",
           "description": "Pilot Signal name in setStateId (default: state)"
+        },
+        "virtualHandlers": {
+          "type": "boolean",
+          "description": "Generate protected virtual handlers/guards with default no-op implementations in *_sm_decl.h and omit *_mh.cpp"
         }
       }
     },
@@ -127,7 +131,7 @@
       ]
     },
     "actionItem": {
-      "description": "^handler | ^check | method name | { ^arm | ^cancel }",
+      "description": "^handler | ^virtualHandler | ^virtual | ^check | method name | { ^arm | ^cancel }",
       "oneOf": [
         {
           "type": "string",

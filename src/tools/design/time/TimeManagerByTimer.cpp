@@ -63,14 +63,22 @@ void TimeManagerByTimer::stopWorker()
         _quit = true;
         while (!_queue.empty())
         {
-            auto* const req = _queue.top().request;
-            if (req->isRunning() || req->isSuspended())
-            {
-                req->setStatus(TimeRequestStatus::Stopped);
-            }
-            _deadlines.erase(req);
+            const auto entry = _queue.top();
             _queue.pop();
+
+            const auto genIt = _generations.find(entry.request);
+            const bool isCurrent =
+                (genIt != _generations.end() && genIt->second == entry.generation);
+            if (isCurrent && _deadlines.erase(entry.request) > 0)
+            {
+                if (entry.request->isRunning() || entry.request->isSuspended())
+                {
+                    entry.request->setStatus(TimeRequestStatus::Stopped);
+                }
+            }
         }
+        _deadlines.clear();
+        _generations.clear();
     }
     _cv.notify_all();
     join();
@@ -215,6 +223,7 @@ void TimeManagerByTimer::expireRequest(TimeRequest& request)
         return;
     }
 
+    std::lock_guard lock(_mutex);
     _deadlines.erase(&request);
     request.setStatus(TimeRequestStatus::Stopped);
 }
@@ -259,13 +268,13 @@ void TimeManagerByTimer::body()
 
             _queue.pop();
 
-            if (!entry.request->isRunning())
+            const auto genIt = _generations.find(entry.request);
+            if (genIt == _generations.end() || genIt->second != entry.generation)
             {
                 continue;
             }
 
-            const auto genIt = _generations.find(entry.request);
-            if (genIt == _generations.end() || genIt->second != entry.generation)
+            if (!entry.request->isRunning())
             {
                 continue;
             }

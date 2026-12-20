@@ -147,8 +147,10 @@ void TcpLoggerHub::stop()
 
     _listener.shutdownBoth();
     _commandListener.shutdownBoth();
+#ifdef _WIN32
     _listener.close();
     _commandListener.close();
+#endif
 
     std::vector<std::shared_ptr<Session>> sessions;
     {
@@ -175,6 +177,11 @@ void TcpLoggerHub::stop()
         _commandAcceptThread.reset();
     }
 
+#ifndef _WIN32
+    _listener.close();
+    _commandListener.close();
+#endif
+
     for (const auto& session : sessions)
     {
         if (session && session->thread)
@@ -184,6 +191,7 @@ void TcpLoggerHub::stop()
         }
         if (session)
         {
+            std::lock_guard<std::mutex> lock(session->writeMutex);
             session->socket.close();
         }
     }

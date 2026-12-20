@@ -10,7 +10,7 @@ Commands:
   clean             Remove fetched component trees (https/git/fs/…) under <path>
 
 fetch always refreshes: existing dest trees/files are removed then re-fetched.
-Use Build.bat gen (not fetch) when dependencies must stay untouched.
+Use Build.ps1 gen (not fetch) when dependencies must stay untouched.
 
 Examples:
   python tools/Dependencies.py -d Description.xml validate
@@ -180,6 +180,10 @@ def emit_resolve(variant: ET.Element, shell: str) -> None:
             # Escape for cmd SET
             safe = value.replace("%", "%%")
             print(f"SET {key}={safe}")
+    elif shell == "powershell":
+        for key, value in pairs:
+            safe = value.replace("'", "''")
+            print(f"$env:{key} = '{safe}'")
     else:
         for key, value in pairs:
             safe = value.replace("'", "'\"'\"'")
@@ -717,7 +721,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--shell",
-        choices=("bat", "sh"),
+        choices=("bat", "sh", "powershell"),
         default="sh",
         help="Shell syntax for resolve/gen output",
     )
@@ -726,7 +730,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Override BUILD_TARGET for resolve/fetch/list",
     )
-    # Internal only — not part of Build.bat UI; hidden from --help.
+    # Internal only — not part of Build.ps1 UI; hidden from --help.
     p.add_argument(
         "--no-recurse",
         action="store_true",

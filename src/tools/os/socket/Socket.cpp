@@ -135,9 +135,8 @@ Socket::Socket(Handle handle) :
 }
 
 Socket::Socket(Socket&& other) noexcept :
-    _handle(other._handle)
+    _handle(other._handle.exchange(Invalid, std::memory_order_acq_rel))
 {
-    other._handle = Invalid;
 }
 
 Socket& Socket::operator=(Socket&& other) noexcept
@@ -145,8 +144,7 @@ Socket& Socket::operator=(Socket&& other) noexcept
     if (this != &other)
     {
         close();
-        _handle       = other._handle;
-        other._handle = Invalid;
+        _handle.store(other._handle.exchange(Invalid, std::memory_order_acq_rel), std::memory_order_release);
     }
     return *this;
 }
@@ -158,10 +156,11 @@ Socket::~Socket()
 
 bool Socket::valid() const
 {
+    const Handle h = rawHandle();
 #if defined(_WIN32)
-    return _handle != Invalid;
+    return h != Invalid;
 #else
-    return _handle >= 0;
+    return h >= 0;
 #endif
 }
 
@@ -176,7 +175,7 @@ bool Socket::sendAll(const char* data, std::size_t size) const
     {
         return false;
     }
-    return sendNative(toNative(_handle), data, size);
+    return sendNative(toNative(rawHandle()), data, size);
 }
 
 int Socket::recv(void* buffer, std::size_t size) const
@@ -187,9 +186,9 @@ int Socket::recv(void* buffer, std::size_t size) const
     }
 #if defined(_WIN32)
     const int received =
-        ::recv(toNative(_handle), static_cast<char*>(buffer), static_cast<int>(size), 0);
+        ::recv(toNative(rawHandle()), static_cast<char*>(buffer), static_cast<int>(size), 0);
 #else
-    const ssize_t received = ::recv(toNative(_handle), buffer, size, 0);
+    const ssize_t received = ::recv(toNative(rawHandle()), buffer, size, 0);
 #endif
     if (received == 0)
     {
@@ -204,13 +203,16 @@ int Socket::recv(void* buffer, std::size_t size) const
 
 void Socket::close()
 {
-    if (valid())
+    const Handle h = _handle.exchange(Invalid, std::memory_order_acq_rel);
+#if defined(_WIN32)
+    if (h != Invalid)
+#else
+    if (h >= 0)
+#endif
     {
-        platformClose(toNative(_handle));
-        _handle = Invalid;
+        platformClose(toNative(h));
     }
 }
-
 int Socket::lastError()
 {
     return platformLastError();
@@ -248,7 +250,7 @@ TcpSocket TcpSocket::accept() const
         return TcpSocket{};
     }
 
-    const native_socket_t client = ::accept(toNative(_handle), nullptr, nullptr);
+    const native_socket_t client = ::accept(toNative(rawHandle()), nullptr, nullptr);
     if (client == InvalidNative)
     {
         return TcpSocket{};
@@ -260,7 +262,7 @@ void TcpSocket::shutdownBoth()
 {
     if (valid())
     {
-        platformShutdown(toNative(_handle));
+        platformShutdown(toNative(rawHandle()));
     }
 }
 
@@ -314,9 +316,9 @@ int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std:
     }
 
 #if defined(_WIN32)
-    const int sent = ::sendto(toNative(_handle), data, static_cast<int>(size), 0, reinterpret_cast<sockaddr*>(&address), sizeof(address));
+    const int sent = ::sendto(toNative(rawHandle()), data, static_cast<int>(size), 0, reinterpret_cast<sockaddr*>(&address), sizeof(address));
 #else
-    const ssize_t sent = ::sendto(toNative(_handle), data, size, 0, reinterpret_cast<sockaddr*>(&address), sizeof(address));
+    const ssize_t sent = ::sendto(toNative(rawHandle()), data, size, 0, reinterpret_cast<sockaddr*>(&address), sizeof(address));
 #endif
     if (sent < 0)
     {
@@ -336,11 +338,11 @@ int UdpSocket::recvFrom(void* buffer, std::size_t size, char* hostOut, std::size
 #if defined(_WIN32)
     int fromLen = static_cast<int>(sizeof(from));
     const int received =
-        ::recvfrom(toNative(_handle), static_cast<char*>(buffer), static_cast<int>(size), 0, reinterpret_cast<sockaddr*>(&from), &fromLen);
+        ::recvfrom(toNative(rawHandle()), static_cast<char*>(buffer), static_cast<int>(size), 0, reinterpret_cast<sockaddr*>(&from), &fromLen);
 #else
     socklen_t fromLen = sizeof(from);
     const ssize_t received =
-        ::recvfrom(toNative(_handle), buffer, size, 0, reinterpret_cast<sockaddr*>(&from), &fromLen);
+        ::recvfrom(toNative(rawHandle()), buffer, size, 0, reinterpret_cast<sockaddr*>(&from), &fromLen);
 #endif
     if (received < 0)
     {

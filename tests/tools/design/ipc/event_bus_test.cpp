@@ -71,17 +71,19 @@ BOOST_AUTO_TEST_CASE(event_bus_publish_subscribe)
     env.drain();
 
     std::atomic<int> hits{0};
+    std::string seenSrcPlatform;
     std::string seen;
     (void)env.busB.subscribe("Board.Device", "tick", [&](const EventId& id, const std::string& payload)
                              {
-                                 BOOST_CHECK_EQUAL(id.srcPlatform, "MachineA");
-                                 seen = payload;
-                                 hits.fetch_add(1); });
+                                 seenSrcPlatform = id.srcPlatform;
+                                 seen            = payload;
+                                 hits.fetch_add(1, std::memory_order_release); });
 
     env.busA.publish("Board.Device", "tick", "hello");
     env.drain();
 
-    BOOST_CHECK_EQUAL(hits.load(), 1);
+    BOOST_CHECK_EQUAL(hits.load(std::memory_order_acquire), 1);
+    BOOST_CHECK_EQUAL(seenSrcPlatform, "MachineA");
     BOOST_CHECK_EQUAL(seen, "hello");
 }
 

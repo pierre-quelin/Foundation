@@ -47,7 +47,7 @@ protected:
 private:
     void joinImpl();
     void ensureJoined();
-    int mapPosixPriority(int posixPriority) const;
+    static int mapPosixPriority(int posixPriority);
     void completeRun();
     void runEntry();
     static unsigned long entryPoint(void* arg);

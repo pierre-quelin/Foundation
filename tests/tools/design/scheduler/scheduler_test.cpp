@@ -165,3 +165,44 @@ BOOST_AUTO_TEST_CASE(scheduler_quit_stops_accepting_or_drains)
     evt.join();
     BOOST_CHECK_THROW(evt.schedule([&]() { ++count; }), std::logic_error);
 }
+
+BOOST_AUTO_TEST_CASE(scheduler_is_current_thread)
+{
+    EventScheduler evt(16, "CurThreadTest");
+    BOOST_CHECK(!evt.isCurrentThread());
+
+    evt.start();
+    BOOST_CHECK(!evt.isCurrentThread());
+
+    bool insideWorker = false;
+    evt.schedule([&]() { insideWorker = evt.isCurrentThread(); });
+    BOOST_REQUIRE(evt.synchronise());
+    BOOST_CHECK(insideWorker);
+
+    evt.quit();
+    evt.join();
+    BOOST_CHECK(!evt.isCurrentThread());
+}
+
+BOOST_AUTO_TEST_CASE(scheduler_invoke_external_and_reentrant)
+{
+    EventScheduler evt(16, "InvokeTest");
+    evt.start();
+
+    bool voidRan = false;
+    evt.invoke([&]() { voidRan = true; });
+    BOOST_CHECK(voidRan);
+
+    const int answer = evt.invoke([&]() -> int
+                                  {
+                                      BOOST_CHECK(evt.isCurrentThread());
+                                      return 42;
+                                  });
+    BOOST_CHECK_EQUAL(answer, 42);
+
+    const int nested = evt.invoke([&]() -> int
+                                  { return evt.invoke([]() -> int { return 99; }); });
+    BOOST_CHECK_EQUAL(nested, 99);
+
+    BOOST_CHECK_THROW(evt.invoke([]() { throw std::runtime_error("boom"); }), std::runtime_error);
+}

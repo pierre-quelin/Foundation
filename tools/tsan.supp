@@ -1,0 +1,4 @@
+# GCC libstdc++.so.6 on Debian is not built with -fsanitize=thread; internal
+# string / exception refcount operations inside libstdc++ report false-positive
+# races when accessed across std::condition_variable / std::future boundaries.
+called_from_lib:libstdc++.so.6

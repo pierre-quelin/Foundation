@@ -38,7 +38,7 @@ marqués **Documentation** pointent vers une documentation propre au package.
       - [Documentation](src/tools/design/factory/_docs/README.fr.md)
     - [`tools/design/db`](src/tools/design/db/) — abstractions de base de données et de migration
       - [Documentation](src/tools/design/db/_docs/README.fr.md)
-    - [`tools/design/ipc`](src/tools/design/ipc/) — bus d'événements et transports de communication
+    - [`tools/design/ipc`](src/tools/design/ipc/) — bus d'événements, transports de communication et ponts réseau TLS
     - [`tools/design/objkit`](src/tools/design/objkit/) — services partagés des objets
       - [Documentation](src/tools/design/objkit/_docs/README.fr.md)
     - [`tools/design/scheduler`](src/tools/design/scheduler/) — ordonnancement et événements différés
@@ -54,10 +54,15 @@ marqués **Documentation** pointent vers une documentation propre au package.
     - [`tools/os/thread`](src/tools/os/thread/) — threads et affinité CPU
     - [`tools/os/timer`](src/tools/os/timer/) — temporisateurs et horloges pilotées
     - [`tools/os/serport`](src/tools/os/serport/) — abstraction du port série et pont EventBus
+    - [`tools/os/smartcard`](src/tools/os/smartcard/) — abstraction des lecteurs de cartes à puce (PC/SC) et protocole CCID
+      - [Documentation](src/tools/os/smartcard/_docs/README.fr.md)
     - [`tools/os/socket`](src/tools/os/socket/) — sockets TCP et UDP
   - **Protocoles**
     - [`protocol/i2c`](src/protocol/i2c/) — prise en charge du protocole I2C
-    - [`protocol/usb`](src/protocol/usb/) — prise en charge du protocole USB
+    - [`protocol/serial`](src/protocol/serial/) — prise en charge des protocoles série
+      - [`iso1745`](src/protocol/serial/iso1745/) — protocole de trames série ISO 1745
+        - [Documentation](src/protocol/serial/iso1745/_docs/README.fr.md)
+    - [`protocol/usb`](src/protocol/usb/) — prise en charge du protocole USB et du transport AOA
   - **Abstraction matérielle**
     - [`io/adc`](src/io/adc/) — entrées analogiques
     - [`io/board`](src/io/board/) — interfaces de cartes
@@ -70,7 +75,7 @@ marqués **Documentation** pointent vers une documentation propre au package.
   - **Pilotes**
     - [`driver/board`](src/driver/board/) — implémentations de cartes
       - [`EsploraBoard`](src/driver/board/_EsploraBoard/)
-        - [Documentation](src/driver/board/_EsploraBoard/README.md)
+        - [Documentation](src/driver/board/_EsploraBoard/README.fr.md)
     - [`driver/chip`](src/driver/chip/) — implémentations des composants
   - **Outils de développement**
     - [`tools/statemachine_gen`](src/tools/statemachine_gen/) — générateur de code de machines à états

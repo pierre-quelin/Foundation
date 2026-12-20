@@ -1,3 +1,5 @@
+**:gb: English** · [:fr: Français](README.fr.md)
+
 # EsploraBoard
 
 Stub [`IBoard`](../../io/board/IBoard.h) for the retired [Arduino Esplora](https://docs.arduino.cc/retired/boards/arduino-esplora/).

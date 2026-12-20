@@ -7,9 +7,9 @@
 #   - Debian stable : `apt install clang-format`  → clang-format-19
 #   - Windows MinGW (MSYS2 ucrt64, toolchain Foundation) :
 #       pacman -S mingw-w64-ucrt-x86_64-clang
-#       PATH : C:/msys64/ucrt64/bin  (déjà préfixé par tools/Build_Gen.bat en mingw64)
+#       PATH : C:/msys64/ucrt64/bin  (déjà préfixé par Build.ps1 -Preset mingw64-release)
 #       binaire : clang-format.exe (ex. 22.x sur ucrt64 actuel — options ≥19 OK)
-#       helper : tools\ClangFormat.bat  (dry-run) / tools\ClangFormat.bat -i  (écrit)
+#       helper : tools\ClangFormat.ps1  (dry-run) / tools\ClangFormat.ps1 -InPlace  (écrit)
 # compile_commands.json : activé par défaut (CMAKE_EXPORT_COMPILE_COMMANDS) sous Make/Ninja/MinGW.
 # Ne pas utiliser le LLVM embarqué VS2019 (clang 12) : options invalides
 #   (SortIncludes: CaseSensitive, LineEnding, ReferenceAlignment, …).

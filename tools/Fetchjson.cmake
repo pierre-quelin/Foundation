@@ -2,7 +2,7 @@
 
 set(_JSON_ROOT "${FOUNDATION_SRC_ROOT}/lib/nlohmann_json")
 if(NOT EXISTS "${_JSON_ROOT}/CMakeLists.txt")
-    message(FATAL_ERROR "lib/nlohmann_json missing — run Build.bat fetch")
+    message(FATAL_ERROR "lib/nlohmann_json missing — run Build.ps1 fetch")
 endif()
 
 if(NOT TARGET nlohmann_json::nlohmann_json)
