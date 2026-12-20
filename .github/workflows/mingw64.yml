@@ -47,6 +47,7 @@ jobs:
             doxygen:p
             graphviz:p
             libusb:p
+            python-xmlschema:p
 
       - name: Export MSYS2 root path
         shell: pwsh
