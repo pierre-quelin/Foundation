@@ -700,6 +700,14 @@ struct LanBridgeTransport::Impl
             if (::bind(ls, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0 ||
                 ::listen(ls, 4) != 0)
             {
+                {
+                    std::lock_guard<std::mutex> lock(ioMutex);
+                    if (listenSock == ls)
+                    {
+                        listenSock = INVALID_SOCKET;
+                    }
+                }
+                ::closesocket(ls);
                 setState(LinkState::Offline);
                 return;
             }
