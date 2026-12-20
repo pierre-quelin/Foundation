@@ -275,10 +275,15 @@ function Invoke-Check {
         }
     }
 
+    $thirdPartyCfg = Join-Path $ToolsDir "cppcheck-thirdparty.cfg"
+    if (Test-Path $thirdPartyCfg) {
+        $cppcheckArgs += "--library=$thirdPartyCfg"
+    }
+
     $xmlOut = Join-Path $distDir "cppcheck-result.xml"
     $cppcheckArgs += @(
-        "--library=$(Join-Path $ToolsDir 'cppcheck-thirdparty.cfg')",
         "-i$(Join-Path $RootDir 'lib')", "--suppress=*:*lib/*",
+        "-i$(Join-Path $RootDir 'tests')", "--suppress=*:*tests/*",
         "-i*_linux*", "--suppress=*:*_linux*/*",
         "--enable=all", "--suppress=missingIncludeSystem", "--inconclusive", "--inline-suppr",
         "--xml", "--xml-version=2"

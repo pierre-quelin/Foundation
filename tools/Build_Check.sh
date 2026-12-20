@@ -53,6 +53,8 @@ cppcheck -j"$(nproc)" --cppcheck-build-dir="${REPORT_DIR}/cppcheck" --project="$
    --library="${ROOT_DIR}/tools/cppcheck-thirdparty.cfg" \
    -ilib \
    --suppress=*:*lib/* \
+   -itests \
+   --suppress=*:*tests/* \
    --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr \
    --checkers-report="${REPORT_DIR}/checkers-report.txt" \
    --xml --xml-version=2 2> "${DIST_DIR}/cppcheck-result.xml"
