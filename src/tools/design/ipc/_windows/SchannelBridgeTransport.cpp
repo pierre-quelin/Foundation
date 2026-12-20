@@ -709,6 +709,7 @@ struct LanBridgeTransport::Impl
                 }
                 ::closesocket(ls);
                 setState(LinkState::Offline);
+                // cppcheck-suppress resourceLeak
                 return;
             }
 

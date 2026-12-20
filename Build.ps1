@@ -263,7 +263,17 @@ function Invoke-Check {
         }
     } else {
         $vcxproj = Join-Path $binDir "foundation.vcxproj"
-        $cppcheckArgs += @("--project=$vcxproj", "--project-configuration=$cfg|x64", "-DNOGDI", "-DWIN32_LEAN_AND_MEAN")
+        # Cppcheck's built-in windows.cfg defines ERROR and Win32 parity constants unconditionally, colliding with C++ scoped enums.
+        $cppcheckArgs += @(
+            "--project=$vcxproj",
+            "--project-configuration=$cfg|x64",
+            "-UERROR",
+            "-UPARITY_NONE",
+            "-UPARITY_ODD",
+            "-UPARITY_EVEN",
+            "-UPARITY_MARK",
+            "-UPARITY_SPACE"
+        )
         if ($cppcheckCfgDir) {
             $cppcheckArgs += @(
                 "--library=$(Join-Path $cppcheckCfgDir 'std.cfg')",
