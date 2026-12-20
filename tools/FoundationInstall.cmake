@@ -1,4 +1,5 @@
-# Install public Foundation headers into dist/include (flat layout from add_inc / PKG_INCPATH).
+# Install public Foundation headers into dist/include (flat layout from add_inc / PKG_INCPATH)
+# and bundle license / third-party compliance files into dist/.
 
 function(foundation_install_public_headers)
     if(NOT DEFINED FOUNDATION_DIST_ROOT)
@@ -24,5 +25,18 @@ function(foundation_install_public_headers)
             set(_dest "${FOUNDATION_DIST_ROOT}/include")
         endif()
         install(FILES "${_src}" DESTINATION "${_dest}")
+    endforeach()
+
+    # Bundle LGPL-3.0 / GPL-3.0, MIT schema license, and third-party notices in dist/
+    set(_legal_files
+        "${CMAKE_SOURCE_DIR}/LICENSE"
+        "${CMAKE_SOURCE_DIR}/COPYING.GPL3"
+        "${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
+        "${CMAKE_SOURCE_DIR}/src/tools/design/statemachine/_schemas/LICENSE-MIT"
+    )
+    foreach(_legal IN LISTS _legal_files)
+        if(EXISTS "${_legal}")
+            install(FILES "${_legal}" DESTINATION "${FOUNDATION_DIST_ROOT}")
+        endif()
     endforeach()
 endfunction()
