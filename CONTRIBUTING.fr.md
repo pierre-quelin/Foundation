@@ -4,6 +4,10 @@
 
 Merci pour votre intérêt à contribuer à **Foundation** ! Merci de suivre ces règles afin que chaque évolution s'intègre proprement sous Linux (x86_64 / ARM64) et Windows (MSVC / MinGW64).
 
+## Accord de licence contributeur (CLA)
+
+En soumettant une Pull Request, vous acceptez les termes de l'[Accord de licence contributeur (CLA)](CLA.md), autorisant le mainteneur à distribuer votre contribution sous licence **LGPL-3.0** ainsi que sous des **conditions de licence commerciale alternatives**.
+
 ## Prérequis
 
 - **Compilateur C++20 :** Clang 19+ (référence sous Linux et Windows MinGW64 UCRT64), GCC 14+, ou MSVC (Visual Studio 2022/2026).
