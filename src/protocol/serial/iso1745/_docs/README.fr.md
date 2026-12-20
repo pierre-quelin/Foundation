@@ -1,3 +1,5 @@
+[:gb: English](README.md) · **:fr: Français**
+
 # Encapsulation série ISO/IEC 1745 (`protocol::serial::iso1745`)
 
 - **`Iso1745Framing`** (`Iso1745Framing.hpp`) : encodeur et décodeur incrémental sans état implémentant l'encapsulation **ISO/IEC 1745** (*Basic Mode Control Procedures*) avec transparence `DLE` (*byte-stuffing*) et segmentation multi-blocs `ETX`/`ETB`.

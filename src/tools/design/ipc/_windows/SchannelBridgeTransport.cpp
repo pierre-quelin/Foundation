@@ -746,6 +746,14 @@ struct LanBridgeTransport::Impl
                 FreeCredentialsHandle(&cred);
                 ::closesocket(cs);
             }
+            {
+                std::lock_guard<std::mutex> lock(ioMutex);
+                if (listenSock == ls)
+                {
+                    listenSock = INVALID_SOCKET;
+                    ::closesocket(ls);
+                }
+            }
         }
         else
         {

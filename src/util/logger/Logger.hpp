@@ -193,6 +193,12 @@ private:
     template <typename... Args>
     static void dispatch(const std::shared_ptr<spdlog::logger>& logger, LogLevel level, const std::string& fmt, Args&&... args)
     {
+// Windows headers and Cppcheck's windows.cfg define ERROR as 0, which breaks LogLevel::ERROR.
+#ifdef ERROR
+#pragma push_macro("ERROR")
+#undef ERROR
+#define FOUNDATION_RESTORE_ERROR_MACRO
+#endif
         switch (level)
         {
             case LogLevel::TRACE:
@@ -218,6 +224,10 @@ private:
                 break;
         }
     }
+#ifdef FOUNDATION_RESTORE_ERROR_MACRO
+#pragma pop_macro("ERROR")
+#undef FOUNDATION_RESTORE_ERROR_MACRO
+#endif
 
     /**
      * @brief Maps LogService::LogLevel to spdlog's level enum.
