@@ -277,7 +277,7 @@ struct LanBridgeTransport::Impl
         return false;
     }
 
-    bool handshakeServer(const SOCKET clientSock, CredHandle& cred, CtxtHandle& ctx, bool& hasCtx)
+    bool handshakeServer(const SOCKET clientSock, CredHandle& cred, CtxtHandle& ctx, bool& hasCtx) const
     {
         SCHANNEL_CRED scCred{};
         scCred.dwVersion               = SCHANNEL_CRED_VERSION;

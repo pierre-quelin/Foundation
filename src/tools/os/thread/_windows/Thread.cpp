@@ -285,7 +285,7 @@ void Thread::ensureJoined()
     }
 }
 
-int Thread::mapPosixPriority(int posixPriority) const
+int Thread::mapPosixPriority(int posixPriority)
 {
     if (posixPriority <= 10)
     {
