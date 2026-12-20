@@ -236,7 +236,7 @@ jobs:
         run: |
           cmake --preset linux-aarch64-release \
             -DSTATEMACHINE_GEN_EXECUTABLE="$PWD/build/linux-gcc-release/src/tools/statemachine_gen/statemachine_gen"
-          cmake --build --preset linux-aarch64-release --target foundation statemachine_gen --parallel "$(nproc)"
+          cmake --build --preset linux-aarch64-release --parallel "$(nproc)"
           cmake --install build/linux-aarch64-release
       - name: Publish ARM64 artifact
         if: success()
