@@ -38,7 +38,7 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
       - [Documentation](src/tools/design/factory/_docs/README.md)
     - [`tools/design/db`](src/tools/design/db/) — database and migration abstractions
       - [Documentation](src/tools/design/db/_docs/README.md)
-    - [`tools/design/ipc`](src/tools/design/ipc/) — event bus and communication transports
+    - [`tools/design/ipc`](src/tools/design/ipc/) — event bus, communication transports, and TLS LAN bridges
     - [`tools/design/objkit`](src/tools/design/objkit/) — shared object services
       - [Documentation](src/tools/design/objkit/_docs/README.md)
     - [`tools/design/scheduler`](src/tools/design/scheduler/) — scheduling and delayed events
@@ -54,10 +54,15 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
     - [`tools/os/thread`](src/tools/os/thread/) — threads and CPU affinity
     - [`tools/os/timer`](src/tools/os/timer/) — timers and driven timing
     - [`tools/os/serport`](src/tools/os/serport/) — serial-port abstraction and EventBus bridge
+    - [`tools/os/smartcard`](src/tools/os/smartcard/) — smart-card reader abstraction (PC/SC) and CCID protocol
+      - [Documentation](src/tools/os/smartcard/_docs/README.md)
     - [`tools/os/socket`](src/tools/os/socket/) — TCP and UDP sockets
   - **Protocols**
     - [`protocol/i2c`](src/protocol/i2c/) — I2C protocol support
-    - [`protocol/usb`](src/protocol/usb/) — USB protocol support
+    - [`protocol/serial`](src/protocol/serial/) — serial protocol support
+      - [`iso1745`](src/protocol/serial/iso1745/) — ISO 1745 serial framing protocol
+        - [Documentation](src/protocol/serial/iso1745/_docs/README.md)
+    - [`protocol/usb`](src/protocol/usb/) — USB protocol and AOA transport support
   - **Hardware abstraction**
     - [`io/adc`](src/io/adc/) — analog inputs
     - [`io/board`](src/io/board/) — board interfaces
