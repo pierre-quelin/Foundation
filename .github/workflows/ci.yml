@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: pierre-quelin/.github/.github/workflows/cpp-ci.yml@main
+    with:
+      project-name: Foundation
+      enable-arm64: true
+      enable-sanitizers: true
+      enable-perf: true
+      enable-coverage: true
