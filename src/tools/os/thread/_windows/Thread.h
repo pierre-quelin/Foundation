@@ -34,7 +34,7 @@ public:
     ~Thread() override;
 
     void setName(std::string_view name) override;
-    void setSchedPolicy(SchedPolicy policy) override;
+    void setSchedulingPolicy(SchedulingPolicy policy) override;
     void setPriority(int posixPriority) override;
     void setAffinity(const CpuAffinity& affinity) override;
     void start() override;
@@ -54,7 +54,7 @@ private:
 
     std::function<void()> _fn;
     std::string _name;
-    SchedPolicy _policy{SchedPolicy::Other};
+    SchedulingPolicy _policy{SchedulingPolicy::Other};
     int _posixPriority{0};
     CpuAffinity _affinity{CpuAffinity::any()};
     void* _handle{nullptr}; ///< Win32 HANDLE (stored as void* to keep windows.h out of the header)

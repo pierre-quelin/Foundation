@@ -20,7 +20,7 @@ namespace tools::os::sync
  * @brief Mutex for real-time threads (priority inheritance on Linux).
  *
  * Use to protect shared data accessed by pthread threads with fixed priorities
- * (tools::os::thread::SchedPolicy). Priority inheritance raises the priority of
+ * (tools::os::thread::SchedulingPolicy). Priority inheritance raises the priority of
  * the thread holding the lock while a higher-priority thread is blocked, which
  * limits priority inversion.
  *
@@ -31,7 +31,7 @@ namespace tools::os::sync
  * threads (see sync_test rtmutex_priority_inheritance_limits_inversion).
  *
  * **Non-RT targets:** On Windows, RTMutex is std::mutex (mutual exclusion only).
- * On Linux with SchedPolicy::Other (default) or without SCHED_FIFO privileges,
+ * On Linux with SchedulingPolicy::Other (default) or without SCHED_FIFO privileges,
  * RTMutex remains a valid non-recursive mutex; priority inheritance has no
  * practical effect under SCHED_OTHER. Prefer SemM for general shared state.
  */

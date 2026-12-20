@@ -11,8 +11,6 @@
  */
 #pragma once
 
-#include "tools/os/thread/IThread.h"
-
 namespace tools::os::thread
 {
 
@@ -30,7 +28,7 @@ enum class ThreadPriority
 /**
  * @brief Portable scheduling policy intention (Linux-first).
  *
- * Maps to @ref SchedPolicy. Under Windows, RoundRobin/Fifo may fall back to Other.
+ * Under Windows, RoundRobin/Fifo may fall back to Other.
  */
 enum class SchedulingPolicy
 {
@@ -38,20 +36,6 @@ enum class SchedulingPolicy
     RoundRobin,
     Fifo
 };
-
-[[nodiscard]] inline SchedPolicy toSchedPolicy(SchedulingPolicy policy) noexcept
-{
-    switch (policy)
-    {
-        case SchedulingPolicy::Fifo:
-            return SchedPolicy::Fifo;
-        case SchedulingPolicy::RoundRobin:
-            return SchedPolicy::RoundRobin;
-        case SchedulingPolicy::Other:
-        default:
-            return SchedPolicy::Other;
-    }
-}
 
 /** @brief Maps @p priority to the POSIX-style scale used by @ref Thread::setPriority. */
 [[nodiscard]] inline int toPosixPriority(ThreadPriority priority) noexcept

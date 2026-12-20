@@ -26,15 +26,15 @@ namespace tools::os::thread
 namespace
 {
 
-int toPosixPolicy(SchedPolicy policy)
+int toPosixPolicy(SchedulingPolicy policy)
 {
     switch (policy)
     {
-        case SchedPolicy::Fifo:
+        case SchedulingPolicy::Fifo:
             return SCHED_FIFO;
-        case SchedPolicy::RoundRobin:
+        case SchedulingPolicy::RoundRobin:
             return SCHED_RR;
-        case SchedPolicy::Other:
+        case SchedulingPolicy::Other:
         default:
             return SCHED_OTHER;
     }
@@ -96,11 +96,11 @@ void Thread::setName(std::string_view name)
     _name.assign(name);
 }
 
-void Thread::setSchedPolicy(SchedPolicy policy)
+void Thread::setSchedulingPolicy(SchedulingPolicy policy)
 {
     if (_started.load())
     {
-        throw std::logic_error("tools::os::thread::Thread::setSchedPolicy after start()");
+        throw std::logic_error("tools::os::thread::Thread::setSchedulingPolicy after start()");
     }
     _policy = policy;
 }
