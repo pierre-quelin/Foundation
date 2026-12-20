@@ -272,7 +272,8 @@ function Invoke-Check {
             "-UPARITY_ODD",
             "-UPARITY_EVEN",
             "-UPARITY_MARK",
-            "-UPARITY_SPACE"
+            "-UPARITY_SPACE",
+            "-DINVALID_SOCKET=(~0)"
         )
         if ($cppcheckCfgDir) {
             $cppcheckArgs += @(
