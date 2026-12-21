@@ -29,8 +29,10 @@ namespace socket
 namespace
 {
 
+#if defined(_WIN32)
 std::mutex g_runtimeMutex;
 std::atomic<int> g_runtimeUsers{0};
+#endif
 
 } // namespace
 

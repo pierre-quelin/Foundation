@@ -120,6 +120,16 @@
       }
     },
     {
+      "name": "linux-clang-coverage",
+      "displayName": "Linux Clang Coverage",
+      "description": "Debian/Linux Clang Debug build with LLVM source-based coverage instrumentation",
+      "inherits": "linux-clang-debug",
+      "binaryDir": "${sourceDir}/build-cov",
+      "cacheVariables": {
+        "ENABLE_COVERAGE": "ON"
+      }
+    },
+    {
       "name": "linux-clang-release",
       "displayName": "Linux Clang Release",
       "description": "Debian/Linux Clang Release build with unit tests",

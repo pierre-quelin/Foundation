@@ -148,9 +148,14 @@ target_compile_options(foundation_utests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/permissive- /Zc:__cplusplus /EHsc /W4 /Z7>
 )
 
-if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(foundation_utests PRIVATE --coverage -O0 -g)
-    target_link_options(foundation_utests PRIVATE --coverage)
+if(ENABLE_COVERAGE)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        target_compile_options(foundation_utests PRIVATE -fprofile-instr-generate -fcoverage-mapping -O0 -g)
+        target_link_options(foundation_utests PRIVATE -fprofile-instr-generate -fcoverage-mapping)
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(foundation_utests PRIVATE --coverage -O0 -g)
+        target_link_options(foundation_utests PRIVATE --coverage)
+    endif()
 endif()
 
 option(ENABLE_BENCHMARK "Build Callgrind performance benchmark target" OFF)
