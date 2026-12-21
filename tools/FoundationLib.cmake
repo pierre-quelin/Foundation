@@ -1,7 +1,3 @@
-#
-# Static libfoundation target and application link (Phase 2.9).
-#
-
 option(FOUNDATION_WHOLE_ARCHIVE
        "Link the entire libfoundation archive (all factory registrars)"
        OFF)
@@ -12,10 +8,12 @@ function(foundation_add_static_library)
     endif()
 
     add_library(foundation STATIC ${ALL_SRCS})
+    add_library(Foundation::foundation ALIAS foundation)
 
     target_include_directories(foundation PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_BINARY_DIR};${CMAKE_BINARY_DIR}/include>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR};${CMAKE_CURRENT_BINARY_DIR}/include>
         $<INSTALL_INTERFACE:include>
+        $<INSTALL_INTERFACE:include/third_party>
     )
 
     if(WIN32)
@@ -24,15 +22,19 @@ function(foundation_add_static_library)
 endfunction()
 
 function(foundation_link_application app_target)
+    set(_target foundation)
+    if(TARGET Foundation::foundation AND NOT TARGET foundation)
+        set(_target Foundation::foundation)
+    endif()
     if(FOUNDATION_WHOLE_ARCHIVE)
         if(MSVC)
             target_link_libraries(${app_target} PRIVATE
-                "$<LINK_LIBRARY:WHOLE_ARCHIVE,foundation>")
+                "$<LINK_LIBRARY:WHOLE_ARCHIVE,${_target}>")
         else()
             target_link_libraries(${app_target} PRIVATE
-                -Wl,--whole-archive foundation -Wl,--no-whole-archive)
+                -Wl,--whole-archive ${_target} -Wl,--no-whole-archive)
         endif()
     else()
-        target_link_libraries(${app_target} PRIVATE foundation)
+        target_link_libraries(${app_target} PRIVATE ${_target})
     endif()
 endfunction()

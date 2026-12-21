@@ -19,4 +19,5 @@ if(WIN32)
 endif()
 
 install(TARGETS statemachine_gen
-        RUNTIME DESTINATION ${FOUNDATION_DIST_ROOT}/tools)
+        EXPORT FoundationTargets
+        RUNTIME DESTINATION tools)

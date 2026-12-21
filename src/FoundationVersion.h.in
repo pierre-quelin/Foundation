@@ -1,0 +1,14 @@
+#pragma once
+
+#define FOUNDATION_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define FOUNDATION_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define FOUNDATION_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define FOUNDATION_VERSION_STRING "@PROJECT_VERSION@"
+
+namespace foundation
+{
+[[nodiscard]] constexpr const char* version() noexcept
+{
+    return FOUNDATION_VERSION_STRING;
+}
+} // namespace foundation

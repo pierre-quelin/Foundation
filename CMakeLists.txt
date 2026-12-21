@@ -13,9 +13,17 @@ if(NOT _FOUNDATION_IS_ROOT)
     set(BUILD_TESTING OFF CACHE BOOL "Build unit tests" FORCE)
 endif()
 
-project(foundation VERSION 1.0.0)
+project(Foundation VERSION 0.0.5 LANGUAGES C CXX)
 
 include(${FOUNDATION_SRC_ROOT}/tools/FoundationDist.cmake)
+
+if(_FOUNDATION_IS_ROOT AND (
+    CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT
+    OR CMAKE_INSTALL_PREFIX STREQUAL "/usr/local"
+    OR CMAKE_INSTALL_PREFIX MATCHES "^[A-Za-z]:/Program Files"
+))
+    set(CMAKE_INSTALL_PREFIX "${FOUNDATION_DIST_ROOT}" CACHE PATH "Install prefix" FORCE)
+endif()
 
 # Générateurs mono-config (Ninja, Make, MinGW Makefiles) : sans CMAKE_BUILD_TYPE, le cache peut rester en Release (-O3 -NDEBUG).
 if(NOT CMAKE_CONFIGURATION_TYPES)
@@ -82,6 +90,12 @@ endif()
 include(tools/FoundationLib.cmake)
 foundation_add_static_library()
 
+configure_file(
+    "${FOUNDATION_SRC_ROOT}/src/FoundationVersion.h.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/include/FoundationVersion.h"
+    @ONLY
+)
+
 ################################################################################
 # Compiler warnings & platform definitions
 ################################################################################
@@ -126,17 +140,23 @@ endif()
 ################################################################################
 # Dependencies & system libraries
 ################################################################################
+target_compile_definitions(foundation PUBLIC BOOST_ALL_NO_LIB)
+
 target_link_libraries(foundation PUBLIC
-    spdlog::spdlog
-    nlohmann_json::nlohmann_json
-    Boost::signals2
-    FoundationBoostMsm
-    libmcp2221a_hid
-    libesplora_hid
+    $<BUILD_INTERFACE:spdlog::spdlog>
+    $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>
+    $<BUILD_INTERFACE:Boost::signals2>
+    $<BUILD_INTERFACE:FoundationBoostMsm>
     sqlite3
-    ${_FOUNDATION_PAHO_TARGET}
 )
 
+target_link_libraries(foundation PRIVATE
+    $<BUILD_INTERFACE:libmcp2221a_hid>
+    $<BUILD_INTERFACE:libesplora_hid>
+    $<BUILD_INTERFACE:${_FOUNDATION_PAHO_TARGET}>
+)
+
+set(FOUNDATION_HAS_OPENSSL OFF)
 if(UNIX AND NOT APPLE)
     target_link_libraries(foundation PUBLIC c rt pthread)
     find_package(PkgConfig QUIET)
@@ -148,6 +168,7 @@ if(UNIX AND NOT APPLE)
     endif()
     find_package(OpenSSL QUIET)
     if(OpenSSL_FOUND)
+        set(FOUNDATION_HAS_OPENSSL ON)
         target_compile_definitions(foundation PUBLIC FOUNDATION_HAS_SYSTEM_OPENSSL=1)
         target_link_libraries(foundation PUBLIC OpenSSL::SSL OpenSSL::Crypto)
     endif()
@@ -155,18 +176,56 @@ elseif(WIN32)
     target_link_libraries(foundation PUBLIC ws2_32 secur32 crypt32 bcrypt winscard)
 endif()
 
-install(TARGETS foundation
-        ARCHIVE DESTINATION ${FOUNDATION_DIST_ROOT}/lib)
+if(_FOUNDATION_IS_ROOT)
+    install(TARGETS foundation sqlite3
+            EXPORT FoundationTargets
+            ARCHIVE DESTINATION lib)
 
-include(${FOUNDATION_SRC_ROOT}/tools/FoundationInstall.cmake)
-foundation_install_public_headers()
+    # Install bundled third-party static libraries needed when linking foundation
+    foreach(_bundled_target IN ITEMS
+        libmcp2221a_hid
+        libesplora_hid
+        paho-mqttpp3-static
+        paho-mqtt3as-static
+        paho-mqtt3a-static
+    )
+        if(TARGET ${_bundled_target})
+            install(FILES $<TARGET_FILE:${_bundled_target}> DESTINATION lib OPTIONAL)
+        endif()
+    endforeach()
 
-# mcp2221 may still install headers when built from an older lib tag; drop them from Foundation dist.
-install(CODE "
-if(EXISTS \"${FOUNDATION_DIST_ROOT}/include/mcp2221a\")
-  file(REMOVE_RECURSE \"${FOUNDATION_DIST_ROOT}/include/mcp2221a\")
+    include(CMakePackageConfigHelpers)
+    configure_package_config_file(
+        "${FOUNDATION_SRC_ROOT}/tools/FoundationConfig.cmake.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/FoundationConfig.cmake"
+        INSTALL_DESTINATION lib/cmake/Foundation
+    )
+    write_basic_package_version_file(
+        "${CMAKE_CURRENT_BINARY_DIR}/FoundationConfigVersion.cmake"
+        VERSION ${PROJECT_VERSION}
+        COMPATIBILITY SameMajorVersion
+    )
+
+    install(EXPORT FoundationTargets
+            FILE FoundationTargets.cmake
+            NAMESPACE Foundation::
+            DESTINATION lib/cmake/Foundation)
+
+    install(FILES
+            "${CMAKE_CURRENT_BINARY_DIR}/FoundationConfig.cmake"
+            "${CMAKE_CURRENT_BINARY_DIR}/FoundationConfigVersion.cmake"
+            DESTINATION lib/cmake/Foundation)
+
+    include(${FOUNDATION_SRC_ROOT}/tools/FoundationInstall.cmake)
+    foundation_install_public_headers()
+
+    # mcp2221 may still install headers when built from an older lib tag; drop them from Foundation dist.
+    install(CODE "
+    if(EXISTS \"\${CMAKE_INSTALL_PREFIX}/include/mcp2221a\")
+      file(REMOVE_RECURSE \"\${CMAKE_INSTALL_PREFIX}/include/mcp2221a\")
+    endif()
+    ")
 endif()
-")
 
 ################################################################################
 # Unit tests & coverage
