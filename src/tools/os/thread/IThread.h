@@ -12,6 +12,7 @@
 #pragma once
 
 #include "tools/os/thread/CpuAffinity.hpp"
+#include "tools/os/thread/ThreadPolicy.hpp"
 #include "util/chrono/Delay.hpp"
 
 #include <string>
@@ -19,14 +20,6 @@
 
 namespace tools::os::thread
 {
-
-/** @brief POSIX-style scheduling policy. */
-enum class SchedPolicy
-{
-    Other,
-    Fifo,
-    RoundRobin
-};
 
 /**
  * @brief Abstract thread — start/join lifecycle.
@@ -48,7 +41,7 @@ public:
     virtual void setName(std::string_view name) = 0;
 
     /** @brief Set scheduling policy (effective before start()). */
-    virtual void setSchedPolicy(SchedPolicy policy) = 0;
+    virtual void setSchedulingPolicy(SchedulingPolicy policy) = 0;
 
     /** @brief Set POSIX priority (effective before start()). */
     virtual void setPriority(int posixPriority) = 0;

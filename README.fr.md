@@ -92,3 +92,5 @@ Ce projet est distribué sous la **GNU Lesser General Public License v3.0** (LGP
 Pour consulter le texte complet de la licence, voir : https://www.gnu.org/licenses/lgpl-3.0.txt
 
 Exception : src/tools/design/statemachine/_schemas/foundation-smd-X.schema.json est sous licence MIT. Voir _schemas/LICENSE-MIT. Tous les autres fichiers restent sous LGPL-3.0.
+
+Une licence commerciale alternative (par exemple pour une liaison statique sans obligation de relinking LGPL-3.0) est disponible sur demande auprès du titulaire des droits d'auteur. Les contributions sont acceptées selon les termes de l'[Accord de licence contributeur (CLA)](CLA.md).

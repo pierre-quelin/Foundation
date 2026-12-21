@@ -1,26 +1,26 @@
 ---
-# Foundation — clang-tidy (nommage + checks légers)
+# Foundation — clang-tidy (naming + light checks)
 #
-# Version d'options : LLVM/Clang **19** (même famille que Debian stable / trixie).
+# Option version: LLVM/Clang **19** (same family as Debian stable / trixie).
 #
-# Installer l'outil :
-#   - Debian stable : `apt install clang-tidy`  → clang-tidy-19
-#   - Windows MinGW (MSYS2 ucrt64) :
+# Install the tool:
+#   - Debian stable: `apt install clang-tidy`  → clang-tidy-19
+#   - Windows MinGW (MSYS2 ucrt64):
 #       pacman -S mingw-w64-ucrt-x86_64-clang-tools-extra
-#       PATH = C:/msys64/ucrt64/bin  (déjà préfixé par Build.ps1 -Preset mingw64-release)
-#       binaire : clang-tidy.exe (ex. 22.x — options ≥19 OK)
+#       PATH = C:/msys64/ucrt64/bin  (same as Build_Gen.ps1 -Preset mingw64-release)
+#       binary: clang-tidy.exe (e.g. 22.x — options ≥19 OK)
 #
-# Complète .clang-format : le formatage ne couvre pas les conventions d'identifiants.
-# Ordre des #include : clang-format (SortIncludes + IncludeCategories).
+# Complements .clang-format: formatting does not cover identifier conventions.
+# Include ordering: clang-format (SortIncludes + IncludeCategories).
 #
-# Cible alignée sur le code dominant actuel :
-#   - Classes / enums / enum constants : CamelCase (State::Off, ThreadPriority::Normal)
-#   - Fonctions / méthodes / params / variables : camelBack
-#   - Membres privés/protégés : _camelBack
-#   - Constantes file-scope / static constexpr « nommées » : CamelCase (KindReq, SramSyncRetries)
-# Dette / cas par cas (ne pas bulk-rename sans revue) :
-#   - certains constexpr locaux en camelBack (maxDepth, prefix, switches)
-#   - fichiers dont l'ordre d'includes diverge (ex. ObjKit.cpp, Delay.hpp après STL)
+# Target aligned with the dominant codebase:
+#   - Classes / enums / enum constants: CamelCase (State::Off, ThreadPriority::Normal)
+#   - Functions / methods / params / variables: camelBack
+#   - Private / protected members: _camelBack
+#   - File-scope / static constexpr named constants: CamelCase (KindReq, SramSyncRetries)
+# Debt / case by case (do not bulk-rename without review):
+#   - some local constexpr values remain camelBack (maxDepth, prefix, switches)
+#   - files whose include order diverges (e.g. ObjKit.cpp, Delay.hpp after STL)
 
 Checks: >
   -readability-identifier-naming,

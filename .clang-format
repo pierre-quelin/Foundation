@@ -1,35 +1,35 @@
 ---
 # Foundation — clang-format
 #
-# Version d'options : LLVM/Clang **19** (même famille que Debian stable / trixie).
+# Option version: LLVM/Clang **19** (same family as Debian stable / trixie).
 #
-# Installer l'outil :
-#   - Debian stable : `apt install clang-format`  → clang-format-19
-#   - Windows MinGW (MSYS2 ucrt64, toolchain Foundation) :
+# Install the tool:
+#   - Debian stable: `apt install clang-format`  → clang-format-19
+#   - Windows MinGW (MSYS2 ucrt64, Foundation toolchain):
 #       pacman -S mingw-w64-ucrt-x86_64-clang
-#       PATH : C:/msys64/ucrt64/bin  (déjà préfixé par Build.ps1 -Preset mingw64-release)
-#       binaire : clang-format.exe (ex. 22.x sur ucrt64 actuel — options ≥19 OK)
-#       helper : tools\ClangFormat.ps1  (dry-run) / tools\ClangFormat.ps1 -InPlace  (écrit)
-# compile_commands.json : activé par défaut (CMAKE_EXPORT_COMPILE_COMMANDS) sous Make/Ninja/MinGW.
-# Ne pas utiliser le LLVM embarqué VS2019 (clang 12) : options invalides
+#       PATH : C:/msys64/ucrt64/bin (already prefixed by tools/Build_Gen.ps1 Preset mingw64-release)
+#       binary: clang-format.exe (e.g. 22.x on current ucrt64 — options ≥19 OK)
+#       helper: tools\ClangFormat.ps1  (dry-run) / tools\ClangFormat.ps1 -InPlace (writes)
+# compile_commands.json: enabled by default (CMAKE_EXPORT_COMPILE_COMMANDS) under Make/Ninja/MinGW.
+# Do not use the LLVM bundle shipped with VS2019 (clang 12): invalid options
 #   (SortIncludes: CaseSensitive, LineEnding, ReferenceAlignment, …).
 #
-# Conventions de nommage (non appliquées ici — voir .clang-tidy) :
-#   - Constantes / constexpr « nommées » : PascalCase (SramSyncRetries, KindReq)
-#   - Locaux / paramètres : camelCase (maxDepth, switches — dette partielle, cas par cas)
-#   - Membres : préfixe _ + camelCase (_root, _mutex)
-#   - Pas de préfixe k
+# Naming conventions (not enforced here — see .clang-tidy):
+#   - Named constants / constexpr: PascalCase (SramSyncRetries, KindReq)
+#   - Local variables / parameters: camelCase (maxDepth, switches — partial debt, case by case)
+#   - Members: prefix _ + camelCase (_root, _mutex)
+#   - No k prefix
 #
-# Ordre des #include (SortIncludes + IncludeCategories) :
-#   0. Header « main » du .cpp (IncludeIsMainRegex — hors catégories)
-#   1. Headers locaux du même dossier ("Foo.h", sans '/')
-#   2. Headers projet Foundation ("tools/...", "driver/...", …)
-#   3. Libs fetch / siblings + tierces (mcp2221a, esplora, boost, spdlog, nlohmann, sqlite3, libusb)
-#   4. STL / système (<atomic>, <memory>, …)
-# Les "..." projet restent avant la STL : chaque header projet doit être autonome.
+# Include ordering (SortIncludes + IncludeCategories):
+#   0. Main header of the .cpp (IncludeIsMainRegex — outside categories)
+#   1. Same-folder local headers ("Foo.h", without '/')
+#   2. Foundation project headers ("tools/...", "driver/...", …)
+#   3. Fetch / sibling / third-party libraries (mcp2221a, esplora, boost, spdlog, nlohmann, sqlite3, libusb)
+#   4. STL / system headers (<atomic>, <memory>, …)
+# Project "..." headers stay before STL: every project header must be self-contained.
 #
-# Style observé dans le code actuel : Allman, C++17, 4 espaces, pointeurs à gauche,
-# ColumnLimit 0, init-list après ':'.
+# Style observed in the current code: Allman, C++17, 4 spaces, left pointers,
+# ColumnLimit 0, init-list after ':'.
 
 Language: Cpp
 Standard: c++17
@@ -119,5 +119,5 @@ SpacesInContainerLiterals: true
 TabWidth: 4
 UseTab: Never
 
-# Sources Windows (CRLF). Sur Debian CI, clang-format-19 respecte LineEnding.
+# Windows sources (CRLF). On Debian CI, clang-format-19 honors LineEnding.
 LineEnding: CRLF

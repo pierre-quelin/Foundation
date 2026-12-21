@@ -121,11 +121,11 @@ void Thread::setName(std::string_view name)
     _name.assign(name);
 }
 
-void Thread::setSchedPolicy(SchedPolicy policy)
+void Thread::setSchedulingPolicy(SchedulingPolicy policy)
 {
     if (_started.load())
     {
-        throw std::logic_error("tools::os::thread::Thread::setSchedPolicy after start()");
+        throw std::logic_error("tools::os::thread::Thread::setSchedulingPolicy after start()");
     }
     _policy = policy;
     (void)_policy;

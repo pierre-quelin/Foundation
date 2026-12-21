@@ -153,7 +153,7 @@ namespace
     try
     {
         Thread probe([]() {}, "rt_probe");
-        probe.setSchedPolicy(SchedPolicy::Fifo);
+        probe.setSchedulingPolicy(SchedulingPolicy::Fifo);
         probe.setPriority(sched_get_priority_min(SCHED_FIFO));
         probe.start();
         probe.join();
@@ -197,7 +197,7 @@ BOOST_AUTO_TEST_CASE(rtmutex_non_rt_mutual_exclusion)
         counter.store(1);
         Thread::sleep_for(50_ms); },
                   "rt_other_holder");
-    holder.setSchedPolicy(SchedPolicy::Other);
+    holder.setSchedulingPolicy(SchedulingPolicy::Other);
 
     Thread contender([&]()
                      {
@@ -209,7 +209,7 @@ BOOST_AUTO_TEST_CASE(rtmutex_non_rt_mutual_exclusion)
         std::lock_guard<RTMutex> lock(mutex);
         counter.store(2); },
                      "rt_other_contender");
-    contender.setSchedPolicy(SchedPolicy::Other);
+    contender.setSchedulingPolicy(SchedulingPolicy::Other);
 
     holder.start();
     contender.start();
@@ -243,7 +243,7 @@ BOOST_AUTO_TEST_CASE(rtmutex_priority_inheritance_limits_inversion)
         lowHolding.store(true, std::memory_order_release);
         Thread::sleep_for(80_ms); },
                "rt_low");
-    low.setSchedPolicy(SchedPolicy::Fifo);
+    low.setSchedulingPolicy(SchedulingPolicy::Fifo);
     low.setPriority(lowPrio);
 
     Thread high([&]()
@@ -259,7 +259,7 @@ BOOST_AUTO_TEST_CASE(rtmutex_priority_inheritance_limits_inversion)
         highWaitNs.store(
             std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count()); },
                 "rt_high");
-    high.setSchedPolicy(SchedPolicy::Fifo);
+    high.setSchedulingPolicy(SchedulingPolicy::Fifo);
     high.setPriority(highPrio);
 
     Thread medium([&]()
@@ -270,7 +270,7 @@ BOOST_AUTO_TEST_CASE(rtmutex_priority_inheritance_limits_inversion)
         }
         spinFor(std::chrono::milliseconds{150}); },
                   "rt_medium");
-    medium.setSchedPolicy(SchedPolicy::Fifo);
+    medium.setSchedulingPolicy(SchedulingPolicy::Fifo);
     medium.setPriority(mediumPrio);
 
     low.start();

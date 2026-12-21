@@ -146,7 +146,7 @@ void SchedulerService::ensurePool()
     {
         const std::string name = truncateName(_namePrefix + "-" + std::to_string(i));
         auto evt               = std::make_shared<EventScheduler>(_maxPending, name);
-        evt->setSchedPolicy(tools::os::thread::SchedPolicy::Other);
+        evt->setSchedulingPolicy(tools::os::thread::SchedulingPolicy::Other);
         evt->setPriority(tools::os::thread::toPosixPriority(tools::os::thread::ThreadPriority::Normal));
         if (!_poolAffinity.isAny())
         {
@@ -180,7 +180,6 @@ std::shared_ptr<EventScheduler> SchedulerService::acquireExclusive(
 {
     using tools::os::thread::SchedulingPolicy;
     using tools::os::thread::toPosixPriority;
-    using tools::os::thread::toSchedPolicy;
 
 #if defined(_WIN32)
     if (policy == SchedulingPolicy::RoundRobin || policy == SchedulingPolicy::Fifo)
@@ -199,7 +198,7 @@ std::shared_ptr<EventScheduler> SchedulerService::acquireExclusive(
     name = truncateName(std::move(name));
 
     auto evt = std::make_shared<EventScheduler>(maxPending, name);
-    evt->setSchedPolicy(toSchedPolicy(policy));
+    evt->setSchedulingPolicy(policy);
     evt->setPriority(toPosixPriority(priority));
     if (!affinity.isAny())
     {
