@@ -1,0 +1,44 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+if(UNIX AND NOT APPLE)
+    find_dependency(Threads)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(LIBUSB QUIET IMPORTED_TARGET libusb-1.0)
+    endif()
+    if(@FOUNDATION_HAS_OPENSSL@)
+        find_dependency(OpenSSL)
+    endif()
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/FoundationTargets.cmake")
+
+# Attach bundled third-party static archives installed alongside libfoundation
+set(_foundation_lib_dir "${PACKAGE_PREFIX_DIR}/lib")
+foreach(_bundled_lib IN ITEMS
+    paho-mqttpp3-static
+    paho-mqtt3as-static
+    paho-mqtt3a-static
+    mcp2221a_hid
+    esplora_hid
+)
+    find_library(_found_${_bundled_lib}
+        NAMES ${_bundled_lib} lib${_bundled_lib}
+        PATHS "${_foundation_lib_dir}"
+        NO_DEFAULT_PATH
+    )
+    if(_found_${_bundled_lib})
+        set_property(TARGET Foundation::foundation APPEND PROPERTY
+            INTERFACE_LINK_LIBRARIES "${_found_${_bundled_lib}}"
+        )
+    endif()
+    unset(_found_${_bundled_lib} CACHE)
+endforeach()
+
+if(NOT TARGET foundation)
+    add_library(foundation ALIAS Foundation::foundation)
+endif()
+
+check_required_components(Foundation)

@@ -1,11 +1,4 @@
-# Install public Foundation headers into dist/include (flat layout from add_inc / PKG_INCPATH)
-# and bundle license / third-party compliance files into dist/.
-
 function(foundation_install_public_headers)
-    if(NOT DEFINED FOUNDATION_DIST_ROOT)
-        message(FATAL_ERROR "foundation_install_public_headers: FOUNDATION_DIST_ROOT not set")
-    endif()
-
     get_property(_rels GLOBAL PROPERTY FOUNDATION_PUBLIC_HEADER_RELPATHS)
     get_property(_srcs GLOBAL PROPERTY FOUNDATION_PUBLIC_HEADER_SOURCES)
     if(NOT _rels)
@@ -20,23 +13,43 @@ function(foundation_install_public_headers)
         list(GET _srcs ${i} _src)
         get_filename_component(_dir "${_rel}" DIRECTORY)
         if(_dir)
-            set(_dest "${FOUNDATION_DIST_ROOT}/include/${_dir}")
+            set(_dest "include/${_dir}")
         else()
-            set(_dest "${FOUNDATION_DIST_ROOT}/include")
+            set(_dest "include")
         endif()
         install(FILES "${_src}" DESTINATION "${_dest}")
     endforeach()
 
-    # Bundle LGPL-3.0 / GPL-3.0, MIT schema license, and third-party notices in dist/
+    # Generated FoundationVersion.h
+    if(EXISTS "${CMAKE_CURRENT_BINARY_DIR}/include/FoundationVersion.h")
+        install(FILES "${CMAKE_CURRENT_BINARY_DIR}/include/FoundationVersion.h"
+                DESTINATION "include")
+    endif()
+
+    # Self-contained header-only third-party headers needed by Foundation public API
+    if(EXISTS "${_JSON_ROOT}/include/nlohmann")
+        install(DIRECTORY "${_JSON_ROOT}/include/nlohmann"
+                DESTINATION "include/third_party")
+    endif()
+    if(EXISTS "${_SPDLOG_ROOT}/include/spdlog")
+        install(DIRECTORY "${_SPDLOG_ROOT}/include/spdlog"
+                DESTINATION "include/third_party")
+    endif()
+    if(EXISTS "${BOOST_ROOT}/boost")
+        install(DIRECTORY "${BOOST_ROOT}/boost"
+                DESTINATION "include/third_party")
+    endif()
+
+    # Bundle LGPL-3.0 / GPL-3.0, MIT schema license, and third-party notices
     set(_legal_files
-        "${CMAKE_SOURCE_DIR}/LICENSE"
-        "${CMAKE_SOURCE_DIR}/COPYING.GPL3"
-        "${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
-        "${CMAKE_SOURCE_DIR}/src/tools/design/statemachine/_schemas/LICENSE-MIT"
+        "${FOUNDATION_SRC_ROOT}/LICENSE"
+        "${FOUNDATION_SRC_ROOT}/COPYING.GPL3"
+        "${FOUNDATION_SRC_ROOT}/THIRD_PARTY_NOTICES.md"
+        "${FOUNDATION_SRC_ROOT}/src/tools/design/statemachine/_schemas/LICENSE-MIT"
     )
     foreach(_legal IN LISTS _legal_files)
         if(EXISTS "${_legal}")
-            install(FILES "${_legal}" DESTINATION "${FOUNDATION_DIST_ROOT}")
+            install(FILES "${_legal}" DESTINATION ".")
         endif()
     endforeach()
 endfunction()
