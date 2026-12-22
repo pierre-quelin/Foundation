@@ -82,3 +82,22 @@ if command -v python3 >/dev/null 2>&1 && [ -f "${ROOT_DIR}/tools/CppcheckSummary
       --xml "${DIST_DIR}/cppcheck-result.xml" \
       --root "${ROOT_DIR}" || exit 1
 fi
+
+_RUN_CLANG_TIDY=$(command -v run-clang-tidy || ls /usr/bin/run-clang-tidy-[0-9]* 2>/dev/null | sort -V | tail -n1)
+if [ -n "${_RUN_CLANG_TIDY}" ] ; then
+   "${_RUN_CLANG_TIDY}" \
+      -p "${BUILD_DIR}" \
+      -j"$(nproc)" \
+      -quiet \
+      "^${ROOT_DIR}/src/" \
+      > "${REPORT_DIR}/clang-tidy.txt" 2>&1
+   _TIDY_RC=$?
+   cat "${REPORT_DIR}/clang-tidy.txt"
+   if [ ${_TIDY_RC} -ne 0 ] ; then
+      echo "[ERROR] clang-tidy reported issues (see ${REPORT_DIR}/clang-tidy.txt)" >&2
+      exit 1
+   fi
+   echo "clang-tidy passed cleanly (report: ${REPORT_DIR}/clang-tidy.txt)"
+else
+   echo "[WARN] run-clang-tidy not found in PATH; skipping clang-tidy" >&2
+fi

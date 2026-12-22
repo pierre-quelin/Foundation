@@ -227,6 +227,16 @@ if(_FOUNDATION_IS_ROOT)
     ")
 endif()
 
+option(ENABLE_FUZZING "Build libFuzzer targets (Clang only)" OFF)
+if(ENABLE_FUZZING)
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        message(FATAL_ERROR "ENABLE_FUZZING requires Clang")
+    endif()
+    target_compile_options(foundation PRIVATE -fsanitize=fuzzer-no-link,address,undefined -fno-omit-frame-pointer)
+    target_link_options(foundation PRIVATE -fsanitize=fuzzer-no-link,address,undefined)
+    add_subdirectory(tests/fuzz)
+endif()
+
 ################################################################################
 # Unit tests & coverage
 ################################################################################
