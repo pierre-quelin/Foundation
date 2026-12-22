@@ -384,7 +384,7 @@
       "name": "linux-clang-release",
       "displayName": "Package Linux Clang Release",
       "configurePreset": "linux-clang-release",
-      "generators": ["TGZ"]
+      "generators": ["TGZ", "DEB"]
     },
     {
       "name": "linux-aarch64-release",
