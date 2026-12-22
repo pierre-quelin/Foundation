@@ -252,3 +252,63 @@ if(BUILD_TESTING)
     enable_testing()
     add_subdirectory(tests)
 endif()
+
+################################################################################
+# Release packaging (CPack)
+################################################################################
+if(_FOUNDATION_IS_ROOT)
+    if(EXISTS "${FOUNDATION_SRC_ROOT}/LICENSE")
+        install(FILES "${FOUNDATION_SRC_ROOT}/LICENSE"
+            DESTINATION "."
+            COMPONENT runtime
+        )
+    endif()
+
+    file(GLOB _foundation_smd_schemas
+        "${FOUNDATION_SRC_ROOT}/src/tools/design/statemachine/_schemas/foundation-smd-*.schema.json"
+    )
+    if(EXISTS "${FOUNDATION_SRC_ROOT}/src/tools/design/statemachine/_schemas/LICENSE-MIT")
+        list(APPEND _foundation_smd_schemas
+            "${FOUNDATION_SRC_ROOT}/src/tools/design/statemachine/_schemas/LICENSE-MIT"
+        )
+    endif()
+    if(_foundation_smd_schemas)
+        install(FILES ${_foundation_smd_schemas}
+            DESTINATION share/Foundation/schemas
+        )
+    endif()
+
+    set(_foundation_pkg_target "$ENV{BUILD_TARGET}")
+    if(DEFINED FOUNDATION_DIST_TARGET AND NOT FOUNDATION_DIST_TARGET STREQUAL "")
+        set(_foundation_pkg_target "${FOUNDATION_DIST_TARGET}")
+    endif()
+    if(_foundation_pkg_target STREQUAL "")
+        string(TOLOWER "${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}" _foundation_pkg_target)
+    endif()
+
+    set(CPACK_PACKAGE_NAME "${PROJECT_NAME}")
+    set(CPACK_PACKAGE_VENDOR "pierre-quelin")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Foundation C++ framework")
+    set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}-${_foundation_pkg_target}")
+    set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+
+    if(EXISTS "${FOUNDATION_SRC_ROOT}/LICENSE")
+        set(CPACK_RESOURCE_FILE_LICENSE "${FOUNDATION_SRC_ROOT}/LICENSE")
+    endif()
+
+    if(WIN32)
+        set(CPACK_GENERATOR "ZIP")
+    else()
+        set(CPACK_GENERATOR "TGZ;DEB")
+        set(CPACK_THREADS 0)
+        set(CPACK_DEBIAN_PACKAGE_MAINTAINER "pierre-quelin")
+        set(CPACK_DEBIAN_PACKAGE_SECTION "libdevel")
+        set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+        set(CPACK_DEBIAN_COMPRESSION_TYPE "xz")
+        set(CPACK_DEBIAN_COMPRESSION_LEVEL 9)
+        set(CPACK_DEBIAN_FILE_NAME "DEB-DEFAULT")
+    endif()
+
+    include(CPack)
+endif()
