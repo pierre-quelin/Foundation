@@ -163,6 +163,9 @@ void TcpLoggerHub::stop()
         {
             std::lock_guard<std::mutex> lock(session->writeMutex);
             session->socket.shutdownBoth();
+#ifdef _WIN32
+            session->socket.close();
+#endif
         }
     }
 

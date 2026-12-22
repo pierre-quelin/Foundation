@@ -101,6 +101,40 @@ add_executable(foundation_utests
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "" FILES ${FOUNDATION_UTEST_SRCS})
 
+if(WIN32)
+    add_custom_command(TARGET foundation_utests POST_BUILD
+        COMMAND "$<$<BOOL:$<TARGET_RUNTIME_DLLS:foundation_utests>>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_RUNTIME_DLLS:foundation_utests>;$<TARGET_FILE_DIR:foundation_utests>>"
+        COMMAND_EXPAND_LISTS
+        VERBATIM
+    )
+endif()
+
+if(MSVC AND (CMAKE_CXX_FLAGS MATCHES "/fsanitize=address" OR CMAKE_C_FLAGS MATCHES "/fsanitize=address"))
+    get_filename_component(_msvc_bin_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    set(_asan_dll "${_msvc_bin_dir}/clang_rt.asan_dynamic-x86_64.dll")
+    if(EXISTS "${_asan_dll}")
+        add_custom_command(TARGET foundation_utests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${_asan_dll}"
+                $<TARGET_FILE_DIR:foundation_utests>
+            VERBATIM
+        )
+    endif()
+endif()
+
+if(WIN32 AND DEFINED OPENSSL_INCLUDE_DIR)
+    get_filename_component(_openssl_root "${OPENSSL_INCLUDE_DIR}" DIRECTORY)
+    file(GLOB _openssl_dlls "${_openssl_root}/bin/libssl-*.dll" "${_openssl_root}/bin/libcrypto-*.dll")
+    if(_openssl_dlls)
+        add_custom_command(TARGET foundation_utests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${_openssl_dlls}
+                $<TARGET_FILE_DIR:foundation_utests>
+            VERBATIM
+        )
+    endif()
+endif()
+
 target_link_libraries(foundation_utests PRIVATE
     Boost::included_unit_test_framework
     Boost::signals2
@@ -148,9 +182,14 @@ target_compile_options(foundation_utests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/permissive- /Zc:__cplusplus /EHsc /W4 /Z7>
 )
 
-if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(foundation_utests PRIVATE --coverage -O0 -g)
-    target_link_options(foundation_utests PRIVATE --coverage)
+if(ENABLE_COVERAGE)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        target_compile_options(foundation_utests PRIVATE -fprofile-instr-generate -fcoverage-mapping -O0 -g)
+        target_link_options(foundation_utests PRIVATE -fprofile-instr-generate -fcoverage-mapping)
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(foundation_utests PRIVATE --coverage -O0 -g)
+        target_link_options(foundation_utests PRIVATE --coverage)
+    endif()
 endif()
 
 option(ENABLE_BENCHMARK "Build Callgrind performance benchmark target" OFF)

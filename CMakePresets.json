@@ -131,6 +131,29 @@
       }
     },
     {
+      "name": "linux-clang-coverage",
+      "displayName": "Linux Clang Coverage",
+      "description": "Debian/Linux Clang Debug build with LLVM source-based coverage instrumentation",
+      "inherits": "linux-clang-debug",
+      "binaryDir": "${sourceDir}/build-cov",
+      "cacheVariables": {
+        "ENABLE_COVERAGE": "ON"
+      }
+    },
+    {
+      "name": "linux-clang-fuzz",
+      "displayName": "Linux Clang libFuzzer",
+      "description": "Debian/Linux Clang RelWithDebInfo build with libFuzzer, ASan, and UBSan",
+      "inherits": "base-linux",
+      "binaryDir": "${sourceDir}/build-fuzz",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "ENABLE_FUZZING": "ON"
+      }
+    },
+    {
       "name": "linux-aarch64-release",
       "displayName": "Linux AArch64 Release",
       "description": "Raspberry Pi / Debian AArch64 Release cross-build",
@@ -175,6 +198,36 @@
       }
     },
     {
+      "name": "msvc-latest-x64",
+      "displayName": "MSVC Latest x64",
+      "description": "Alias pointing to the latest supported Visual Studio x64 toolchain",
+      "inherits": "msvc2026-x64"
+    },
+    {
+      "name": "msvc-latest-x64-asan",
+      "displayName": "MSVC Latest x64 ASan",
+      "description": "MSVC native AddressSanitizer build without /RTC1 or incremental linking",
+      "inherits": "msvc-latest-x64",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /fsanitize=address",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /fsanitize=address",
+        "CMAKE_EXE_LINKER_FLAGS": "/INCREMENTAL:NO",
+        "CMAKE_SHARED_LINKER_FLAGS": "/INCREMENTAL:NO"
+      }
+    },
+    {
+      "name": "msvc-latest-x64-analyze",
+      "displayName": "MSVC Latest x64 Code Analysis",
+      "description": "MSVC PREfast and CppCoreCheck static analysis excluding external headers",
+      "inherits": "msvc-latest-x64",
+      "environment": {
+        "esp.extensions": "cppcorecheck.dll"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /analyze /analyze:external- /analyze:quiet"
+      }
+    },
+    {
       "name": "mingw64-debug",
       "displayName": "MinGW64 UCRT Clang Debug",
       "description": "Windows MSYS2 UCRT64 MinGW-w64 Clang Debug",
@@ -212,11 +265,17 @@
     { "name": "linux-gcc-tsan", "configurePreset": "linux-gcc-tsan", "targets": ["foundation_utests"] },
     { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug" },
     { "name": "linux-clang-release", "configurePreset": "linux-clang-release" },
+    { "name": "linux-clang-coverage", "configurePreset": "linux-clang-coverage", "targets": ["foundation_utests"] },
+    { "name": "linux-clang-fuzz", "configurePreset": "linux-clang-fuzz", "targets": ["fuzz_json", "fuzz_config", "fuzz_smd_parser"] },
     { "name": "linux-aarch64-release", "configurePreset": "linux-aarch64-release" },
     { "name": "msvc-x64-debug", "configurePreset": "msvc-x64", "configuration": "Debug" },
     { "name": "msvc-x64-release", "configurePreset": "msvc-x64", "configuration": "Release" },
     { "name": "msvc2026-x64-debug", "configurePreset": "msvc2026-x64", "configuration": "Debug" },
     { "name": "msvc2026-x64-release", "configurePreset": "msvc2026-x64", "configuration": "Release" },
+    { "name": "msvc-latest-x64-debug", "configurePreset": "msvc-latest-x64", "configuration": "Debug" },
+    { "name": "msvc-latest-x64-release", "configurePreset": "msvc-latest-x64", "configuration": "Release" },
+    { "name": "msvc-latest-x64-asan", "configurePreset": "msvc-latest-x64-asan", "configuration": "RelWithDebInfo", "targets": ["foundation_utests"] },
+    { "name": "msvc-latest-x64-analyze", "configurePreset": "msvc-latest-x64-analyze", "configuration": "Release" },
     { "name": "mingw64-debug", "configurePreset": "mingw64-debug" },
     { "name": "mingw64-release", "configurePreset": "mingw64-release" }
   ],
@@ -257,6 +316,11 @@
       "output": { "outputOnFailure": true }
     },
     {
+      "name": "linux-clang-coverage",
+      "configurePreset": "linux-clang-coverage",
+      "output": { "outputOnFailure": true }
+    },
+    {
       "name": "msvc-x64-debug",
       "configurePreset": "msvc-x64",
       "configuration": "Debug",
@@ -278,6 +342,24 @@
       "name": "msvc2026-x64-release",
       "configurePreset": "msvc2026-x64",
       "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc-latest-x64-debug",
+      "configurePreset": "msvc-latest-x64",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc-latest-x64-release",
+      "configurePreset": "msvc-latest-x64",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc-latest-x64-asan",
+      "configurePreset": "msvc-latest-x64-asan",
+      "configuration": "RelWithDebInfo",
       "output": { "outputOnFailure": true }
     },
     {

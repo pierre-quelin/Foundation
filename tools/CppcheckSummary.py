@@ -60,8 +60,10 @@ def build_markdown(findings: list[dict[str, str]], artifact_name: str) -> str:
     counts = Counter(f["severity"] for f in findings)
     total = len(findings)
 
+    label = os.environ.get("CMAKE_PRESET", "").strip() or os.environ.get("BUILD_TARGET", "").strip()
+    heading = f"## Cppcheck Static Analysis ({label})" if label else "## Cppcheck Static Analysis"
     lines: list[str] = [
-        "## Cppcheck Static Analysis",
+        heading,
         "",
         f"Total findings: **{total}** (HTML report artifact: `{artifact_name}`)",
         "",
@@ -159,8 +161,9 @@ def main() -> int:
     summary_parts = [f"{sev}={counts.get(sev, 0)}" for sev in SEVERITY_ORDER if counts.get(sev, 0) > 0]
     print(f"Cppcheck summary (total={len(findings)}): " + (", ".join(summary_parts) if summary_parts else "clean"))
 
+    artifact_name = os.environ.get("CI_ARTIFACT_NAME", "").strip() or args.artifact_name
     if args.github_summary:
-        md = build_markdown(findings, args.artifact_name)
+        md = build_markdown(findings, artifact_name)
         summary_path = Path(args.github_summary)
         summary_path.parent.mkdir(parents=True, exist_ok=True)
         with summary_path.open("a", encoding="utf-8") as fh:
