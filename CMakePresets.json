@@ -373,6 +373,39 @@
       "output": { "outputOnFailure": true }
     }
   ],
+  "packagePresets": [
+    {
+      "name": "linux-gcc-release",
+      "displayName": "Package Linux GCC Release",
+      "configurePreset": "linux-gcc-release",
+      "generators": ["TGZ", "DEB"]
+    },
+    {
+      "name": "linux-clang-release",
+      "displayName": "Package Linux Clang Release",
+      "configurePreset": "linux-clang-release",
+      "generators": ["TGZ", "DEB"]
+    },
+    {
+      "name": "linux-aarch64-release",
+      "displayName": "Package Linux AArch64 Release",
+      "configurePreset": "linux-aarch64-release",
+      "generators": ["TGZ", "DEB"]
+    },
+    {
+      "name": "msvc-latest-x64-release",
+      "displayName": "Package MSVC Latest x64 Release",
+      "configurePreset": "msvc-latest-x64",
+      "configurations": ["Release"],
+      "generators": ["ZIP"]
+    },
+    {
+      "name": "mingw64-release",
+      "displayName": "Package MinGW64 UCRT Clang Release",
+      "configurePreset": "mingw64-release",
+      "generators": ["ZIP"]
+    }
+  ],
   "workflowPresets": [
     {
       "name": "ci-linux-clang-release",
