@@ -49,19 +49,11 @@ if [ "${_CXX}" = "clang++" ]; then
       -instr-profile="${COV_DIR}/coverage.profdata" \
       -ignore-filename-regex="${_IGNORE_REGEX}" || exit 1
 
-   if command -v gcovr >/dev/null 2>&1 ; then
-      gcovr \
-         --root "${ROOT_DIR}" \
-         --llvm-profdata-executable "${_LLVM_PROFDATA}" \
-         --llvm-cov-executable "${_LLVM_COV}" \
-         --filter "${ROOT_DIR}/src/" \
-         --exclude "${ROOT_DIR}/tests/" \
-         --exclude "${ROOT_DIR}/lib/" \
-         --exclude ".*/generated/.*" \
-         --exclude ".*_sm\\.cpp$" \
-         --html-details "${COV_DIR}/coverage.html" \
-         --cobertura "${COV_DIR}/coverage.xml" || exit 1
-   fi
+   "${_LLVM_COV}" show ./tests/foundation_utests \
+      -instr-profile="${COV_DIR}/coverage.profdata" \
+      -format=html \
+      -output-dir="${COV_DIR}/html" \
+      -ignore-filename-regex="${_IGNORE_REGEX}" || exit 1
 else
    CTEST_OUTPUT_ON_FAILURE=1 ctest --output-on-failure || exit 1
    gcovr \
@@ -79,7 +71,7 @@ else
       --cobertura "${COV_DIR}/coverage.xml" || exit 1
 fi
 
-if command -v python3 >/dev/null 2>&1 && [ -f "${ROOT_DIR}/tools/CoverageSummary.py" ] ; then
+if command -v python3 >/dev/null 2>&1 && [ -f "${ROOT_DIR}/tools/CoverageSummary.py" ] && [ -f "${COV_DIR}/coverage.xml" ] ; then
    python3 -B "${ROOT_DIR}/tools/CoverageSummary.py" \
       --xml "${COV_DIR}/coverage.xml" || exit 1
 fi
