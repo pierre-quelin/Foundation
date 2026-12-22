@@ -103,8 +103,10 @@ def build_markdown(data: dict, artifact_name: str) -> str:
     line_pct = data["line_pct"]
     branch_pct = data["branch_pct"]
 
+    preset = os.environ.get("CMAKE_PRESET", "").strip()
+    engine = "LLVM" if "clang" in preset else "gcovr"
     out: list[str] = [
-        "## Code Coverage (gcovr)",
+        f"## Code Coverage ({engine})",
         "",
         f"Full HTML & Cobertura XML report artifact: `{artifact_name}`",
         "",
@@ -201,8 +203,9 @@ def main() -> int:
         f"branches={data['branch_pct']:.1f}% ({data['branches_covered']}/{data['branches_valid']})"
     )
 
+    artifact_name = os.environ.get("CI_ARTIFACT_NAME", "").strip() or args.artifact_name
     if args.github_summary:
-        md = build_markdown(data, args.artifact_name)
+        md = build_markdown(data, artifact_name)
         summary_path = Path(args.github_summary)
         summary_path.parent.mkdir(parents=True, exist_ok=True)
         with summary_path.open("a", encoding="utf-8") as fh:

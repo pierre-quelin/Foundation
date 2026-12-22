@@ -59,7 +59,10 @@ def main() -> int:
         print(f"[ERROR] Unit-test log not found: {args.log}", file=sys.stderr)
         return 1
 
-    summary = build_summary(read_log(args.log), args.target, args.artifact_name, args.exit_code)
+    preset = os.environ.get("CMAKE_PRESET", "").strip()
+    display_target = preset or args.target
+    artifact_name = os.environ.get("CI_ARTIFACT_NAME", "").strip() or args.artifact_name
+    summary = build_summary(read_log(args.log), display_target, artifact_name, args.exit_code)
     summary_path = args.log.with_name("foundation_utests-summary.md")
     summary_path.write_text(summary, encoding="utf-8")
     print(summary)
