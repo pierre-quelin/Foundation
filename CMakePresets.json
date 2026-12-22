@@ -224,7 +224,7 @@
         "esp.extensions": "cppcorecheck.dll"
       },
       "cacheVariables": {
-        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /analyze /analyze:external- /analyze:plugin EspXEngine.dll /analyze:quiet"
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /analyze /analyze:external- /analyze:quiet"
       }
     },
     {
