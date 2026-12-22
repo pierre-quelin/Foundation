@@ -10,21 +10,52 @@ from pathlib import Path
 import re
 
 
+def read_log(log_path: Path) -> str:
+    if not log_path.exists():
+        return ""
+    raw = log_path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", errors="replace")
+    return raw.decode("utf-8-sig", errors="replace")
+
+
 def build_markdown(log_path: Path, artifact_name: str) -> str:
     label = os.environ.get("CMAKE_PRESET", "").strip() or "msvc-latest-x64-analyze"
-    text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
-    codes = Counter(re.findall(r"warning (C\d+):", text))
-    total = sum(codes.values())
+    text = read_log(log_path)
+
+    pattern = re.compile(
+        r"^\s*(?:\d+>)?(?P<loc>.+?)\s*:\s*warning\s+(?P<code>C\d+)\s*:\s*(?P<msg>.+?)(?:\s*\[[^\]]+\.vcxproj\])?\s*$"
+    )
+    seen: set[tuple[str, str]] = set()
+    counts: Counter[str] = Counter()
+    descriptions: dict[str, str] = {}
+
+    for line in text.splitlines():
+        match = pattern.match(line)
+        if not match:
+            continue
+        loc = match.group("loc").strip()
+        code = match.group("code")
+        msg = " ".join(match.group("msg").split())
+        key = (loc, code)
+        if key in seen:
+            continue
+        seen.add(key)
+        counts[code] += 1
+        descriptions.setdefault(code, msg[:90] + ("..." if len(msg) > 90 else ""))
+
+    total = sum(counts.values())
     lines = [
         f"## MSVC Code Analysis ({label})",
         "",
         f"Total warnings: **{total}** (log artifact: `{artifact_name}`)",
         "",
     ]
-    if codes:
-        lines.extend(["| Code | Count |", "| :--- | :---: |"])
-        for code, count in codes.most_common(8):
-            lines.append(f"| `{code}` | {count} |")
+    if counts:
+        lines.extend(["| Code | Description | Count |", "| :--- | :--- | :---: |"])
+        for code, count in counts.most_common(10):
+            desc = descriptions[code].replace("|", "\\|")
+            lines.append(f"| `{code}` | {desc} | {count} |")
         lines.append("")
     return "\n".join(lines)
 
