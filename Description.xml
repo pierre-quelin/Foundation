@@ -65,7 +65,7 @@
       <name>boost</name>
       <version>1.93.0</version>
       <path>lib/boost</path>
-      <source type="https" artifact="archive">https://archives.boost.io/release/1.93.0/source/boost_1_93_0.zip</source>
+      <source type="https" artifact="archive">https://github.com/pierre-quelin/third-party-mirrors/releases/download/boost-1.93.0-slim/boost-1.93.0-slim.zip</source>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
       <build_target>mingw64</build_target>
