@@ -11,6 +11,7 @@
  */
 
 #include "tools/design/ipc/LanBridgeTransport.hpp"
+#include "os/socket/Runtime.hpp"
 
 #ifndef WIN32_LEAN_AND_MEAN
 #    define WIN32_LEAN_AND_MEAN
@@ -202,8 +203,6 @@ struct LanBridgeTransport::Impl
 {
     explicit Impl(LanBridgeOptions opts) : options(std::move(opts))
     {
-        WSADATA wsa{};
-        wsaReady = (WSAStartup(MAKEWORD(2, 2), &wsa) == 0);
         localCert = createEphemeralSelfSignedCert(options.serviceName, memStore);
         if (localCert != nullptr)
         {
@@ -223,10 +222,6 @@ struct LanBridgeTransport::Impl
         {
             CertCloseStore(memStore, 0);
             memStore = nullptr;
-        }
-        if (wsaReady)
-        {
-            WSACleanup();
         }
     }
 
@@ -646,7 +641,7 @@ struct LanBridgeTransport::Impl
 
     bool start()
     {
-        if (!wsaReady || localCert == nullptr)
+        if (!socketRuntime.isInitialized() || localCert == nullptr)
         {
             return false;
         }
@@ -804,7 +799,7 @@ struct LanBridgeTransport::Impl
     }
 
     LanBridgeOptions options;
-    bool wsaReady{false};
+    os::socket::Runtime socketRuntime;
     HCERTSTORE memStore{nullptr};
     PCCERT_CONTEXT localCert{nullptr};
     std::string localFingerprint;
