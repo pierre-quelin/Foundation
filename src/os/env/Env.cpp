@@ -36,7 +36,7 @@ std::optional<std::string> get(std::string_view name)
 
     const std::string key(name);
 #if defined(_WIN32)
-    // First call returns required buffer size (including trailing NUL), or 0 on error / empty value.
+    SetLastError(ERROR_SUCCESS);
     const DWORD required = GetEnvironmentVariableA(key.c_str(), nullptr, 0);
     if (required == 0)
     {
@@ -44,8 +44,13 @@ std::optional<std::string> get(std::string_view name)
                    ? std::nullopt
                    : std::optional<std::string>{std::string{}};
     }
+    if (required == 1)
+    {
+        return std::string{};
+    }
 
     std::string value(required, '\0');
+    SetLastError(ERROR_SUCCESS);
     const DWORD written = GetEnvironmentVariableA(key.c_str(), value.data(), required);
     if (written == 0)
     {
