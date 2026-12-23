@@ -22,7 +22,7 @@
 using namespace tools::design;
 using namespace tools::design::factory;
 using namespace tools::design::scheduler;
-using namespace tools::os::thread;
+using namespace os::thread;
 using namespace util::chrono;
 using namespace util::chrono::literals;
 

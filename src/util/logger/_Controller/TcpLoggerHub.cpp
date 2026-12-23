@@ -33,7 +33,7 @@ namespace logger
 namespace
 {
 
-using TcpSocket = tools::os::socket::TcpSocket;
+using TcpSocket = os::socket::TcpSocket;
 
 std::uint16_t commandPortFor(std::uint16_t tracePort)
 {
@@ -59,7 +59,7 @@ struct TcpLoggerHub::Session
 {
     TcpSocket socket;
     std::mutex writeMutex;
-    std::unique_ptr<tools::os::thread::Thread> thread;
+    std::unique_ptr<os::thread::Thread> thread;
     bool traceStream{false};
     bool connected{true};
 };
@@ -100,7 +100,7 @@ void TcpLoggerHub::start()
     if (!_socketRuntime.isInitialized())
     {
         std::cerr << "TcpLoggerHub: socket runtime init failed (error "
-                  << tools::os::socket::Socket::lastError() << ")\n";
+                  << os::socket::Socket::lastError() << ")\n";
         return;
     }
 
@@ -108,7 +108,7 @@ void TcpLoggerHub::start()
     if (!_listener.valid())
     {
         std::cerr << "TcpLoggerHub: bind() failed on trace port " << _port << " (error "
-                  << tools::os::socket::Socket::lastError() << ")\n";
+                  << os::socket::Socket::lastError() << ")\n";
         return;
     }
 
@@ -116,17 +116,17 @@ void TcpLoggerHub::start()
     if (!_commandListener.valid())
     {
         std::cerr << "TcpLoggerHub: bind() failed on command port " << _commandPort << " (error "
-                  << tools::os::socket::Socket::lastError() << ")\n";
+                  << os::socket::Socket::lastError() << ")\n";
         _listener.close();
         return;
     }
 
     _running.store(true);
-    _traceAcceptThread = std::make_unique<tools::os::thread::Thread>(
+    _traceAcceptThread = std::make_unique<os::thread::Thread>(
         [this]()
         { acceptLoop(_listener, true); },
         "TcpLoggerHub.TraceAccept");
-    _commandAcceptThread = std::make_unique<tools::os::thread::Thread>(
+    _commandAcceptThread = std::make_unique<os::thread::Thread>(
         [this]()
         { acceptLoop(_commandListener, false); },
         "TcpLoggerHub.CommandAccept");
@@ -231,7 +231,7 @@ void TcpLoggerHub::acceptLoop(TcpSocket& listener, bool traceStream)
         }
 
         _sessions.push_back(session);
-        session->thread = std::make_unique<tools::os::thread::Thread>(
+        session->thread = std::make_unique<os::thread::Thread>(
             [this, session]()
             {
                 if (session->traceStream)

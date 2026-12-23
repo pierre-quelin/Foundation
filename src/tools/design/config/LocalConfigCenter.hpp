@@ -13,7 +13,7 @@
 
 #include "tools/design/config/IConfigCenter.hpp"
 #include "tools/design/config/Node.hpp"
-#include "tools/os/sync/SemM.hpp"
+#include "os/sync/SemM.hpp"
 #include "util/json/Json.hpp"
 
 namespace tools::design::config
@@ -31,7 +31,7 @@ public:
     void save(const std::filesystem::path& path) const override;
 
 private:
-    mutable tools::os::sync::SemM _mutex;
+    mutable os::sync::SemM _mutex;
     util::json::Json _root;
 };
 

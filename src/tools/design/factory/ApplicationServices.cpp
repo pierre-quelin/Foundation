@@ -14,7 +14,7 @@
 #include "tools/design/factory/InstanceRegistry.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
 #include "tools/design/time/ITimeManager.hpp"
-#include "tools/os/timer/ITimer.h"
+#include "os/timer/ITimer.h"
 #include "util/logger/Logger.hpp"
 
 #include <stdexcept>
@@ -142,7 +142,7 @@ time::ITimeManager& ApplicationServices::timeManagerService() const
     return *timeManager;
 }
 
-tools::os::timer::ITimer& ApplicationServices::timerService() const
+os::timer::ITimer& ApplicationServices::timerService() const
 {
     requireTimer(timer);
     return *timer;

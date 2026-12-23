@@ -56,7 +56,7 @@ add_package(util/json)
 add_package(util/logger)
 add_package(util/logger/_Controller)
 add_package(tools/design/signal)
-add_package(tools/os/socket)
+add_package(os/socket)
 add_foundation_packages()
 
 ################################################################################

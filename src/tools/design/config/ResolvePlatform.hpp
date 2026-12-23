@@ -12,7 +12,7 @@
 #pragma once
 
 #include "tools/design/config/Node.hpp"
-#include "tools/os/sync/SemM.hpp"
+#include "os/sync/SemM.hpp"
 #include "util/json/Json.hpp"
 
 #include <optional>
@@ -95,7 +95,7 @@ public:
 private:
     Node _original;
     util::json::Json _storage;
-    tools::os::sync::SemM _mutex;
+    os::sync::SemM _mutex;
     Node _ephemeral;
     bool _useEphemeral = false;
 };

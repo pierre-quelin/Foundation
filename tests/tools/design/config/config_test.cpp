@@ -238,7 +238,7 @@ BOOST_AUTO_TEST_CASE(config_load_main_json)
 
 BOOST_AUTO_TEST_CASE(resolve_platform_noop_without_key)
 {
-    const auto center = createLocalFromString(R"({ "Serport": { "InstanceOf": "tools::os::serport::Serport" } })");
+    const auto center = createLocalFromString(R"({ "Serport": { "InstanceOf": "os::serport::Serport" } })");
     const auto node   = center->root()["Serport"];
     BOOST_CHECK(!resolvePlatformJson(node, "Local").has_value());
 }
@@ -250,11 +250,11 @@ BOOST_AUTO_TEST_CASE(resolve_platform_merges_object_branch)
         "DeviceName": "COM3",
         "Platform": {
           "Local": {
-            "InstanceOf": "tools::os::serport::Serport",
-            "Bridged": "tools::os::serport::SerportBridge"
+            "InstanceOf": "os::serport::Serport",
+            "Bridged": "os::serport::SerportBridge"
           },
           "Remote": {
-            "InstanceOf": "tools::os::serport::SerportGhost"
+            "InstanceOf": "os::serport::SerportGhost"
           }
         }
       }
@@ -264,14 +264,14 @@ BOOST_AUTO_TEST_CASE(resolve_platform_merges_object_branch)
 
     const auto local = resolvePlatformJson(node, "Local");
     BOOST_REQUIRE(local.has_value());
-    BOOST_CHECK_EQUAL((*local)["InstanceOf"], "tools::os::serport::Serport");
-    BOOST_CHECK_EQUAL((*local)["Bridged"], "tools::os::serport::SerportBridge");
+    BOOST_CHECK_EQUAL((*local)["InstanceOf"], "os::serport::Serport");
+    BOOST_CHECK_EQUAL((*local)["Bridged"], "os::serport::SerportBridge");
     BOOST_CHECK_EQUAL((*local)["DeviceName"], "COM3");
     BOOST_CHECK(!local->contains("Platform"));
 
     const auto remote = resolvePlatformJson(node, "Remote");
     BOOST_REQUIRE(remote.has_value());
-    BOOST_CHECK_EQUAL((*remote)["InstanceOf"], "tools::os::serport::SerportGhost");
+    BOOST_CHECK_EQUAL((*remote)["InstanceOf"], "os::serport::SerportGhost");
     BOOST_CHECK_EQUAL((*remote)["DeviceName"], "COM3");
     BOOST_CHECK(!remote->contains("Bridged"));
 }

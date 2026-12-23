@@ -166,7 +166,7 @@ void SimpleTimeManager::setDate(util::chrono::Date date)
 
 void SimpleTimeManager::sleep(util::chrono::Delay delay)
 {
-    tools::os::thread::Thread::sleep_for(delay);
+    os::thread::Thread::sleep_for(delay);
 }
 
 void SimpleTimeManager::armInternal(TimeRequest& request, util::chrono::Delay delay)

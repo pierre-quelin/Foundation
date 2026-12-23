@@ -13,8 +13,8 @@
 
 #include "tools/design/factory/IObject.hpp"
 #include "tools/design/time/ITimeManager.hpp"
-#include "tools/os/thread/Thread.h"
-#include "tools/os/timer/ITimer.h"
+#include "os/thread/Thread.h"
+#include "os/timer/ITimer.h"
 
 #include <condition_variable>
 #include <cstddef>
@@ -42,11 +42,11 @@ namespace tools::design::time
  */
 class TimeManagerByTimer : public tools::design::factory::IObject,
                            public ITimeManager,
-                           private tools::os::thread::Thread,
-                           private tools::os::timer::ITimerListener
+                           private os::thread::Thread,
+                           private os::timer::ITimerListener
 {
 public:
-    explicit TimeManagerByTimer(tools::os::timer::ITimer& timer, std::size_t maxArmed = 256);
+    explicit TimeManagerByTimer(os::timer::ITimer& timer, std::size_t maxArmed = 256);
     TimeManagerByTimer(ApplicationServices& app, config::Node node);
 
     ~TimeManagerByTimer() override;
@@ -85,7 +85,7 @@ private:
 
     void refreshMidIncrement();
 
-    tools::os::timer::ITimer& _timer;
+    os::timer::ITimer& _timer;
     std::size_t _maxArmed;
     util::chrono::Delay _midIncrement{std::chrono::nanoseconds{0}};
     std::mutex _mutex;

@@ -8,7 +8,7 @@ include(${CMAKE_SOURCE_DIR}/tools/FoundationPackages.cmake)
 # LoggerBoot.cpp needs logger controller + socket (same as the app).
 add_package(util/logger)
 add_package(util/logger/_Controller)
-add_package(tools/os/socket)
+add_package(os/socket)
 add_foundation_core_packages()
 add_package(actsens/solenoid)
 add_package(driver/chip/_PCA9539)
@@ -79,15 +79,15 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/statemachine/smd_parser_test.cpp
     tools/design/statemachine/smd_plantuml_test.cpp
     tools/design/time/time_test.cpp
-    tools/os/serport/serport_eventbus_test.cpp
-    tools/os/serport/serport_pty_test.cpp
-    tools/os/smartcard/ccid_protocol_test.cpp
-    tools/os/socket/socket_test.cpp
-    tools/os/startup/logger_boot_test.cpp
-    tools/os/startup/main_ini_test.cpp
-    tools/os/sync/sync_test.cpp
-    tools/os/thread/thread_test.cpp
-    tools/os/timer/timer_test.cpp
+    os/serport/serport_eventbus_test.cpp
+    os/serport/serport_pty_test.cpp
+    os/smartcard/ccid_protocol_test.cpp
+    os/socket/socket_test.cpp
+    os/startup/logger_boot_test.cpp
+    os/startup/main_ini_test.cpp
+    os/sync/sync_test.cpp
+    os/thread/thread_test.cpp
+    os/timer/timer_test.cpp
     util/chrono/chrono_test.cpp
     util/chrono/local_test.cpp
     util/logger/logger_commands_test.cpp

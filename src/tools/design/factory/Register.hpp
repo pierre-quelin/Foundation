@@ -73,9 +73,9 @@ const Registrar<T>& registrarFor(std::string_view name)
  * @param Type   Concrete class — **public** constructor: `(ApplicationServices&, config::Node)` only.
  *               Implementation constructors (injection, USB id, …) stay **private** in the `.cpp` header.
  *               Must derive from @c tools::design::factory::IObject.
- * @param Name   InstanceOf string in JSON (e.g. "tools::os::serport::Serport").
+ * @param Name   InstanceOf string in JSON (e.g. "os::serport::Serport").
  * @param LinkId C identifier for link::touch_<LinkId>() — fully-qualified type with `::` → `_`
- *             (e.g. `tools::os::serport::Serport` → `tools_os_serport_Serport`).
+ *             (e.g. `os::serport::Serport` → `os_serport_Serport`).
  */
 #define FOUNDATION_FACTORY_REGISTER(Type, Name, LinkId)                     \
     namespace tools::design::factory::link                                  \

@@ -15,7 +15,7 @@
 #include "tools/design/config/ResolvePlatform.hpp"
 #include "tools/design/factory/Factory.hpp"
 #include "tools/design/factory/InstanceRegistry.hpp"
-#include "tools/os/sync/SemM.hpp"
+#include "os/sync/SemM.hpp"
 #include "util/json/Json.hpp"
 
 #include <memory>
@@ -140,7 +140,7 @@ template <typename T>
         throw std::runtime_error("factory: instance already registered at '" + key + "'");
     }
 
-    tools::os::sync::SemM mutex;
+    os::sync::SemM mutex;
     config::Node ephemeral(&props, std::move(ephemeralPath), &mutex);
 
     std::shared_ptr<T> obj;

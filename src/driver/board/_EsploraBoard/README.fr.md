@@ -20,7 +20,7 @@ Chemins d'accès (`Obtain`) : `EsploraBoard.switch1`, `EsploraBoard.rgbLed`, `Es
 
 `getOutput` / `getLed` / `getPWM` retournent `nullptr`.
 
-État actuel : **pompe HID** via `libesplora_hid` lorsqu'un périphérique USB correspondant est présent (`init` bascule en dégradé à l'état Ready sans pompe dans le cas contraire). Entrées pilotées par événements (changement d'état des boutons / synchronisation OUT) ; la pompe s'exécute sur un `tools::os::thread::Thread` dédié (`EsploraHid`) en lecture bloquante avec un délai d'expiration à 0 — sans utiliser l'`EventScheduler` partagé. Firmware : [`Esplora-firmware`](https://github.com).
+État actuel : **pompe HID** via `libesplora_hid` lorsqu'un périphérique USB correspondant est présent (`init` bascule en dégradé à l'état Ready sans pompe dans le cas contraire). Entrées pilotées par événements (changement d'état des boutons / synchronisation OUT) ; la pompe s'exécute sur un `os::thread::Thread` dédié (`EsploraHid`) en lecture bloquante avec un délai d'expiration à 0 — sans utiliser l'`EventScheduler` partagé. Firmware : [`Esplora-firmware`](https://github.com).
 
 Identifiants USB : **VID `0x1209`** / **PID `0xE5F1`** (identiques au firmware et à `libesplora_hid`).
 

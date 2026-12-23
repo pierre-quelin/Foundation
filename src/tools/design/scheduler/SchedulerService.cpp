@@ -43,9 +43,9 @@ namespace
     return name;
 }
 
-[[nodiscard]] tools::os::thread::CpuAffinity parseAffinity(const config::Node& aff)
+[[nodiscard]] os::thread::CpuAffinity parseAffinity(const config::Node& aff)
 {
-    using tools::os::thread::CpuAffinity;
+    using os::thread::CpuAffinity;
 
     if (aff.contains("Range") && aff["Range"].is_array() && aff["Range"].size() >= 2)
     {
@@ -146,8 +146,8 @@ void SchedulerService::ensurePool()
     {
         const std::string name = truncateName(_namePrefix + "-" + std::to_string(i));
         auto evt               = std::make_shared<EventScheduler>(_maxPending, name);
-        evt->setSchedulingPolicy(tools::os::thread::SchedulingPolicy::Other);
-        evt->setPriority(tools::os::thread::toPosixPriority(tools::os::thread::ThreadPriority::Normal));
+        evt->setSchedulingPolicy(os::thread::SchedulingPolicy::Other);
+        evt->setPriority(os::thread::toPosixPriority(os::thread::ThreadPriority::Normal));
         if (!_poolAffinity.isAny())
         {
             evt->setAffinity(_poolAffinity);
@@ -159,7 +159,7 @@ void SchedulerService::ensurePool()
 }
 
 std::shared_ptr<EventScheduler> SchedulerService::acquireShared(
-    tools::os::thread::ThreadPriority /*priority*/)
+    os::thread::ThreadPriority /*priority*/)
 {
     std::lock_guard lock(_mutex);
     ensurePool();
@@ -173,13 +173,13 @@ std::shared_ptr<EventScheduler> SchedulerService::acquireShared(
 
 std::shared_ptr<EventScheduler> SchedulerService::acquireExclusive(
     std::string name,
-    tools::os::thread::ThreadPriority priority,
-    tools::os::thread::SchedulingPolicy policy,
-    const tools::os::thread::CpuAffinity& affinity,
+    os::thread::ThreadPriority priority,
+    os::thread::SchedulingPolicy policy,
+    const os::thread::CpuAffinity& affinity,
     std::size_t maxPending)
 {
-    using tools::os::thread::SchedulingPolicy;
-    using tools::os::thread::toPosixPriority;
+    using os::thread::SchedulingPolicy;
+    using os::thread::toPosixPriority;
 
 #if defined(_WIN32)
     if (policy == SchedulingPolicy::RoundRobin || policy == SchedulingPolicy::Fifo)

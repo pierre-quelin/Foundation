@@ -16,7 +16,7 @@
 #include "tools/design/db/IDatabase.hpp"
 #include "tools/design/ipc/IEventBus.hpp"
 #include "tools/design/time/ITimeManager.hpp"
-#include "tools/os/timer/ITimer.h"
+#include "os/timer/ITimer.h"
 #include "util/logger/Logger.hpp"
 
 #include <memory>
@@ -37,7 +37,7 @@ class SchedulerService;
 } // namespace scheduler
 
 using LogServicePtr       = std::shared_ptr<util::logger::LogService>;
-using TimerPtr            = std::shared_ptr<tools::os::timer::ITimer>;
+using TimerPtr            = std::shared_ptr<os::timer::ITimer>;
 using TimeManagerPtr      = std::shared_ptr<time::ITimeManager>;
 using InstanceRegistryPtr = std::shared_ptr<factory::InstanceRegistry>;
 using ConfigCenterPtr     = config::ConfigCenterPtr;
@@ -105,7 +105,7 @@ struct ApplicationServices
 
     [[nodiscard]] time::ITimeManager& timeManagerService() const;
 
-    [[nodiscard]] tools::os::timer::ITimer& timerService() const;
+    [[nodiscard]] os::timer::ITimer& timerService() const;
 
     /**
      * @brief Shared/exclusive EventScheduler pool.

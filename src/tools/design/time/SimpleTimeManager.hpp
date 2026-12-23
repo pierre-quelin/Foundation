@@ -17,7 +17,7 @@
 
 #include "tools/design/factory/IObject.hpp"
 #include "tools/design/time/ITimeManager.hpp"
-#include "tools/os/thread/Thread.h"
+#include "os/thread/Thread.h"
 #include "util/chrono/Date.hpp"
 
 #include <chrono>
@@ -47,7 +47,7 @@ namespace tools::design::time
  */
 class SimpleTimeManager : public tools::design::factory::IObject,
                           public ITimeManager,
-                          private tools::os::thread::Thread
+                          private os::thread::Thread
 {
 public:
     explicit SimpleTimeManager(std::size_t maxArmed = 256);

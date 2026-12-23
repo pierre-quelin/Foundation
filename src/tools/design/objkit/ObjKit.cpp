@@ -11,8 +11,8 @@
 
 #include "tools/design/factory/Obtain.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
-#include "tools/os/thread/CpuAffinity.hpp"
-#include "tools/os/thread/ThreadPolicy.hpp"
+#include "os/thread/CpuAffinity.hpp"
+#include "os/thread/ThreadPolicy.hpp"
 #include "util/chrono/Delay.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -121,17 +121,17 @@ void ObjKit::needScheduler(const std::size_t minMaxPending)
     }
 
     // Code-first default — Shared pool (root SchedulerPool optional).
-    needScheduler(tools::os::thread::ThreadPriority::Normal,
+    needScheduler(os::thread::ThreadPriority::Normal,
                   scheduler::SchedulerShare::Shared,
-                  tools::os::thread::SchedulingPolicy::Other,
-                  tools::os::thread::CpuAffinity::any(),
+                  os::thread::SchedulingPolicy::Other,
+                  os::thread::CpuAffinity::any(),
                   minMaxPending);
 }
 
-void ObjKit::needScheduler(tools::os::thread::ThreadPriority priority,
+void ObjKit::needScheduler(os::thread::ThreadPriority priority,
                            scheduler::SchedulerShare share,
-                           tools::os::thread::SchedulingPolicy policy,
-                           tools::os::thread::CpuAffinity affinity,
+                           os::thread::SchedulingPolicy policy,
+                           os::thread::CpuAffinity affinity,
                            std::size_t minMaxPending)
 {
     if (_scheduler != nullptr)
@@ -143,7 +143,7 @@ void ObjKit::needScheduler(tools::os::thread::ThreadPriority priority,
 
     if (share == scheduler::SchedulerShare::Shared)
     {
-        if (policy != tools::os::thread::SchedulingPolicy::Other)
+        if (policy != os::thread::SchedulingPolicy::Other)
         {
             throw std::runtime_error(
                 "ObjKit::needScheduler: RoundRobin/Fifo only allowed with Exclusive share");

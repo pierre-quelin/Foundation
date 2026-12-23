@@ -19,7 +19,7 @@
 namespace tools::design::time
 {
 
-TimeManagerByTimer::TimeManagerByTimer(tools::os::timer::ITimer& timer, std::size_t maxArmed) : _timer(timer), _maxArmed(maxArmed), _midIncrement(std::chrono::nanoseconds{0})
+TimeManagerByTimer::TimeManagerByTimer(os::timer::ITimer& timer, std::size_t maxArmed) : _timer(timer), _maxArmed(maxArmed), _midIncrement(std::chrono::nanoseconds{0})
 {
     refreshMidIncrement();
     _timer.addListener(*this);
@@ -27,7 +27,7 @@ TimeManagerByTimer::TimeManagerByTimer(tools::os::timer::ITimer& timer, std::siz
 }
 
 TimeManagerByTimer::TimeManagerByTimer(ApplicationServices& app, config::Node node) : TimeManagerByTimer(
-                                                                                          ([&app]() -> tools::os::timer::ITimer&
+                                                                                          ([&app]() -> os::timer::ITimer&
                                                                                            {
               if (app.timer == nullptr)
               {

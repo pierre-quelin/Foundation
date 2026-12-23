@@ -15,7 +15,7 @@
 #include "tools/design/time/SimpleTimeManager.hpp"
 #include "tools/design/time/TimeManagerByTimer.hpp"
 #include "tools/design/time/TimeRequest.hpp"
-#include "tools/os/timer/Timer.h"
+#include "os/timer/Timer.h"
 #include "util/chrono/Delay.hpp"
 
 #include <boost/test/unit_test.hpp>
@@ -31,7 +31,7 @@ using namespace tools::design::scheduler;
 using namespace tools::design::time;
 using namespace util::chrono;
 using namespace util::chrono::literals;
-using namespace tools::os::timer;
+using namespace os::timer;
 
 namespace
 {

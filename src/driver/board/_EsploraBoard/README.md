@@ -20,7 +20,7 @@ Obtain paths: `EsploraBoard.switch1`, `EsploraBoard.rgbLed`, `EsploraBoard.light
 
 `getOutput` / `getLed` / `getPWM` return `nullptr`.
 
-Current state: **HID pump** via `libesplora_hid` when a matching USB device is present (`init` soft-fails to Ready without pump if none). Event-driven IN (switch change / OUT sync); pump runs on a dedicated `tools::os::thread::Thread` (`EsploraHid`) blocking with timeout 0 — not Shared EventScheduler. Firmware: [`Esplora-firmware`](https://github.com/pierre-quelin/Esplora-firmware).
+Current state: **HID pump** via `libesplora_hid` when a matching USB device is present (`init` soft-fails to Ready without pump if none). Event-driven IN (switch change / OUT sync); pump runs on a dedicated `os::thread::Thread` (`EsploraHid`) blocking with timeout 0 — not Shared EventScheduler. Firmware: [`Esplora-firmware`](https://github.com/pierre-quelin/Esplora-firmware).
 
 USB IDs: **VID `0x1209`** / **PID `0xE5F1`** (same as firmware / `libesplora_hid`).
 

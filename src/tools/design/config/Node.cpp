@@ -96,7 +96,7 @@ namespace tools::design::config
 
 std::vector<std::pair<std::string, Node>> Node::items() const
 {
-    const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+    const std::lock_guard<os::sync::SemM> lock(*_mutex);
     if (_json == nullptr)
     {
         throw std::runtime_error("config::Node: null node");
@@ -118,7 +118,7 @@ std::vector<std::pair<std::string, Node>> Node::items() const
 
 util::json::Json Node::toJson() const
 {
-    const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+    const std::lock_guard<os::sync::SemM> lock(*_mutex);
     if (_json == nullptr)
     {
         throw std::runtime_error("config::Node: null node");
