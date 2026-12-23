@@ -11,11 +11,11 @@
  */
 #include "tools/design/ipc/TransportByMqtt.hpp"
 
+#include "os/env/Env.hpp"
 #include "tools/design/config/Reference.hpp"
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
 
-#include <cstdlib>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -104,10 +104,9 @@ mqtt::connect_options buildConnectOptions(const MqttTransportOptions& options,
         opt.keyPassword        = tls.value_or("KeyPassword", std::string{});
         if (tls.contains("KeyPasswordEnv"))
         {
-            const char* env = std::getenv(tls["KeyPasswordEnv"].value<std::string>().c_str());
-            if (env != nullptr)
+            if (const auto env = os::env::get(tls["KeyPasswordEnv"].value<std::string>()))
             {
-                opt.keyPassword = env;
+                opt.keyPassword = *env;
             }
         }
     }
@@ -152,15 +151,7 @@ std::string TransportByMqtt::resolvePassword() const
     {
         return {};
     }
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4996) // getenv — interim until ISecretProvider (1.7)
-#endif
-    const char* value = std::getenv(_options.passwordEnv.c_str());
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
-    return value != nullptr ? std::string(value) : std::string{};
+    return os::env::get(_options.passwordEnv).value_or(std::string{});
 }
 
 void TransportByMqtt::installHandlers()

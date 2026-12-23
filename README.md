@@ -49,6 +49,7 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
       - [Desktop designer: `statemachine_designer`](https://github.com/pierre-quelin/statemachine_designer)
     - [`tools/design/time`](src/tools/design/time/) — time requests and time managers
   - **Operating-system services**
+    - [`os/env`](src/os/env/) — portable environment variable lookup
     - [`os/startup`](src/os/startup/) — startup and logger configuration
     - [`os/sync`](src/os/sync/) — mutexes and semaphores
     - [`os/thread`](src/os/thread/) — threads and CPU affinity

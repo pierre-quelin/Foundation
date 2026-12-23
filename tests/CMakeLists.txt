@@ -79,6 +79,7 @@ set(FOUNDATION_UTEST_SRCS
     tools/design/statemachine/smd_parser_test.cpp
     tools/design/statemachine/smd_plantuml_test.cpp
     tools/design/time/time_test.cpp
+    os/env/env_test.cpp
     os/serport/serport_eventbus_test.cpp
     os/serport/serport_pty_test.cpp
     os/smartcard/ccid_protocol_test.cpp
