@@ -14,8 +14,6 @@
 #include <string>
 #include <string_view>
 
-namespace tools
-{
 namespace os
 {
 namespace socket
@@ -23,7 +21,6 @@ namespace socket
 class Socket;
 }
 } // namespace os
-} // namespace tools
 
 namespace util
 {
@@ -34,7 +31,7 @@ namespace logger
 [[nodiscard]] std::string normalizeCrLf(std::string_view data);
 
 /** @brief Send line-oriented logger control or log stream text over a TCP socket. */
-[[nodiscard]] bool sendStreamText(const tools::os::socket::Socket& socket, std::string_view data);
+[[nodiscard]] bool sendStreamText(const os::socket::Socket& socket, std::string_view data);
 
 } // namespace logger
 } // namespace util

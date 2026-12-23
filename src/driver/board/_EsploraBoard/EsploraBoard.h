@@ -20,7 +20,7 @@
 #include "io/pwm/IPWM.h"
 #include "tools/design/factory/ILaunchable.hpp"
 #include "tools/design/objkit/ObjKit.hpp"
-#include "tools/os/thread/Thread.h"
+#include "os/thread/Thread.h"
 
 #include <atomic>
 #include <memory>
@@ -82,7 +82,7 @@ private:
     std::unordered_map<std::string, std::shared_ptr<io::adc::IADC>> _ADCs;
 
     std::unique_ptr<esplora::hid::Device> _hid;
-    std::unique_ptr<tools::os::thread::Thread> _hidPump;
+    std::unique_ptr<os::thread::Thread> _hidPump;
     std::atomic<bool> _hidPumpRunning{false};
 
     State _state{State::NotReady};

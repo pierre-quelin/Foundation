@@ -15,8 +15,8 @@
 #include "tools/design/ipc/IEventBus.hpp"
 #include "tools/design/ipc/LinkState.hpp"
 #include "tools/design/ipc/TransportLoopback.hpp"
-#include "tools/os/serport/ISerport.h"
-#include "tools/os/serport/SerportGhost.hpp"
+#include "os/serport/ISerport.h"
+#include "os/serport/SerportGhost.hpp"
 #include "util/logger/Logger.hpp"
 
 #include <boost/test/unit_test.hpp>
@@ -149,16 +149,16 @@ BOOST_AUTO_TEST_CASE(eventbus_factory_serport_ghost)
         "PlatformName": "MachineA"
       },
       "ComPort": {
-        "InstanceOf": "tools::os::serport::SerportGhost"
+        "InstanceOf": "os::serport::SerportGhost"
       }
     })";
 
     auto app = makeApp(json);
     wireEventBus(app, app.config->root()["EventBus"]);
 
-    auto ghost = createShared<tools::os::serport::ISerport>(app, app.config->root()["ComPort"]);
+    auto ghost = createShared<os::serport::ISerport>(app, app.config->root()["ComPort"]);
     BOOST_REQUIRE(ghost != nullptr);
-    auto* asGhost = dynamic_cast<tools::os::serport::SerportGhost*>(ghost.get());
+    auto* asGhost = dynamic_cast<os::serport::SerportGhost*>(ghost.get());
     BOOST_REQUIRE(asGhost != nullptr);
     asGhost->start();
     BOOST_CHECK(!ghost->isReady());

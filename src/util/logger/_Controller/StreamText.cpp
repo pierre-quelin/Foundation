@@ -10,7 +10,7 @@
 
 #include "util/logger/StreamText.hpp"
 
-#include "tools/os/socket/Socket.hpp"
+#include "os/socket/Socket.hpp"
 
 namespace util
 {
@@ -35,7 +35,7 @@ std::string normalizeCrLf(std::string_view data)
     return normalized;
 }
 
-bool sendStreamText(const tools::os::socket::Socket& socket, std::string_view data)
+bool sendStreamText(const os::socket::Socket& socket, std::string_view data)
 {
     return socket.sendAll(normalizeCrLf(data));
 }

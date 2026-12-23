@@ -13,8 +13,8 @@
 
 #include "tools/design/config/Node.hpp"
 #include "tools/design/scheduler/EventScheduler.hpp"
-#include "tools/os/thread/CpuAffinity.hpp"
-#include "tools/os/thread/ThreadPolicy.hpp"
+#include "os/thread/CpuAffinity.hpp"
+#include "os/thread/ThreadPolicy.hpp"
 
 #include <atomic>
 #include <cstddef>
@@ -52,13 +52,13 @@ public:
     SchedulerService& operator=(const SchedulerService&) = delete;
 
     [[nodiscard]] std::shared_ptr<EventScheduler> acquireShared(
-        tools::os::thread::ThreadPriority priority = tools::os::thread::ThreadPriority::Normal);
+        os::thread::ThreadPriority priority = os::thread::ThreadPriority::Normal);
 
     [[nodiscard]] std::shared_ptr<EventScheduler> acquireExclusive(
         std::string name,
-        tools::os::thread::ThreadPriority priority = tools::os::thread::ThreadPriority::Normal,
-        tools::os::thread::SchedulingPolicy policy    = tools::os::thread::SchedulingPolicy::Other,
-        const tools::os::thread::CpuAffinity& affinity = tools::os::thread::CpuAffinity::any(),
+        os::thread::ThreadPriority priority = os::thread::ThreadPriority::Normal,
+        os::thread::SchedulingPolicy policy    = os::thread::SchedulingPolicy::Other,
+        const os::thread::CpuAffinity& affinity = os::thread::CpuAffinity::any(),
         std::size_t maxPending                     = 256);
 
     [[nodiscard]] std::size_t sharedCount() const noexcept { return _shared.size(); }
@@ -75,7 +75,7 @@ private:
     std::size_t _sharedCount{1};
     std::size_t _maxPending{256};
     std::string _namePrefix{"EvtShared"};
-    tools::os::thread::CpuAffinity _poolAffinity{tools::os::thread::CpuAffinity::any()};
+    os::thread::CpuAffinity _poolAffinity{os::thread::CpuAffinity::any()};
     mutable std::mutex _mutex;
     std::vector<std::shared_ptr<EventScheduler>> _shared;
     std::vector<std::weak_ptr<EventScheduler>> _exclusive;

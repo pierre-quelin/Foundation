@@ -14,9 +14,9 @@
 #include "tools/design/objkit/ObjKit.hpp"
 #include "tools/design/scheduler/EventScheduler.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
-#include "tools/os/thread/CpuAffinity.hpp"
-#include "tools/os/thread/Thread.h"
-#include "tools/os/thread/ThreadPolicy.hpp"
+#include "os/thread/CpuAffinity.hpp"
+#include "os/thread/Thread.h"
+#include "os/thread/ThreadPolicy.hpp"
 #include "util/chrono/Delay.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -31,7 +31,7 @@ using namespace tools::design::config;
 using namespace tools::design::factory;
 using namespace tools::design::objkit;
 using namespace tools::design::scheduler;
-using namespace tools::os::thread;
+using namespace os::thread;
 
 namespace
 {

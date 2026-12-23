@@ -49,14 +49,14 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
       - [Desktop designer: `statemachine_designer`](https://github.com/pierre-quelin/statemachine_designer)
     - [`tools/design/time`](src/tools/design/time/) — time requests and time managers
   - **Operating-system services**
-    - [`tools/os/startup`](src/tools/os/startup/) — startup and logger configuration
-    - [`tools/os/sync`](src/tools/os/sync/) — mutexes and semaphores
-    - [`tools/os/thread`](src/tools/os/thread/) — threads and CPU affinity
-    - [`tools/os/timer`](src/tools/os/timer/) — timers and driven timing
-    - [`tools/os/serport`](src/tools/os/serport/) — serial-port abstraction and EventBus bridge
-    - [`tools/os/smartcard`](src/tools/os/smartcard/) — smart-card reader abstraction (PC/SC) and CCID protocol
-      - [Documentation](src/tools/os/smartcard/_docs/README.md)
-    - [`tools/os/socket`](src/tools/os/socket/) — TCP and UDP sockets
+    - [`os/startup`](src/os/startup/) — startup and logger configuration
+    - [`os/sync`](src/os/sync/) — mutexes and semaphores
+    - [`os/thread`](src/os/thread/) — threads and CPU affinity
+    - [`os/timer`](src/os/timer/) — timers and driven timing
+    - [`os/serport`](src/os/serport/) — serial-port abstraction and EventBus bridge
+    - [`os/smartcard`](src/os/smartcard/) — smart-card reader abstraction (PC/SC) and CCID protocol
+      - [Documentation](src/os/smartcard/_docs/README.md)
+    - [`os/socket`](src/os/socket/) — TCP and UDP sockets
   - **Protocols**
     - [`protocol/i2c`](src/protocol/i2c/) — I2C protocol support
     - [`protocol/serial`](src/protocol/serial/) — serial protocol support

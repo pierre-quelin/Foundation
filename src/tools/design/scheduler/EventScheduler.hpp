@@ -12,7 +12,7 @@
 #pragma once
 
 #include "tools/design/factory/IObject.hpp"
-#include "tools/os/thread/Thread.h"
+#include "os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 
 #include <atomic>
@@ -51,7 +51,7 @@ namespace tools::design::scheduler
  *       std::runtime_error (back-pressure). Call synchronise() or increase
  *       MaxEventCount before posting more work.
  */
-class EventScheduler : public tools::design::factory::IObject, public tools::os::thread::Thread
+class EventScheduler : public tools::design::factory::IObject, public os::thread::Thread
 {
 public:
     explicit EventScheduler(std::size_t maxPending = 256, const std::string& name = "EventScheduler");

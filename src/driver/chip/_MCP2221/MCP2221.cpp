@@ -12,7 +12,7 @@
 #include "tools/design/config/Node.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Register.hpp"
-#include "tools/os/thread/Thread.h"
+#include "os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 
 #include "mcp2221a/hid/mcp2221a_hid.hpp"
@@ -253,7 +253,7 @@ int MCP2221::init()
     {
         if (attempt > 0)
         {
-            tools::os::thread::Thread::sleep_for(50_ms);
+            os::thread::Thread::sleep_for(50_ms);
         }
         if (loadSramFromDevice())
         {
@@ -287,7 +287,7 @@ int MCP2221::setSpeed(I2CMaster::Speed speed)
         if (loop > 0)
         {
             (void)_dev->statusSetParameters(CancelI2cTransfer::Cancel, SetI2cSpeedTag::NoEffect, I2cClockDivider{});
-            tools::os::thread::Thread::sleep_for(500_ms);
+            os::thread::Thread::sleep_for(500_ms);
         }
         ok = _dev->statusSetParameters(CancelI2cTransfer::NoEffect, SetI2cSpeedTag::ApplyDivider, div);
         ++loop;

@@ -17,8 +17,8 @@
 #include "tools/design/scheduler/EventScheduler.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
 #include "tools/design/statemachine/FrontEnd.hpp"
-#include "tools/os/thread/CpuAffinity.hpp"
-#include "tools/os/thread/ThreadPolicy.hpp"
+#include "os/thread/CpuAffinity.hpp"
+#include "os/thread/ThreadPolicy.hpp"
 #include "util/chrono/Delay.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -87,12 +87,12 @@ public:
     /**
      * @brief Explicit Shared/Exclusive acquire via @c SchedulerService.
      */
-    void needScheduler(tools::os::thread::ThreadPriority priority,
+    void needScheduler(os::thread::ThreadPriority priority,
                        scheduler::SchedulerShare share,
-                       tools::os::thread::SchedulingPolicy policy =
-                           tools::os::thread::SchedulingPolicy::Other,
-                       tools::os::thread::CpuAffinity affinity =
-                           tools::os::thread::CpuAffinity::any(),
+                       os::thread::SchedulingPolicy policy =
+                           os::thread::SchedulingPolicy::Other,
+                       os::thread::CpuAffinity affinity =
+                           os::thread::CpuAffinity::any(),
                        std::size_t minMaxPending = 0);
 
     [[nodiscard]] scheduler::EventScheduler& scheduler() const;

@@ -156,7 +156,7 @@ void EsploraBoard::startHidPump()
         return;
     }
     // Dedicated OS thread: blocking interrupt IN must not sit on Shared EventScheduler.
-    _hidPump = make_unique<tools::os::thread::Thread>([this]
+    _hidPump = make_unique<os::thread::Thread>([this]
                                                       { hidPumpLoop(); },
                                                       "EsploraHid");
     _hidPump->start();
@@ -242,7 +242,7 @@ void EsploraBoard::hidPumpLoop()
                          _hid->lastLibusbErrorName());
             break;
         }
-        tools::os::thread::Thread::sleep_for(10_ms);
+        os::thread::Thread::sleep_for(10_ms);
     }
     _hidPumpRunning.store(false, memory_order_relaxed);
 }

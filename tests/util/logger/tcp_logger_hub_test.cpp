@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  */
 
-#include "tools/os/socket/Runtime.hpp"
+#include "os/socket/Runtime.hpp"
 #include "util/logger/TcpLoggerHub.hpp"
 
 #include <boost/test/unit_test.hpp>
@@ -252,7 +252,7 @@ BOOST_AUTO_TEST_CASE(tcp_logger_hub_rejects_trace_ports_without_adjacent_command
 
 BOOST_AUTO_TEST_CASE(tcp_logger_hub_keeps_command_and_trace_channels_separate)
 {
-    tools::os::socket::Runtime runtime;
+    os::socket::Runtime runtime;
     BOOST_REQUIRE(runtime.isInitialized());
     const auto tracePort = findAdjacentPorts();
 

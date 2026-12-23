@@ -11,9 +11,9 @@
  */
 #pragma once
 
-#include "tools/os/socket/Runtime.hpp"
-#include "tools/os/socket/TcpSocket.hpp"
-#include "tools/os/thread/Thread.h"
+#include "os/socket/Runtime.hpp"
+#include "os/socket/TcpSocket.hpp"
+#include "os/thread/Thread.h"
 #include "util/logger/ILoggerCtrl.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -77,7 +77,7 @@ protected:
 private:
     struct Session;
 
-    void acceptLoop(tools::os::socket::TcpSocket& listener, bool traceStream);
+    void acceptLoop(os::socket::TcpSocket& listener, bool traceStream);
     void runTraceSession(const std::shared_ptr<Session>& session);
     void runCommandSession(const std::shared_ptr<Session>& session);
     void removeSession(const std::shared_ptr<Session>& session);
@@ -85,15 +85,15 @@ private:
     void broadcast(const char* data, std::size_t size);
     [[nodiscard]] bool sendToSession(Session& session, std::string_view data);
 
-    tools::os::socket::Runtime _socketRuntime;
+    os::socket::Runtime _socketRuntime;
     std::uint16_t _port;
     std::uint16_t _commandPort;
     std::shared_ptr<LogService> _logs;
     std::atomic<bool> _running{false};
-    std::unique_ptr<tools::os::thread::Thread> _traceAcceptThread;
-    std::unique_ptr<tools::os::thread::Thread> _commandAcceptThread;
-    tools::os::socket::TcpSocket _listener;
-    tools::os::socket::TcpSocket _commandListener;
+    std::unique_ptr<os::thread::Thread> _traceAcceptThread;
+    std::unique_ptr<os::thread::Thread> _commandAcceptThread;
+    os::socket::TcpSocket _listener;
+    os::socket::TcpSocket _commandListener;
     mutable std::mutex _sessionsMutex;
     std::vector<std::shared_ptr<Session>> _sessions;
 };

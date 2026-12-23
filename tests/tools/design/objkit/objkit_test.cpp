@@ -15,7 +15,7 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/scheduler/EventScheduler.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
-#include "tools/os/thread/ThreadPolicy.hpp"
+#include "os/thread/ThreadPolicy.hpp"
 #include "util/logger/Logger.hpp"
 
 #include <boost/test/unit_test.hpp>
@@ -28,7 +28,7 @@ using namespace tools::design::config;
 using namespace tools::design::factory;
 using namespace tools::design::objkit;
 using namespace tools::design::scheduler;
-using namespace tools::os::thread;
+using namespace os::thread;
 
 namespace tools::design::test
 {
@@ -268,9 +268,9 @@ BOOST_AUTO_TEST_CASE(objkit_error_paths_and_drain)
     app.logs = std::make_shared<util::logger::LogService>();
     tools::design::objkit::ObjKit kitSched(app, center->root()["A"]);
     BOOST_CHECK_THROW(
-        kitSched.needScheduler(tools::os::thread::ThreadPriority::Normal,
+        kitSched.needScheduler(os::thread::ThreadPriority::Normal,
                                tools::design::scheduler::SchedulerShare::Shared,
-                               tools::os::thread::SchedulingPolicy::RoundRobin),
+                               os::thread::SchedulingPolicy::RoundRobin),
         std::runtime_error);
 
     kitSched.needScheduler();

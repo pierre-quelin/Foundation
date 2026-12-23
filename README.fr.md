@@ -49,14 +49,14 @@ marqués **Documentation** pointent vers une documentation propre au package.
       - [Interface graphique : `statemachine_designer`](https://github.com/pierre-quelin/statemachine_designer)
     - [`tools/design/time`](src/tools/design/time/) — demandes temporelles et gestionnaires d'horloge
   - **Services système**
-    - [`tools/os/startup`](src/tools/os/startup/) — démarrage et configuration du journal
-    - [`tools/os/sync`](src/tools/os/sync/) — mutex et sémaphores
-    - [`tools/os/thread`](src/tools/os/thread/) — threads et affinité CPU
-    - [`tools/os/timer`](src/tools/os/timer/) — temporisateurs et horloges pilotées
-    - [`tools/os/serport`](src/tools/os/serport/) — abstraction du port série et pont EventBus
-    - [`tools/os/smartcard`](src/tools/os/smartcard/) — abstraction des lecteurs de cartes à puce (PC/SC) et protocole CCID
-      - [Documentation](src/tools/os/smartcard/_docs/README.fr.md)
-    - [`tools/os/socket`](src/tools/os/socket/) — sockets TCP et UDP
+    - [`os/startup`](src/os/startup/) — démarrage et configuration du journal
+    - [`os/sync`](src/os/sync/) — mutex et sémaphores
+    - [`os/thread`](src/os/thread/) — threads et affinité CPU
+    - [`os/timer`](src/os/timer/) — temporisateurs et horloges pilotées
+    - [`os/serport`](src/os/serport/) — abstraction du port série et pont EventBus
+    - [`os/smartcard`](src/os/smartcard/) — abstraction des lecteurs de cartes à puce (PC/SC) et protocole CCID
+      - [Documentation](src/os/smartcard/_docs/README.fr.md)
+    - [`os/socket`](src/os/socket/) — sockets TCP et UDP
   - **Protocoles**
     - [`protocol/i2c`](src/protocol/i2c/) — prise en charge du protocole I2C
     - [`protocol/serial`](src/protocol/serial/) — prise en charge des protocoles série

@@ -16,8 +16,8 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
-#include "tools/os/sync/SemM.hpp"
-#include "tools/os/thread/Thread.h"
+#include "os/sync/SemM.hpp"
+#include "os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 #include "util/json/Json.hpp"
 
@@ -146,7 +146,7 @@ constexpr const char* KindPub = "pub";
             throw std::runtime_error("factory: instance already registered at '" + key + "'");
         }
 
-        tools::os::sync::SemM mutex;
+        os::sync::SemM mutex;
         config::Node ephemeral(&props, std::move(ephemeralPath), &mutex);
         return createShared<ITransport>(app, ephemeral);
     }
@@ -181,7 +181,7 @@ constexpr const char* KindPub = "pub";
         throw std::runtime_error("factory: instance already registered at '" + key + "'");
     }
 
-    tools::os::sync::SemM mutex;
+    os::sync::SemM mutex;
     config::Node ephemeral(&props, std::move(ephemeralPath), &mutex);
     auto obj = shareOwned(createAs<ITransport>(app, ephemeral, typeName));
     app.instances->put(key, obj);
@@ -406,7 +406,7 @@ void EventBus::synchronize(const std::vector<std::string>& expectedPlatforms,
             throw IpcException("EventBus::synchronize: timeout waiting for peers");
         }
         (void)_scheduler->synchronise(util::chrono::Delay(std::chrono::milliseconds(20)));
-        tools::os::thread::Thread::sleep_for(5_ms);
+        os::thread::Thread::sleep_for(5_ms);
     }
 }
 

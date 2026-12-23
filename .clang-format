@@ -80,7 +80,7 @@ IncludeCategories:
   - Regex: '^"[^/]+\.h(pp)?"$'
     Priority: 1
   # Projet Foundation (trampoline build/include)
-  - Regex: '^"(actsens|driver|io|protocol|sample|tools|util)/'
+  - Regex: '^"(actsens|driver|io|os|protocol|sample|tools|util)/'
     Priority: 2
   # Libs siblings / Description.xml fetch
   - Regex: '^"(mcp2221a|esplora)/'

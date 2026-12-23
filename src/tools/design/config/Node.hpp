@@ -11,7 +11,7 @@
  */
 #pragma once
 
-#include "tools/os/sync/SemM.hpp"
+#include "os/sync/SemM.hpp"
 #include "util/chrono/Delay.hpp"
 #include "util/json/Json.hpp"
 
@@ -130,7 +130,7 @@ class Node
 public:
     Node() = default;
 
-    Node(util::json::Json* json, std::string path, tools::os::sync::SemM* mutex) noexcept
+    Node(util::json::Json* json, std::string path, os::sync::SemM* mutex) noexcept
         : _json(json), _path(std::move(path)), _mutex(mutex)
     {
     }
@@ -147,7 +147,7 @@ public:
         {
             return false;
         }
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (!_json->is_object())
         {
             return false;
@@ -157,7 +157,7 @@ public:
 
     [[nodiscard]] Node operator[](std::string_view key) const
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr)
         {
             throw std::runtime_error("config::Node: null node");
@@ -172,7 +172,7 @@ public:
 
     [[nodiscard]] Node operator[](std::size_t index) const
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr)
         {
             throw std::runtime_error("config::Node: null node");
@@ -195,7 +195,7 @@ public:
         {
             return false;
         }
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         return _json->is_string();
     }
 
@@ -205,7 +205,7 @@ public:
         {
             return false;
         }
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         return _json->is_object();
     }
 
@@ -215,13 +215,13 @@ public:
         {
             return false;
         }
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         return _json->is_array();
     }
 
     [[nodiscard]] std::size_t size() const
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr)
         {
             throw std::runtime_error("config::Node: null node");
@@ -237,7 +237,7 @@ public:
 
     [[nodiscard]] Node at(std::string_view path) const
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr)
         {
             throw std::runtime_error("config::Node: null node");
@@ -251,7 +251,7 @@ public:
     template <typename T>
     [[nodiscard]] T value() const
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr)
         {
             throw std::runtime_error("config::Node: null node");
@@ -274,7 +274,7 @@ public:
     template <typename T>
     [[nodiscard]] T as() const
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr)
         {
             throw std::runtime_error("config::Node: null node");
@@ -300,7 +300,7 @@ public:
     template <typename T>
     [[nodiscard]] T value_or(T defaultValue) const
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr || _json->is_null())
         {
             return defaultValue;
@@ -329,7 +329,7 @@ public:
     template <typename T>
     void set_value(T value)
     {
-        const std::lock_guard<tools::os::sync::SemM> lock(*_mutex);
+        const std::lock_guard<os::sync::SemM> lock(*_mutex);
         if (_json == nullptr)
         {
             throw std::runtime_error("config::Node: null node");
@@ -345,7 +345,7 @@ public:
 private:
     util::json::Json* _json = nullptr;
     std::string _path;
-    tools::os::sync::SemM* _mutex = nullptr;
+    os::sync::SemM* _mutex = nullptr;
 };
 
 } // namespace tools::design::config

@@ -1,5 +1,5 @@
 #include <FoundationVersion.h>
-#include <tools/os/thread/Thread.h>
+#include <os/thread/Thread.h>
 
 #include <cstring>
 #include <iostream>
@@ -12,7 +12,7 @@ int main()
         return 1;
     }
 
-    tools::os::thread::Thread worker;
+    os::thread::Thread worker;
     worker.setName("consumer_test");
     return 0;
 }

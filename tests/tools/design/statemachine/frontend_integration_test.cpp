@@ -17,7 +17,7 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/time/ITimeManager.hpp"
 #include "tools/design/time/TimeManagerByTimer.hpp"
-#include "tools/os/timer/Timer.h"
+#include "os/timer/Timer.h"
 #include "util/chrono/Delay.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -33,7 +33,7 @@ using namespace tools::design::factory;
 using namespace tools::design::time;
 using namespace util::chrono;
 using namespace util::chrono::literals;
-using namespace tools::os::timer;
+using namespace os::timer;
 
 namespace sample::statemachine::test
 {

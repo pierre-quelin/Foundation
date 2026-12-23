@@ -32,18 +32,18 @@ Node LocalConfigCenter::root()
 
 Node LocalConfigCenter::root() const
 {
-    return Node(const_cast<util::json::Json*>(&_root), "", const_cast<tools::os::sync::SemM*>(&_mutex));
+    return Node(const_cast<util::json::Json*>(&_root), "", const_cast<os::sync::SemM*>(&_mutex));
 }
 
 std::string LocalConfigCenter::toJsonString() const
 {
-    const std::lock_guard<tools::os::sync::SemM> lock(_mutex);
+    const std::lock_guard<os::sync::SemM> lock(_mutex);
     return _root.dump(3);
 }
 
 void LocalConfigCenter::save(const std::filesystem::path& path) const
 {
-    const std::lock_guard<tools::os::sync::SemM> lock(_mutex);
+    const std::lock_guard<os::sync::SemM> lock(_mutex);
     std::ofstream out(path, std::ios::binary);
     if (!out)
     {
