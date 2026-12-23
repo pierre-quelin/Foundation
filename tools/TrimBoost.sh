@@ -33,13 +33,13 @@ rm -rf "${STAGE}/slim/libs" "${STAGE}/slim/doc" "${STAGE}/slim/more" \
        "${STAGE}/slim/boost-build.jam" "${STAGE}/slim/boost.css" "${STAGE}/slim/boost.png"
 
 # 4) Build deterministic archive layout: boost-<version>/boost/...
-PKG_DIR="${STAGE}/boost-${BOOST_VERSION}"
+PKG_DIR="${STAGE}/boost_${BOOST_VERSION//./_}"
 mkdir -p "${PKG_DIR}"
 mv "${STAGE}/slim/boost" "${STAGE}/slim/LICENSE_1_0.txt" "${PKG_DIR}/"
 
 OUT_ABS="$(realpath -m "${OUT_ZIP}")"
 rm -f "${OUT_ABS}"
-(cd "${STAGE}" && zip -rq -9 "${OUT_ABS}" "boost-${BOOST_VERSION}")
+(cd "${STAGE}" && zip -rq -9 "${OUT_ABS}" "boost_${BOOST_VERSION//./_}")
 
 echo "Created: ${OUT_ABS}"
 echo "Files:   $(find "${PKG_DIR}" -type f | wc -l)"
