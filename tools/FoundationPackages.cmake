@@ -20,6 +20,7 @@ macro(add_foundation_core_packages)
     # Demo + foundation_utests (frontend_integration_test)
     add_package(sample/statemachine)
 
+    add_package(os/env)
     add_package(os/sync)
     add_package(os/thread)
     add_package(os/timer)

@@ -17,12 +17,12 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/factory/Registry.hpp"
 #include "tools/design/factory/Tree.hpp"
+#include "os/env/Env.hpp"
 #include "os/serport/Serport.h"
 #include "util/logger/Logger.hpp"
 
 #include <boost/test/unit_test.hpp>
 
-#include <cstdlib>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -484,8 +484,8 @@ BOOST_AUTO_TEST_CASE(factory_serport_register)
  */
 BOOST_AUTO_TEST_CASE(factory_serport_hardware)
 {
-    const char* deviceName = std::getenv("FOUNDATION_TEST_SERIAL");
-    if (deviceName == nullptr || deviceName[0] == '\0')
+    const auto deviceName = os::env::get("FOUNDATION_TEST_SERIAL");
+    if (!deviceName || deviceName->empty())
     {
         BOOST_TEST_MESSAGE("skip factory_serport_hardware: set FOUNDATION_TEST_SERIAL "
                            "(e.g. COM1 or /dev/ttyS0)");
@@ -495,7 +495,7 @@ BOOST_AUTO_TEST_CASE(factory_serport_hardware)
     const std::string json = std::string(R"({
       "Port": {
         "InstanceOf": "os::serport::Serport",
-        "DeviceName": ")") + deviceName +
+        "DeviceName": ")") + *deviceName +
                              R"("
       }
     })";
@@ -507,7 +507,7 @@ BOOST_AUTO_TEST_CASE(factory_serport_hardware)
     BOOST_REQUIRE(port);
     if (!port->isReady())
     {
-        BOOST_TEST_MESSAGE("skip factory_serport_hardware: port not ready: " << deviceName);
+        BOOST_TEST_MESSAGE("skip factory_serport_hardware: port not ready: " << *deviceName);
         return;
     }
 

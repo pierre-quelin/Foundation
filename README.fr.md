@@ -49,6 +49,7 @@ marqués **Documentation** pointent vers une documentation propre au package.
       - [Interface graphique : `statemachine_designer`](https://github.com/pierre-quelin/statemachine_designer)
     - [`tools/design/time`](src/tools/design/time/) — demandes temporelles et gestionnaires d'horloge
   - **Services système**
+    - [`os/env`](src/os/env/) — lecture portable des variables d'environnement
     - [`os/startup`](src/os/startup/) — démarrage et configuration du journal
     - [`os/sync`](src/os/sync/) — mutex et sémaphores
     - [`os/thread`](src/os/thread/) — threads et affinité CPU
