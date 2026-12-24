@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import platform
 import shutil
 import stat
 import subprocess
@@ -53,7 +54,9 @@ def _warn(msg: str) -> None:
 
 
 def normalize_path(path: str | Path) -> str:
-    return os.path.normcase(os.path.normpath(os.path.abspath(str(path))))
+    return os.path.normcase(
+        os.path.normpath(os.path.abspath(os.path.expanduser(str(path))))
+    )
 
 
 def load_tree(description: Path) -> ET.ElementTree:
@@ -103,6 +106,25 @@ def variant_targets(variant: ET.Element) -> list[str]:
     return [t.text.strip() for t in variant.findall("build_target") if t.text]
 
 
+def _host_linux_arch() -> str:
+    machine = platform.machine().lower()
+    if machine in {"x86_64", "amd64"}:
+        return "x86_64"
+    if machine in {"aarch64", "arm64"}:
+        return "aarch64"
+    return machine
+
+
+def _variant_matches_host(variant: ET.Element) -> bool:
+    targets = variant_targets(variant)
+    if not targets:
+        return True
+    if os.name == "nt":
+        return any(t == "mingw64" or t.startswith("msvc") for t in targets)
+    arch = _host_linux_arch()
+    return any(t.startswith(f"linux-{arch}") for t in targets)
+
+
 def resolve_variant(
     root: ET.Element, cwd: Path, build_target_override: Optional[str] = None
 ) -> Optional[ET.Element]:
@@ -124,6 +146,8 @@ def resolve_variant(
 
     cwd_norm = normalize_path(cwd)
     for variant in variants:
+        if not _variant_matches_host(variant):
+            continue
         build_path = text_of(variant, "build_path")
         if not build_path:
             continue
@@ -134,9 +158,21 @@ def resolve_variant(
         if bp.startswith(cwd_norm + os.sep):
             return variant
 
+    available = []
+    for variant in variants:
+        vid = text_of(variant, "id") or "?"
+        bp_raw = text_of(variant, "build_path") or "<unset>"
+        for target in variant_targets(variant):
+            available.append(f"  - {target} (variant id={vid}, build_path={bp_raw})")
+
+    targets_block = "\n".join(available) if available else "  (none declared)"
     _die(
-        "No variant resolved: set BUILD_TARGET or add a <build_path> matching "
-        f"this project ({cwd_norm})"
+        f"No variant resolved for host path ({cwd_norm}).\n"
+        f"Available targets in Description.xml:\n{targets_block}\n"
+        "Pass BUILD_TARGET explicitly, for example:\n"
+        "  Linux/macOS: BUILD_TARGET=linux-x86_64-trixie ./Build.sh all\n"
+        "  PowerShell:  $env:BUILD_TARGET='mingw64'; .\\Build.ps1 all\n"
+        "  Inspect:     python3 tools/Dependencies.py -d Description.xml resolve --build-target <target>"
     )
 
 
