@@ -49,21 +49,21 @@ public:
     void start();
     void stop();
 
-    [[nodiscard]] int read(char* buffer, unsigned int size) override;
-    [[nodiscard]] int read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
-    [[nodiscard]] int write(const char* buffer, unsigned int size) override;
-    [[nodiscard]] int getNRead() override;
-    [[nodiscard]] int getNWrite() override;
-    int flush() override;
-    int wflush() override;
-    int rflush() override;
-    int cancel() override;
-    int setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override;
-    int setFlowCtrl(FlowCtrl flowCtrl) override;
-    int setModemCtrl(const ModemCtrl& modem) override;
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size) override;
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
+    [[nodiscard]] util::error::IoResult<SerialError> write(const char* buffer, unsigned int size) override;
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNRead() override;
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNWrite() override;
+    [[nodiscard]] SerialError flush() override;
+    [[nodiscard]] SerialError wflush() override;
+    [[nodiscard]] SerialError rflush() override;
+    [[nodiscard]] SerialError cancel() override;
+    [[nodiscard]] SerialError setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override;
+    [[nodiscard]] SerialError setFlowCtrl(FlowCtrl flowCtrl) override;
+    [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
     [[nodiscard]] ModemStatus getModemStatus() const override;
     [[nodiscard]] bool isReady() const override;
-    int reset() override;
+    [[nodiscard]] SerialError reset() override;
 
 private:
     struct PendingCmd
@@ -80,7 +80,7 @@ private:
     [[nodiscard]] bool waitCmd(const std::string& corr,
                                util::chrono::Delay timeout,
                                std::string* bodyOut);
-    int sendCmd(const util::json::Json& body, util::chrono::Delay timeout);
+    [[nodiscard]] SerialError sendCmd(const util::json::Json& body, util::chrono::Delay timeout);
     void onRx(const tools::design::ipc::Envelope& env);
     void onRep(const tools::design::ipc::Envelope& env);
     void onStatus(const tools::design::ipc::Envelope& env);

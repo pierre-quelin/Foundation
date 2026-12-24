@@ -182,7 +182,7 @@ void SerportBridge::onCmd(const tools::design::ipc::Envelope& env)
         const std::string op   = req.value("op", "");
         rep["corr"]            = corr;
 
-        int rc = -1;
+        SerialError rc = SerialError::InvalidParameter;
         if (op == "flush")
         {
             rc = _instance.flush();
@@ -217,7 +217,7 @@ void SerportBridge::onCmd(const tools::design::ipc::Envelope& env)
             modem.dtrDsr = static_cast<LinePairMode>(req.value("dtrDsr", 0));
             rc           = _instance.setModemCtrl(modem);
         }
-        rep["ok"] = (rc == 0);
+        rep["ok"] = (rc == SerialError::None);
         publishStatus(_instance.isReady());
     }
     catch (...)
@@ -242,12 +242,12 @@ void SerportBridge::rxLoop()
     char buf[256];
     while (_rxRunning.load())
     {
-        const int n = _instance.read(buf, sizeof(buf), 50_ms);
-        if (n > 0)
+        const auto res = _instance.read(buf, sizeof(buf), 50_ms);
+        if (res.value > 0U)
         {
             tools::design::ipc::Envelope env;
             env.topic = _topics.rx();
-            env.payload.assign(buf, buf + n);
+            env.payload.assign(buf, buf + res.value);
             try
             {
                 _transport.publish(env);
@@ -256,7 +256,7 @@ void SerportBridge::rxLoop()
             {
             }
         }
-        else if (n < 0)
+        else if (!res && res.error != SerialError::Timeout)
         {
             os::thread::Thread::sleep_for(20_ms);
         }

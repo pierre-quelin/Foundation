@@ -12,11 +12,24 @@
 #pragma once
 
 #include "util/chrono/Delay.hpp"
+#include "util/error/Result.hpp"
 
 #include <chrono>
+#include <cstdint>
 
 namespace os::serport
 {
+
+enum class SerialError : std::uint8_t
+{
+    None = 0,
+    NotOpen,
+    Timeout,
+    Canceled,
+    InvalidParameter,
+    NotSupported,
+    IoFailure,
+};
 
 /**
  * @brief Mode for one modem signal pair (RTS↔CTS or DTR↔DSR).
@@ -141,21 +154,21 @@ public:
     ISerport(ISerport&&)                 = delete;
     ISerport& operator=(ISerport&&)      = delete;
 
-    [[nodiscard]] virtual int read(char* buffer, unsigned int size)                            = 0;
-    [[nodiscard]] virtual int read(char* buffer, unsigned int size, util::chrono::Delay delay) = 0;
-    [[nodiscard]] virtual int write(const char* buffer, unsigned int size)                     = 0;
-    [[nodiscard]] virtual int getNRead()                                                       = 0;
-    [[nodiscard]] virtual int getNWrite()                                                      = 0;
-    virtual int flush()                                                                        = 0;
-    virtual int wflush()                                                                       = 0;
-    virtual int rflush()                                                                       = 0;
-    virtual int cancel()                                                                       = 0;
-    virtual int setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop)          = 0;
-    virtual int setFlowCtrl(FlowCtrl flowCtrl)                                                 = 0;
-    virtual int setModemCtrl(const ModemCtrl& modem)                                           = 0;
-    [[nodiscard]] virtual ModemStatus getModemStatus() const                                   = 0;
-    [[nodiscard]] virtual bool isReady() const                                                 = 0;
-    virtual int reset()                                                                        = 0;
+    [[nodiscard]] virtual util::error::IoResult<SerialError> read(char* buffer, unsigned int size)                            = 0;
+    [[nodiscard]] virtual util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) = 0;
+    [[nodiscard]] virtual util::error::IoResult<SerialError> write(const char* buffer, unsigned int size)                     = 0;
+    [[nodiscard]] virtual util::error::Result<std::size_t, SerialError> getNRead()                                            = 0;
+    [[nodiscard]] virtual util::error::Result<std::size_t, SerialError> getNWrite()                                           = 0;
+    [[nodiscard]] virtual SerialError flush()                                                                                 = 0;
+    [[nodiscard]] virtual SerialError wflush()                                                                                = 0;
+    [[nodiscard]] virtual SerialError rflush()                                                                                = 0;
+    [[nodiscard]] virtual SerialError cancel()                                                                                = 0;
+    [[nodiscard]] virtual SerialError setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop)                   = 0;
+    [[nodiscard]] virtual SerialError setFlowCtrl(FlowCtrl flowCtrl)                                                          = 0;
+    [[nodiscard]] virtual SerialError setModemCtrl(const ModemCtrl& modem)                                                    = 0;
+    [[nodiscard]] virtual ModemStatus getModemStatus() const                                                                  = 0;
+    [[nodiscard]] virtual bool isReady() const                                                                                = 0;
+    [[nodiscard]] virtual SerialError reset()                                                                                 = 0;
 };
 
 } // namespace os::serport

@@ -43,7 +43,7 @@ Serport::Serport(const std::string& deviceName) :
     StopBit stopBit   = StopBit::STOPBIT_1;
     FlowCtrl flowCtrl = FlowCtrl::FLOW_CTRL_NONE;
 
-    if (0 != openPort())
+    if (SerialError::None != openPort())
     {
         // We tolerate a start-up without being able to open the port
         // -> we leave ready to false and the user can use reset() to retry to open the port
@@ -66,22 +66,22 @@ Serport::Serport(const std::string& deviceName) :
     _tio.c_cc[VTIME] = 0; // No timeout but reset at each read()
 
     // Make changes now without waiting for data to complete
-    if (0 != configurePort())
+    if (SerialError::None != configurePort())
     {
         //        logErr( "os::Serport - Configure device" );
         return;
     }
 
-    if ((0 != setParams(bitRate, dataBit, parity, stopBit)) ||
-        (0 != setFlowCtrl(flowCtrl)) ||
-        (0 != applyModemCtrlToPort()))
+    if ((SerialError::None != setParams(bitRate, dataBit, parity, stopBit)) ||
+        (SerialError::None != setFlowCtrl(flowCtrl)) ||
+        (SerialError::None != applyModemCtrlToPort()))
     {
         //        logErr( "os::Serport - Configure device" );
         return;
     }
 
     // Flush read and write buffers
-    flush();
+    (void)flush();
 
     _bPortReady = true;
 }
@@ -95,11 +95,11 @@ Serport::~Serport()
     closePort();
 }
 
-int Serport::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop)
+SerialError Serport::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
-    int returnValue = 0;
+    SerialError returnValue = SerialError::None;
 
     // Baud rate
     switch (bRate)
@@ -137,7 +137,7 @@ int Serport::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nSto
             _tio.c_cflag |= B115200;
             break;
         default:
-            returnValue = -1;
+            returnValue = SerialError::InvalidParameter;
             break;
     }
 
@@ -161,7 +161,7 @@ int Serport::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nSto
             _tio.c_cflag |= CS8;
             break;
         default:
-            returnValue = -1;
+            returnValue = SerialError::InvalidParameter;
             break;
     }
 
@@ -182,7 +182,7 @@ int Serport::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nSto
         case Parity::PARITY_MARK:
         case Parity::PARITY_SPACE:
         default:
-            returnValue = -1;
+            returnValue = SerialError::InvalidParameter;
             break;
     }
 
@@ -193,19 +193,19 @@ int Serport::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nSto
             _tio.c_cflag &= ~CSTOPB;
             break;
         case StopBit::STOPBIT_15:
-            returnValue = -1;
+            returnValue = SerialError::InvalidParameter;
             break;
         case StopBit::STOPBIT_2:
             _tio.c_cflag |= CSTOPB;
             break;
         default:
-            returnValue = -1;
+            returnValue = SerialError::InvalidParameter;
             break;
     }
 
-    if (0 != returnValue)
+    if (SerialError::None != returnValue)
     {
-        return -1;
+        return SerialError::InvalidParameter;
     }
 
     return configurePort();
@@ -214,7 +214,7 @@ int Serport::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nSto
 /**
  * Set software flow control (XON/XOFF). FLOW_CTRL_HW aliases ModemCtrl rtsCts=FlowControl.
  */
-int Serport::setFlowCtrl(FlowCtrl flowCtrl)
+SerialError Serport::setFlowCtrl(FlowCtrl flowCtrl)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
@@ -232,21 +232,21 @@ int Serport::setFlowCtrl(FlowCtrl flowCtrl)
             _modemCtrl.rtsCts = LinePairMode::FlowControl;
             break;
         default:
-            return -1;
+            return SerialError::InvalidParameter;
     }
 
-    if (0 != configurePort())
+    if (SerialError::None != configurePort())
     {
-        return -1;
+        return SerialError::InvalidParameter;
     }
     return applyModemCtrlToPort();
 }
 
-int Serport::applyModemCtrlToPort()
+SerialError Serport::applyModemCtrlToPort()
 {
     if (_fd < 0)
     {
-        return -1;
+        return SerialError::InvalidParameter;
     }
 
     // RTS/CTS: CRTSCTS only in FlowControl; otherwise clear and drive TIOCM_RTS.
@@ -258,9 +258,9 @@ int Serport::applyModemCtrlToPort()
     {
         _tio.c_cflag &= ~CRTSCTS;
     }
-    if (0 != configurePort())
+    if (SerialError::None != configurePort())
     {
-        return -1;
+        return SerialError::InvalidParameter;
     }
 
     int status = 0;
@@ -269,8 +269,8 @@ int Serport::applyModemCtrlToPort()
         return errno == ENOTTY &&
                        _modemCtrl.rtsCts == LinePairMode::Off &&
                        _modemCtrl.dtrDsr == LinePairMode::Off
-                   ? 0
-                   : -1;
+                   ? SerialError::None
+                   : SerialError::InvalidParameter;
     }
 
     if (_modemCtrl.rtsCts == LinePairMode::Assert)
@@ -296,12 +296,12 @@ int Serport::applyModemCtrlToPort()
 
     if (ioctl(_fd, TIOCMSET, &status) < 0)
     {
-        return -1;
+        return SerialError::InvalidParameter;
     }
-    return 0;
+    return SerialError::None;
 }
 
-int Serport::setModemCtrl(const ModemCtrl& modem)
+SerialError Serport::setModemCtrl(const ModemCtrl& modem)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
     _modemCtrl = modem;
@@ -332,34 +332,33 @@ ModemStatus Serport::getModemStatus() const
  *
  * @param[in] buffer the buffer to write.
  * @param[in] size the number of bytes to write.
- * @return the number of bytes written, or -1 on error.
+ * @return transferred byte count and @ref SerialError status.
  */
-int Serport::write(const char* buffer, unsigned int size)
+util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned int size)
 {
     const std::lock_guard<std::mutex> lock(_mutexWrite);
 
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
-        if (!_bPortReady && (0 != reset()))
+        if (!_bPortReady)
         {
-            return -1;
+            const auto err = reset();
+            if (err != SerialError::None)
+            {
+                return {0U, err};
+            }
         }
     }
 
-    int nbBytes = static_cast<int>(::write(_fd, buffer, static_cast<size_t>(size)));
-
-    if (nbBytes > 0)
-    {
-        //        logInfo(TxPrefix, buffer, nbBytes);
-    }
-    else if (nbBytes < 0)
+    const ssize_t nbBytes = ::write(_fd, buffer, static_cast<size_t>(size));
+    if (nbBytes < 0)
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
-        //        logErr( "Serport::write ERROR %d (size: %u)", errno, size );
+        return {0U, SerialError::IoFailure};
     }
 
-    return nbBytes;
+    return {static_cast<std::size_t>(nbBytes), SerialError::None};
 }
 
 /**
@@ -367,48 +366,46 @@ int Serport::write(const char* buffer, unsigned int size)
  *
  * @param[out] buffer the read buffer.
  * @param[in] size number of bytes to read.
- * @return On success, the number of bytes read is returned. It is not an error
- * if this number is smaller than the number of bytes requested.
+ * @return transferred byte count (which may be smaller than @p size) and @ref SerialError status.
  */
-int Serport::read(char* buffer, unsigned int size)
+util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size)
 {
     const std::lock_guard<std::mutex> lock(_mutexRead);
 
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
-        if (!_bPortReady && (0 != reset()))
+        if (!_bPortReady)
         {
-            return -1;
+            const auto err = reset();
+            if (err != SerialError::None)
+            {
+                return {0U, err};
+            }
         }
 
         if ((0 != _tio.c_cc[VTIME]) || (1 != _tio.c_cc[VMIN]))
         {
-            _tio.c_cc[VTIME] = 0; // Wait indefinitely for the first character
-            _tio.c_cc[VMIN]  = 1; // Read at least one character
+            _tio.c_cc[VTIME] = 0;
+            _tio.c_cc[VMIN]  = 1;
 
-            // Make changes now without waiting for data to complete
-            if (0 != configurePort())
+            const auto err = configurePort();
+            if (err != SerialError::None)
             {
                 _bPortReady = false;
-                return -1;
+                return {0U, err};
             }
         }
     }
 
-    int nbBytes = static_cast<int>(::read(_fd, buffer, static_cast<size_t>(size)));
-
-    if (nbBytes > 0)
-    {
-        //        logInfo(RxPrefix, buffer, nbBytes);
-    }
-    else if (nbBytes < 0)
+    const ssize_t nbBytes = ::read(_fd, buffer, static_cast<size_t>(size));
+    if (nbBytes < 0)
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
-        //        logErr( "Serport::read ERROR %d", errno );
+        return {0U, SerialError::IoFailure};
     }
 
-    return nbBytes;
+    return {static_cast<std::size_t>(nbBytes), SerialError::None};
 }
 
 /**
@@ -417,133 +414,131 @@ int Serport::read(char* buffer, unsigned int size)
  * @param[out] buffer the read buffer.
  * @param[in] size number of bytes to read.
  * @param[in] delay a timeout (100ms min).
- * @return On success, the number of bytes read is returned. It is not an error
- * if this number is smaller than the number of bytes requested.
+ * @return transferred byte count (which may be smaller than @p size) and @ref SerialError status
+ * (@ref SerialError::Timeout if no byte arrived).
  */
-int Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
+util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
 {
     const std::lock_guard<std::mutex> lock(_mutexRead);
 
     const auto delayMs =
         std::chrono::duration_cast<std::chrono::milliseconds>(delay.toNanoseconds());
-    int timeoutTenths = static_cast<int>(delayMs.count() / 100);
+    const int timeoutTenths = static_cast<int>(delayMs.count() / 100);
 
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
-        if (!_bPortReady && (0 != reset()))
+        if (!_bPortReady)
         {
-            return -1;
+            const auto err = reset();
+            if (err != SerialError::None)
+            {
+                return {0U, err};
+            }
         }
 
         if ((timeoutTenths != _tio.c_cc[VTIME]) || (0 != _tio.c_cc[VMIN]))
         {
-            _tio.c_cc[VTIME] = timeoutTenths; // Time to wait for the first character (tenths of seconds)
-            _tio.c_cc[VMIN]  = 0;             // No minimum number of characters
+            _tio.c_cc[VTIME] = static_cast<cc_t>(timeoutTenths);
+            _tio.c_cc[VMIN]  = 0;
 
-            // Make changes now without waiting for data to complete
-            if (0 != configurePort())
+            const auto err = configurePort();
+            if (err != SerialError::None)
             {
                 _bPortReady = false;
-                return -1;
+                return {0U, err};
             }
         }
     }
 
-    int nbBytes = static_cast<int>(::read(_fd, buffer, static_cast<size_t>(size)));
-
-    if (nbBytes > 0)
-    {
-        //        logInfo(RxPrefix, buffer, nbBytes);
-    }
-    else if (nbBytes < 0)
+    const ssize_t nbBytes = ::read(_fd, buffer, static_cast<size_t>(size));
+    if (nbBytes < 0)
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
-        //        logErr( "Serport::read ERROR %d", errno );
+        return {0U, SerialError::IoFailure};
+    }
+    if (nbBytes == 0 && size > 0U)
+    {
+        return {0U, SerialError::Timeout};
     }
 
-    return nbBytes;
+    return {static_cast<std::size_t>(nbBytes), SerialError::None};
 }
 
 /**
  * @brief Reset the port
  */
-int Serport::reset()
+SerialError Serport::reset()
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     closePort();
 
-    if (0 != openPort())
+    if (SerialError::None != openPort())
     {
         //        logInfo( "reset - openPort" );
-        return -1;
+        return SerialError::IoFailure;
     }
 
-    if (0 != configurePort())
+    if (SerialError::None != configurePort())
     {
         //        logInfo( "reset - configurePort" );
-        return -1;
+        return SerialError::IoFailure;
     }
 
     _bPortReady = true;
-    return 0;
+    return SerialError::None;
 }
 
 /**
  * @brief Obtain the number of chars in the read buffer
  */
-int Serport::getNRead()
+util::error::Result<std::size_t, SerialError> Serport::getNRead()
 {
+    if (_fd < 0)
+    {
+        return {0U, SerialError::NotOpen};
+    }
     int nbBytesUnread = 0;
-    (void)ioctl(_fd, FIONREAD, &nbBytesUnread);
-    return nbBytesUnread;
+    if (ioctl(_fd, FIONREAD, &nbBytesUnread) < 0)
+    {
+        return {0U, SerialError::IoFailure};
+    }
+    return {static_cast<std::size_t>(nbBytesUnread), SerialError::None};
 }
 
 /**
  * @brief Clear the read and write buffers
  */
-int Serport::flush()
+SerialError Serport::flush()
 {
-    if (0 != tcflush(_fd, TCIOFLUSH))
-    {
-        return -1;
-    }
-    return 0;
+    return (0 != tcflush(_fd, TCIOFLUSH)) ? SerialError::IoFailure : SerialError::None;
 }
 
 /**
  * @brief Clear the write buffer
  */
-int Serport::wflush()
+SerialError Serport::wflush()
 {
-    if (0 != tcflush(_fd, TCOFLUSH))
-    {
-        return -1;
-    }
-    return 0;
+    return (0 != tcflush(_fd, TCOFLUSH)) ? SerialError::IoFailure : SerialError::None;
 }
 
 /**
  * @brief Clear the read buffer
  */
-int Serport::rflush()
+SerialError Serport::rflush()
 {
-    if (0 != tcflush(_fd, TCIFLUSH))
-    {
-        return -1;
-    }
-    return 0;
+    return (0 != tcflush(_fd, TCIFLUSH)) ? SerialError::IoFailure : SerialError::None;
 }
 
-int Serport::openPort()
+SerialError Serport::openPort()
 {
     // Open the device in non-blocking mode
     _fd = open(_portName.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK);
     if (_fd < 0)
     {
         //        logInfo( "os::openPort - open [%s] ERROR %d", _portName, errno );
-        return -1;
+        return SerialError::NotOpen;
     }
 
     /**
@@ -569,18 +564,16 @@ int Serport::openPort()
     // Clear current port settings
     bzero(&_tio, sizeof(_tio));
 
-    return 0;
+    return SerialError::None;
 }
 
-int Serport::configurePort()
+SerialError Serport::configurePort()
 {
-    // Make changes now without waiting for data to complete
     if (0 != tcsetattr(_fd, TCSANOW, &_tio))
     {
-        //        logError( "os::configurePort - tcsetattr ERROR %d", errno );
-        return -1;
+        return SerialError::IoFailure;
     }
-    return 0;
+    return SerialError::None;
 }
 
 void Serport::closePort()

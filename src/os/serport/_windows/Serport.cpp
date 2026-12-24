@@ -27,8 +27,13 @@ static const std::string RxPrefix("R ");
  * Constructor
  */
 Serport::Serport(const std::string& deviceName) :
-        _portName(deviceName),
-        _bPortReady(false), _hComm(NULL), _readEvent(NULL), _writeEvent(NULL), _canceledRead(false), _canceledWrite(false)
+    _portName(deviceName),
+    _bPortReady(false),
+    _hComm(NULL),
+    _readEvent(NULL),
+    _writeEvent(NULL),
+    _canceledRead(false),
+    _canceledWrite(false)
 {
     BitRate bitRate   = Serport::BitRate::BITRATE_9600;
     Parity parity     = Serport::Parity::PARITY_NONE;
@@ -44,36 +49,36 @@ Serport::Serport(const std::string& deviceName) :
     _commTimeouts.WriteTotalTimeoutConstant   = 0;
     _dcb.DCBlength                            = sizeof(_dcb);
     // _dcb.BaudRate     initialized by setParams
-    _dcb.fBinary = TRUE;
+    _dcb.fBinary                              = TRUE;
     // _dcb.fParity      initialized by setParams
-    _dcb.fOutxCtsFlow    = FALSE;
-    _dcb.fOutxDsrFlow    = FALSE;
-    _dcb.fDtrControl     = DTR_CONTROL_DISABLE;
-    _dcb.fDsrSensitivity = FALSE;
+    _dcb.fOutxCtsFlow                         = FALSE;
+    _dcb.fOutxDsrFlow                         = FALSE;
+    _dcb.fDtrControl                          = DTR_CONTROL_DISABLE;
+    _dcb.fDsrSensitivity                      = FALSE;
     // _dcb.fOutX        initialized by setFlowCtrl
     // _dcb.fInX         initialized by setFlowCtrl
-    _dcb.fErrorChar    = FALSE;
-    _dcb.fNull         = FALSE;
-    _dcb.fRtsControl   = RTS_CONTROL_DISABLE;
+    _dcb.fErrorChar                           = FALSE;
+    _dcb.fNull                                = FALSE;
+    _dcb.fRtsControl                          = RTS_CONTROL_DISABLE;
     // Modem lines: applied from _modemCtrl (default Off/Off) via applyModemCtrlToDcb().
-    _dcb.fAbortOnError = FALSE;
-    _dcb.fDummy2       = 0;
-    _dcb.wReserved     = 0;
-    _dcb.XonLim        = 10;  // values to be specialized according to the application
-    _dcb.XoffLim       = 100; //
+    _dcb.fAbortOnError                        = FALSE;
+    _dcb.fDummy2                              = 0;
+    _dcb.wReserved                            = 0;
+    _dcb.XonLim                               = 10;
+    _dcb.XoffLim                              = 100;
     // _dcb.ByteSize     initialized by setParams
     // _dcb.Parity       initialized by setParams
     // _dcb.StopBits     initialized by setParams
-    _dcb.XonChar    = 0x11;
-    _dcb.XoffChar   = 0x13;
-    _dcb.ErrorChar  = 0;
-    _dcb.EofChar    = 0;
-    _dcb.EvtChar    = 0;
-    _dcb.wReserved1 = 0;
+    _dcb.XonChar                              = 0x11;
+    _dcb.XoffChar                             = 0x13;
+    _dcb.ErrorChar                            = 0;
+    _dcb.EofChar                              = 0;
+    _dcb.EvtChar                              = 0;
+    _dcb.wReserved1                           = 0;
 
     // Opening the device with the default parameters
     bool ready = false;
-    if (0 != openPort("\\\\.\\" + _portName))
+    if (SerialError::None != openPort("\\\\.\\" + _portName))
     {
         // We tolerate a start-up without being able to open the port
         // -> we leave ready to false and the user can use reset() to retry to open the port
@@ -89,8 +94,8 @@ Serport::Serport(const std::string& deviceName) :
         }
 
         // Configure the port with default parameters
-        if ((0 != setParams(bitRate, dataBit, parity, stopBit)) &&
-            (0 != setFlowCtrl(flowCtrl)))
+        if ((SerialError::None != setParams(bitRate, dataBit, parity, stopBit)) &&
+            (SerialError::None != setFlowCtrl(flowCtrl)))
         {
 //            logErr( "os::Serport - Configure device" );
             return;
@@ -134,7 +139,7 @@ Serport::Serport(const std::string& deviceName) :
 Serport::~Serport()
 {
     // Completes reading and writing tasks
-    cancel();
+    (void)cancel();
 
     closePort();
 
@@ -144,8 +149,8 @@ Serport::~Serport()
         ::CloseHandle(_writeEvent);
 }
 
-int Serport::setParams(ISerport::BitRate bRate, ISerport::DataBit nData,
-                                ISerport::Parity parity, ISerport::StopBit nStop)
+SerialError Serport::setParams(ISerport::BitRate bRate, ISerport::DataBit nData,
+                               ISerport::Parity parity, ISerport::StopBit nStop)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
@@ -284,7 +289,7 @@ void Serport::applyModemCtrlToDcb()
 /**
  * Set software flow control (XON/XOFF). FLOW_CTRL_HW aliases ModemCtrl rtsCts=FlowControl.
  */
-int Serport::setFlowCtrl(FlowCtrl flowCtrl)
+SerialError Serport::setFlowCtrl(FlowCtrl flowCtrl)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
@@ -300,8 +305,8 @@ int Serport::setFlowCtrl(FlowCtrl flowCtrl)
             _dcb.fInX  = true;
             break;
         case Serport::FlowCtrl::FLOW_CTRL_HW:
-            _dcb.fOutX = false;
-            _dcb.fInX  = false;
+            _dcb.fOutX        = false;
+            _dcb.fInX         = false;
             _modemCtrl.rtsCts = LinePairMode::FlowControl;
             applyModemCtrlToDcb();
             break;
@@ -314,7 +319,7 @@ int Serport::setFlowCtrl(FlowCtrl flowCtrl)
     return configurePort();
 }
 
-int Serport::setModemCtrl(const ModemCtrl& modem)
+SerialError Serport::setModemCtrl(const ModemCtrl& modem)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
     _modemCtrl = modem;
@@ -345,26 +350,27 @@ ModemStatus Serport::getModemStatus() const
 /**
  * Write data
  */
-int Serport::write(const char* buffer, unsigned int size)
+util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned int size)
 {
     const std::lock_guard<std::mutex> lock(_mutexWrite);
 
     // If the port is not ready, try to reconnect it
     {
         const std::lock_guard<std::recursive_mutex> rlock(_mutex);
-        if (!_bPortReady && (0 != reset()))
+        if (!_bPortReady)
         {
-            return -1;
+            const auto err = reset();
+            if (err != SerialError::None)
+            {
+                return {0U, err};
+            }
         }
     }
 
-    // Writing with cancel management
-    OVERLAPPED overlapped;
-    overlapped.hEvent     = _writeEvent;
-    overlapped.Offset     = 0;
-    overlapped.OffsetHigh = 0;
-    _canceledWrite       = false;
-    int res               = ::WriteFile(_hComm, buffer, size, NULL, &overlapped);
+    OVERLAPPED overlapped{};
+    overlapped.hEvent = _writeEvent;
+    _canceledWrite    = false;
+    BOOL res          = ::WriteFile(_hComm, buffer, size, NULL, &overlapped);
     if ((0 == res) && (ERROR_IO_PENDING == (errno = ::GetLastError())))
     {
         WaitForSingleObject(_writeEvent, INFINITE);
@@ -373,36 +379,35 @@ int Serport::write(const char* buffer, unsigned int size)
             ::CancelIo(_hComm);
 //            logInfo( "Serport::write canceled" );
         }
-        res = 1;
+        res = TRUE;
     }
 
     // Obtaining the result
     unsigned long nbBytes = 0;
+    SerialError err       = SerialError::None;
     if (0 != res)
     {
-        BOOL ovlres = ::GetOverlappedResult(_hComm, &overlapped, &nbBytes, TRUE);
-        if (0 != ovlres)
-        {
-            if (0 != nbBytes)
-            {
-//                logInfo(TxPrefix, buffer, nbBytes ); // TODO
-            }
-        }
-        else
+        const BOOL ovlres = ::GetOverlappedResult(_hComm, &overlapped, &nbBytes, TRUE);
+        if (0 == ovlres)
         {
             errno = ::GetLastError();
+            err   = _canceledWrite ? SerialError::Canceled : SerialError::IoFailure;
+        }
+        else if (_canceledWrite)
+        {
+            err = SerialError::Canceled;
         }
     }
-
     // Error reporting
-    if (0 == res)
+    else
     {
+        err = SerialError::IoFailure;
         const std::lock_guard<std::recursive_mutex> rlock(_mutex);
         changePortReady(false);
 //        logErr( "Serport::write ERROR %08x (size: %d)", errno, size );
     }
 
-    return nbBytes;
+    return {static_cast<std::size_t>(nbBytes), err};
 }
 
 /**
@@ -412,7 +417,7 @@ int Serport::write(const char* buffer, unsigned int size)
  * @param size
  * @return
  */
-int Serport::read(char* buffer, unsigned int size)
+util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size)
 {
     return internalRead(buffer, size, 0);
 }
@@ -425,7 +430,7 @@ int Serport::read(char* buffer, unsigned int size)
  * @param delay
  * @return
  */
-int Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
+util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
 {
     const auto delayMs =
         std::chrono::duration_cast<std::chrono::milliseconds>(delay.toNanoseconds());
@@ -437,35 +442,34 @@ int Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
  *
  * @return
  */
-int Serport::reset()
+SerialError Serport::reset()
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     closePort();
 
-    if (openPort("\\\\.\\" + _portName) == -1)
+    if (const auto err = openPort("\\\\.\\" + _portName); err != SerialError::None)
     {
 //        logInfo( "reset - openPort" );
-        return -1;
+        return err;
     }
 
     // Reconfigure
-    if (configurePort() == -1)
+    if (const auto err = configurePort(); err != SerialError::None)
     {
-//        logInfo( "reset - configurePort" );
-        return -1;
+        return err;
     }
 
     // Reconfiguring timeouts
     if (!::SetCommTimeouts(_hComm, &_commTimeouts))
     {
-//        logInfo( "reset - SetCommTimeouts Error" );
-        return -1;
+ //        logInfo( "reset - SetCommTimeouts Error" );
+       return SerialError::IoFailure;
     }
 
     // Serial port is ready
     changePortReady(true);
-    return 0;
+    return SerialError::None;
 }
 
 /**
@@ -473,9 +477,9 @@ int Serport::reset()
  *
  * @return
  */
-int Serport::getNRead()
+util::error::Result<std::size_t, SerialError> Serport::getNRead()
 {
-    return -1;
+    return {0U, SerialError::NotSupported};
 }
 
 /**
@@ -483,9 +487,9 @@ int Serport::getNRead()
  *
  * @return
  */
-int Serport::getNWrite()
+util::error::Result<std::size_t, SerialError> Serport::getNWrite()
 {
-    return -1;
+    return {0U, SerialError::NotSupported};
 }
 
 /**
@@ -493,18 +497,11 @@ int Serport::getNWrite()
  *
  * @return
  */
-int Serport::flush()
+SerialError Serport::flush()
 {
-    BOOL res = ::PurgeComm(_hComm, PURGE_RXCLEAR | PURGE_TXCLEAR);
-    if (0 == res)
-    {
-//        errno = ::GetLastError();
-        return -1;
-    }
-    else
-    {
-        return 0;
-    }
+    return (0 == ::PurgeComm(_hComm, PURGE_RXCLEAR | PURGE_TXCLEAR))
+               ? SerialError::IoFailure
+               : SerialError::None;
 }
 
 /**
@@ -512,18 +509,11 @@ int Serport::flush()
  *
  * @return
  */
-int Serport::wflush()
+SerialError Serport::wflush()
 {
-    BOOL res = ::PurgeComm(_hComm, PURGE_TXCLEAR);
-    if (0 == res)
-    {
-//        errno = ::GetLastError();
-        return -1;
-    }
-    else
-    {
-        return 0;
-    }
+    return (0 == ::PurgeComm(_hComm, PURGE_TXCLEAR))
+               ? SerialError::IoFailure
+               : SerialError::None;
 }
 
 /**
@@ -531,18 +521,11 @@ int Serport::wflush()
  *
  * @return
  */
-int Serport::rflush()
+SerialError Serport::rflush()
 {
-    BOOL res = ::PurgeComm(_hComm, PURGE_RXCLEAR);
-    if (0 == res)
-    {
-//        errno = ::GetLastError();
-        return -1;
-    }
-    else
-    {
-        return 0;
-    }
+    return (0 == ::PurgeComm(_hComm, PURGE_RXCLEAR))
+               ? SerialError::IoFailure
+               : SerialError::None;
 }
 
 /**
@@ -550,13 +533,13 @@ int Serport::rflush()
  *
  * @return
  */
-int Serport::cancel()
+SerialError Serport::cancel()
 {
     _canceledRead  = true;
     _canceledWrite = true;
     ::SetEvent(_readEvent);
     ::SetEvent(_writeEvent);
-    return 0;
+    return SerialError::None;
 }
 
 // Internal methods
@@ -567,22 +550,22 @@ int Serport::cancel()
  * @param portname
  * @return
  */
-int Serport::openPort(const std::string& portname)
+SerialError Serport::openPort(const std::string& portname)
 {
     _hComm = CreateFile(portname.c_str(),
-                         GENERIC_READ | GENERIC_WRITE,
-                         0,
-                         NULL,
-                         OPEN_EXISTING,
-                         FILE_FLAG_OVERLAPPED,
-                         NULL);
+                        GENERIC_READ | GENERIC_WRITE,
+                        0,
+                        NULL,
+                        OPEN_EXISTING,
+                        FILE_FLAG_OVERLAPPED,
+                        NULL);
     if (_hComm == INVALID_HANDLE_VALUE)
     {
 //        logInfo( "os::openPort - open [%s] ERROR %08x ", portname, ::GetLastError() );
-        return -1;
+        return SerialError::NotOpen;
     }
 
-    return 0;
+    return SerialError::None;
 }
 
 /**
@@ -590,16 +573,16 @@ int Serport::openPort(const std::string& portname)
  *
  * @return
  */
-int Serport::configurePort()
+SerialError Serport::configurePort()
 {
     // Assigns the config to the port
     if (!::SetCommState(_hComm, &_dcb))
     {
 //        logError( "os::ConfigurePort - SetCommState ERROR %08x", ::GetLastError() );
-        return -1;
+        return SerialError::IoFailure;
     }
 
-    return 0;
+    return SerialError::None;
 }
 
 /**
@@ -622,21 +605,24 @@ void Serport::closePort()
  * @param[size] how many chars to read
  * @param[in] inter-char timeout in milliseconds or zero for blocking read
  */
-int Serport::internalRead(char* buffer, unsigned int size, unsigned long tout)
+util::error::IoResult<SerialError> Serport::internalRead(char* buffer, unsigned int size, unsigned long tout)
 {
     const std::lock_guard<std::mutex> lock(_mutexRead);
 
     {
         const std::lock_guard<std::recursive_mutex> rlock(_mutex);
 
-        // If the port is not ready, try to reconnect it
-        if (!_bPortReady && (0 != reset()))
+        if (!_bPortReady)
         {
-            return -1;
+            const auto err = reset();
+            if (err != SerialError::None)
+            {
+                return {0U, err};
+            }
         }
 
-        // Reconfigure the read timeout if necessary
-        if ((DWORD)tout != _commTimeouts.ReadTotalTimeoutConstant)
+         // Reconfigure the read timeout if necessary
+       if (static_cast<DWORD>(tout) != _commTimeouts.ReadTotalTimeoutConstant)
         {
             _commTimeouts.ReadIntervalTimeout        = MAXDWORD;
             _commTimeouts.ReadTotalTimeoutMultiplier = MAXDWORD;
@@ -645,18 +631,16 @@ int Serport::internalRead(char* buffer, unsigned int size, unsigned long tout)
             {
                 changePortReady(false);
                 //                logError( "os::internalRead - SetCommTimeouts ERROR %08x", ::GetLastError() );
-                return -1;
+                return {0U, SerialError::IoFailure};
             }
         }
     }
 
     // Reading with cancel management
-    OVERLAPPED overlapped;
-    overlapped.hEvent     = _readEvent;
-    overlapped.Offset     = 0;
-    overlapped.OffsetHigh = 0;
-    _canceledRead        = false;
-    int res               = ::ReadFile(_hComm, buffer, size, NULL, &overlapped);
+    OVERLAPPED overlapped{};
+    overlapped.hEvent = _readEvent;
+    _canceledRead     = false;
+    BOOL res          = ::ReadFile(_hComm, buffer, size, NULL, &overlapped);
     if ((0 == res) && (ERROR_IO_PENDING == (errno = ::GetLastError())))
     {
         WaitForSingleObject(_readEvent, INFINITE);
@@ -665,37 +649,38 @@ int Serport::internalRead(char* buffer, unsigned int size, unsigned long tout)
             ::CancelIo(_hComm);
 //            logInfo( "Serport::internalRead canceled" );
         }
-        res = 1;
+        res = TRUE;
     }
 
     // Getting the result
     unsigned long nbBytes = 0;
+    SerialError err       = SerialError::None;
     if (0 != res)
     {
-        BOOL ovlres = ::GetOverlappedResult(_hComm, &overlapped, &nbBytes, TRUE);
-        if (0 != ovlres)
-        {
-            if (0 != nbBytes)
-            {
-//                logReadData( RxPrefix, buffer, nbBytes );
-            }
-        }
-        else
+        const BOOL ovlres = ::GetOverlappedResult(_hComm, &overlapped, &nbBytes, TRUE);
+        if (0 == ovlres)
         {
             errno = ::GetLastError();
+            err   = _canceledRead ? SerialError::Canceled : SerialError::IoFailure;
+        }
+        else if (_canceledRead)
+        {
+            err = SerialError::Canceled;
+        }
+        else if (tout > 0UL && nbBytes == 0UL && size > 0U)
+        {
+            err = SerialError::Timeout;
         }
     }
-
     // Error reporting
-    if (0 == res)
+    else
     {
-//        logError( "Serport::internalRead ERROR %08x", errno );
-
+        err = SerialError::IoFailure;
         const std::lock_guard<std::recursive_mutex> rlock(_mutex);
         changePortReady(false);
     }
 
-    return nbBytes;
+    return {static_cast<std::size_t>(nbBytes), err};
 }
 
 /**
@@ -710,15 +695,6 @@ void Serport::changePortReady(bool ready)
         return;
 
     _bPortReady = ready;
-    if (!_bPortReady)
-    {
-//        logError( "changePortReady: Port NOT Ready" );
-    }
-    else
-    {
-//        logInfo( "changePortReady: Port is ready" );
-    }
-
     // TODO - Observer
     //    m_listenerManager.lock();
     //    for ( listenerIterator iter = beginListener();

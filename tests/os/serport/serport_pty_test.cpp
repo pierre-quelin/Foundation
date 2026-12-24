@@ -63,16 +63,19 @@ BOOST_AUTO_TEST_CASE(serport_linux_pty_roundtrip_and_controls)
     BOOST_REQUIRE(port);
     BOOST_CHECK(port->isReady());
 
-    BOOST_CHECK_EQUAL(
+    BOOST_CHECK(
         port->setParams(ISerport::BitRate::BITRATE_115200,
                         ISerport::DataBit::DATABIT_8,
                         ISerport::Parity::PARITY_NONE,
-                        ISerport::StopBit::STOPBIT_1),
-        0);
-    BOOST_CHECK_EQUAL(port->setFlowCtrl(ISerport::FlowCtrl::FLOW_CTRL_NONE), 0);
+                        ISerport::StopBit::STOPBIT_1) ==
+        os::serport::SerialError::None);
+    BOOST_CHECK(port->setFlowCtrl(ISerport::FlowCtrl::FLOW_CTRL_NONE) ==
+                os::serport::SerialError::None);
 
     const char tx[] = "PING";
-    BOOST_CHECK_EQUAL(port->write(tx, 4), 4);
+    const auto wr = port->write(tx, 4);
+    BOOST_CHECK(wr.ok());
+    BOOST_CHECK_EQUAL(wr.value, 4U);
 
     char masterRx[16] = {};
     const ssize_t nMaster = ::read(master, masterRx, sizeof(masterRx));
@@ -83,16 +86,17 @@ BOOST_AUTO_TEST_CASE(serport_linux_pty_roundtrip_and_controls)
     BOOST_REQUIRE_EQUAL(::write(master, masterTx, 4), 4);
 
     char rx[16] = {};
-    const int nSlave = port->read(rx, 4, 500_ms);
-    BOOST_REQUIRE_EQUAL(nSlave, 4);
+    const auto rd = port->read(rx, 4, 500_ms);
+    BOOST_REQUIRE(rd.ok());
+    BOOST_REQUIRE_EQUAL(rd.value, 4U);
     BOOST_CHECK_EQUAL(std::string(rx, 4), "PONG");
 
-    BOOST_CHECK_GE(port->getNRead(), 0);
-    BOOST_CHECK_EQUAL(port->getNWrite(), -1);
-    BOOST_CHECK_EQUAL(port->cancel(), -1);
-    BOOST_CHECK_EQUAL(port->flush(), 0);
-    BOOST_CHECK_EQUAL(port->rflush(), 0);
-    BOOST_CHECK_EQUAL(port->wflush(), 0);
+    BOOST_CHECK(port->getNRead().ok());
+    BOOST_CHECK(port->getNWrite().error == os::serport::SerialError::NotSupported);
+    BOOST_CHECK(port->cancel() == os::serport::SerialError::NotSupported);
+    BOOST_CHECK(port->flush() == os::serport::SerialError::None);
+    BOOST_CHECK(port->rflush() == os::serport::SerialError::None);
+    BOOST_CHECK(port->wflush() == os::serport::SerialError::None);
 
     port.reset();
     ::close(master);

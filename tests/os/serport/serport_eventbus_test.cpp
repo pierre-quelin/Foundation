@@ -45,12 +45,12 @@ class FakeSerport : public factory::IObject, public ISerport
 public:
     FakeSerport(ApplicationServices& /*app*/, Node /*node*/) {}
 
-    [[nodiscard]] int read(char* buffer, unsigned int size) override
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size) override
     {
         return read(buffer, size, 0_ms);
     }
 
-    [[nodiscard]] int read(char* buffer, unsigned int size, util::chrono::Delay delay) override
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) override
     {
         const auto deadline =
             std::chrono::steady_clock::now() +
@@ -68,61 +68,61 @@ public:
                         buffer[i] = _rx.front();
                         _rx.pop_front();
                     }
-                    return static_cast<int>(n);
+                    return {static_cast<std::size_t>(n), SerialError::None};
                 }
             }
             if (std::chrono::steady_clock::now() >= deadline)
             {
-                return 0;
+                return {0U, SerialError::Timeout};
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
         }
     }
 
-    [[nodiscard]] int write(const char* buffer, unsigned int size) override
+    [[nodiscard]] util::error::IoResult<SerialError> write(const char* buffer, unsigned int size) override
     {
         std::lock_guard<std::mutex> lock(_mutex);
         _rx.insert(_rx.end(), buffer, buffer + size);
         _ready = true;
-        return static_cast<int>(size);
+        return {static_cast<std::size_t>(size), SerialError::None};
     }
 
-    [[nodiscard]] int getNRead() override
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNRead() override
     {
         std::lock_guard<std::mutex> lock(_mutex);
-        return static_cast<int>(_rx.size());
+        return {_rx.size(), SerialError::None};
     }
 
-    [[nodiscard]] int getNWrite() override { return 0; }
-    int flush() override { return 0; }
-    int wflush() override { return 0; }
-    int rflush() override
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNWrite() override { return {0U, SerialError::None}; }
+    [[nodiscard]] SerialError flush() override { return SerialError::None; }
+    [[nodiscard]] SerialError wflush() override { return SerialError::None; }
+    [[nodiscard]] SerialError rflush() override
     {
         std::lock_guard<std::mutex> lock(_mutex);
         _rx.clear();
-        return 0;
+        return SerialError::None;
     }
-    int cancel() override { return 0; }
+    [[nodiscard]] SerialError cancel() override { return SerialError::None; }
 
-    int setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override
+    [[nodiscard]] SerialError setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override
     {
         _bitrate   = bRate;
         _databit   = nData;
         _parity    = parity;
         _stopBit   = nStop;
         _paramsSet = true;
-        return 0;
+        return SerialError::None;
     }
 
-    int setFlowCtrl(FlowCtrl flowCtrl) override
+    [[nodiscard]] SerialError setFlowCtrl(FlowCtrl flowCtrl) override
     {
         _flowctrl = flowCtrl;
-        return 0;
+        return SerialError::None;
     }
 
-    int setModemCtrl(const ModemCtrl& /*modem*/) override
+    [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& /*modem*/) override
     {
-        return 0;
+        return SerialError::None;
     }
 
     [[nodiscard]] ModemStatus getModemStatus() const override
@@ -131,7 +131,7 @@ public:
     }
 
     [[nodiscard]] bool isReady() const override { return _ready; }
-    int reset() override { return 0; }
+    [[nodiscard]] SerialError reset() override { return SerialError::None; }
 
     [[nodiscard]] bool paramsSet() const { return _paramsSet; }
 
@@ -195,22 +195,25 @@ BOOST_AUTO_TEST_CASE(serport_ghost_bridge_echo)
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
 
     const char* msg = "AT";
-    BOOST_CHECK_EQUAL(ghost->write(msg, 2), 2);
+    const auto wr = ghost->write(msg, 2);
+    BOOST_CHECK(wr.ok());
+    BOOST_CHECK_EQUAL(wr.value, 2U);
 
     char buf[8] = {};
-    int n       = 0;
-    for (int i = 0; i < 40 && n <= 0; ++i)
+    std::size_t n = 0;
+    for (int i = 0; i < 40 && n == 0U; ++i)
     {
-        n = ghost->read(buf, sizeof(buf), 50_ms);
+        const auto rd = ghost->read(buf, sizeof(buf), 50_ms);
+        n             = rd.value;
     }
-    BOOST_CHECK_EQUAL(n, 2);
+    BOOST_CHECK_EQUAL(n, 2U);
     BOOST_CHECK_EQUAL(std::string(buf, buf + n), "AT");
 
-    BOOST_CHECK_EQUAL(ghost->setParams(os::serport::ISerport::BitRate::BITRATE_115200,
-                                       os::serport::ISerport::DataBit::DATABIT_8,
-                                       os::serport::ISerport::Parity::PARITY_NONE,
-                                       os::serport::ISerport::StopBit::STOPBIT_1),
-                      0);
+    BOOST_CHECK(ghost->setParams(os::serport::ISerport::BitRate::BITRATE_115200,
+                                 os::serport::ISerport::DataBit::DATABIT_8,
+                                 os::serport::ISerport::Parity::PARITY_NONE,
+                                 os::serport::ISerport::StopBit::STOPBIT_1) ==
+                os::serport::SerialError::None);
     BOOST_CHECK(fake->paramsSet());
 
     ghost->stop();
@@ -235,6 +238,7 @@ BOOST_AUTO_TEST_CASE(serport_ghost_offline_write_fails)
     auto ghost = createShared<os::serport::SerportGhost>(app, app.config->root()["ComPortGhost"]);
     ghost->start();
     app.eventBus->stop();
-    BOOST_CHECK_EQUAL(ghost->write("x", 1), -1);
+    const auto wr = ghost->write("x", 1);
+    BOOST_CHECK(!wr.ok());
     ghost->stop();
 }

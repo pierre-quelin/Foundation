@@ -56,29 +56,29 @@ public:
     Serport(Serport&&)                 = delete;
     Serport& operator=(Serport&&)      = delete;
 
-    [[nodiscard]] int read(char* buffer, unsigned int size) override; ///< Does not work on Windows
-    [[nodiscard]] int read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
-    [[nodiscard]] int write(const char* buffer, unsigned int size) override;
-    [[nodiscard]] int getNRead() override;
-    [[nodiscard]] int getNWrite() override;
-    int flush() override;
-    int wflush() override;
-    int rflush() override;
-    int cancel() override;
-    int setParams(BitRate bRate, DataBit nData,
-                  Parity parity, StopBit nStop) override;
-    int setFlowCtrl(FlowCtrl flowCtrl) override;
-    int setModemCtrl(const ModemCtrl& modem) override;
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size) override; ///< Does not work on Windows
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
+    [[nodiscard]] util::error::IoResult<SerialError> write(const char* buffer, unsigned int size) override;
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNRead() override;
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNWrite() override;
+    [[nodiscard]] SerialError flush() override;
+    [[nodiscard]] SerialError wflush() override;
+    [[nodiscard]] SerialError rflush() override;
+    [[nodiscard]] SerialError cancel() override;
+    [[nodiscard]] SerialError setParams(BitRate bRate, DataBit nData,
+                                        Parity parity, StopBit nStop) override;
+    [[nodiscard]] SerialError setFlowCtrl(FlowCtrl flowCtrl) override;
+    [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
     [[nodiscard]] ModemStatus getModemStatus() const override;
     [[nodiscard]] bool isReady() const override { return _bPortReady; }
-    int reset() override;
+    [[nodiscard]] SerialError reset() override;
 
 protected:
-    int openPort(const std::string& portname);
+    [[nodiscard]] SerialError openPort(const std::string& portname);
     void closePort();
-    int configurePort();
+    [[nodiscard]] SerialError configurePort();
     void applyModemCtrlToDcb();
-    int internalRead(char* buffer, unsigned int size, unsigned long tout);
+    [[nodiscard]] util::error::IoResult<SerialError> internalRead(char* buffer, unsigned int size, unsigned long tout);
     void changePortReady(bool ready);
 
     explicit Serport(const std::string& deviceName);
@@ -90,9 +90,9 @@ private:
     DCB _dcb;                   ///< Port configuration
     COMMTIMEOUTS _commTimeouts; ///< Port time-outs configuration
 
-    std::recursive_mutex _mutex;      // Protection against concurrent opening/parameterization
-    std::mutex _mutexRead;  // Protection against concurrent reads
-    std::mutex _mutexWrite; // Protection against concurrent writes
+    std::recursive_mutex _mutex; // Protection against concurrent opening/parameterization
+    std::mutex _mutexRead;       // Protection against concurrent reads
+    std::mutex _mutexWrite;      // Protection against concurrent writes
 
     // Windows events for asynchronous I/O and cancellation management
     HANDLE _readEvent;
