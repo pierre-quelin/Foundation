@@ -70,7 +70,7 @@ int OutByPCA9539::init()
     {
         p += static_cast<uint16_t>(pin);
     }
-    if (-1 == _device->pinMode(p, PCA9539::Mode::OUTPUT))
+    if (protocol::i2c::I2cError::None != _device->pinMode(p, PCA9539::Mode::OUTPUT))
     {
         return -1;
     }
@@ -88,7 +88,7 @@ int OutByPCA9539::set(unsigned int value)
     for (const auto& pin : _pins)
     {
         PCA9539::State state = (((value >> offset) & 1) == 1) ? PCA9539::State::HIGH : PCA9539::State::LOW;
-        if (-1 == _device->digitalWrite(pin, state))
+        if (protocol::i2c::I2cError::None != _device->digitalWrite(pin, state))
         {
             return -1;
         }

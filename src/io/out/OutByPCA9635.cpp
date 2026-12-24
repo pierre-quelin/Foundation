@@ -80,7 +80,7 @@ int OutByPCA9635::set(unsigned int value)
     for (const auto& led : _leds)
     {
         PCA9635::LedDriver drv = (((value >> offset) & 1) == 1) ? PCA9635::LedDriver::LDRx_ON : PCA9635::LedDriver::LDRx_OFF;
-        if (-1 == _device->setLedDrvOut(led, drv))
+        if (protocol::i2c::I2cError::None != _device->setLedDrvOut(led, drv))
         {
             return -1;
         }

@@ -139,7 +139,7 @@ int RGBWLedByPCA9635::state(const State& state)
             }
             break;
     }
-    if (-1 == _device->setLedDrvOut(drivers))
+    if (protocol::i2c::I2cError::None != _device->setLedDrvOut(drivers))
     {
         return -1;
     }
@@ -179,8 +179,8 @@ int RGBWLedByPCA9635::blinkCtrl(const BlinkCtrl& blinkCtrl)
     _blinkCtrl = blinkCtrl;
 
     // Apply
-    return _device->setBlinkingGrpCtrl(static_cast<uint8_t>(blinkCtrl.percent * 255 / 100),
-                                       static_cast<uint8_t>((blinkCtrl.period.count() * 25) / 1000 - 1));
+    return (_device->setBlinkingGrpCtrl(static_cast<uint8_t>(blinkCtrl.percent * 255 / 100),
+                                       static_cast<uint8_t>((blinkCtrl.period.count() * 25) / 1000 - 1)) == protocol::i2c::I2cError::None) ? 0 : -1;
 }
 
 IRGBWLed::Color RGBWLedByPCA9635::brightness() const
@@ -207,7 +207,7 @@ int RGBWLedByPCA9635::brightness(const Color& color)
         // Apply
         for (const auto& [id, intensity] : _color)
         {
-            if (-1 == _device->setBrightness(_mapping[id], static_cast<uint8_t>(intensity * 255 / 100)))
+            if (protocol::i2c::I2cError::None != _device->setBrightness(_mapping[id], static_cast<uint8_t>(intensity * 255 / 100)))
             {
                 return -1;
             }

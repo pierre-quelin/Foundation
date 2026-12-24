@@ -67,7 +67,7 @@ int PWMByPCA9635::dutyCycleCtrl(const DutyCycleCtrl& ctrl)
     _dutyCycleCtrl.percent = ctrl.percent;
 
     // Apply
-    if (-1 == _device->setBrightness(_pin, static_cast<uint8_t>(_dutyCycleCtrl.percent * 255 / 100)))
+    if (protocol::i2c::I2cError::None != _device->setBrightness(_pin, static_cast<uint8_t>(_dutyCycleCtrl.percent * 255 / 100)))
     {
         return -1;
     }
@@ -93,21 +93,21 @@ int PWMByPCA9635::state(const State& state)
         case State::On:
             if (_dutyCycleCtrl.percent <= 0.0f)
             {
-                if (-1 == _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_OFF))
+                if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_OFF))
                 {
                     return -1;
                 }
             }
             else if (_dutyCycleCtrl.percent >= 100.0f)
             {
-                if (-1 == _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_ON))
+                if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_ON))
                 {
                     return -1;
                 }
             }
             else
             {
-                if (-1 == _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_BRI))
+                if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_BRI))
                 {
                     return -1;
                 }
@@ -117,7 +117,7 @@ int PWMByPCA9635::state(const State& state)
         case State::Off:
             [[fallthrough]];
         default:
-            if (-1 == _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_OFF))
+            if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_OFF))
             {
                 return -1;
             }

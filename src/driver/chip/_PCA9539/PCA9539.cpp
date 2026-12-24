@@ -4,7 +4,7 @@
  * All rights reserved
  *
  * For the full license text, see:
- * https://opensource.org/license/lgpl-3-0
+ * https://opensource.org
  */
 
 #include "driver/chip/PCA9539.h"
@@ -39,28 +39,29 @@ PCA9539::PCA9539(ApplicationServices& app, Node node) :
 {
 }
 
-int PCA9539::pinMode(uint16_t modes)
+I2cError PCA9539::pinMode(uint16_t modes)
 {
     const std::lock_guard lock(_mutex);
 
-    if (-1 == writeWord(static_cast<uint8_t>(Register::CONFIG), modes))
+    if (const auto err = writeWord(static_cast<uint8_t>(Register::CONFIG), modes); err != I2cError::None)
     {
         logger().log(LogService::LogLevel::ERROR, "writeWord(CONFIG, 0x{:04x}) : Error", static_cast<int>(modes));
-        return -1;
+        return err;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9539::pinMode(uint16_t pins, Mode mode)
+I2cError PCA9539::pinMode(uint16_t pins, Mode mode)
 {
     const std::lock_guard lock(_mutex);
 
-    uint16_t modes = 0;
-    if (-1 == readWord(static_cast<uint8_t>(Register::CONFIG), modes))
+    const auto rd = readWord(static_cast<uint8_t>(Register::CONFIG));
+    if (!rd)
     {
         logger().log(LogService::LogLevel::ERROR, "readWord(CONFIG, modes) : Error");
-        return -1;
+        return rd.error;
     }
+    uint16_t modes = rd.value;
 
     if (mode == Mode::OUTPUT)
     {
@@ -73,36 +74,37 @@ int PCA9539::pinMode(uint16_t pins, Mode mode)
         modes |= (pins & 0xFFFF);
     }
 
-    if (-1 == writeWord(static_cast<uint8_t>(Register::CONFIG), modes))
+    if (const auto err = writeWord(static_cast<uint8_t>(Register::CONFIG), modes); err != I2cError::None)
     {
         logger().log(LogService::LogLevel::ERROR, "writeWord(CONFIG, 0x{:04x}) : Error", static_cast<int>(modes));
-        return -1;
+        return err;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9539::pinPolarity(uint16_t polarities)
+I2cError PCA9539::pinPolarity(uint16_t polarities)
 {
     const std::lock_guard lock(_mutex);
 
-    if (-1 == writeWord(static_cast<uint8_t>(Register::POLARITY_INV), polarities))
+    if (const auto err = writeWord(static_cast<uint8_t>(Register::POLARITY_INV), polarities); err != I2cError::None)
     {
         logger().log(LogService::LogLevel::ERROR, "writeWord(POLARITY_INV, 0x{:04x}) : Error", static_cast<int>(polarities));
-        return -1;
+        return err;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9539::pinPolarity(uint16_t pins, Polarity polarity)
+I2cError PCA9539::pinPolarity(uint16_t pins, Polarity polarity)
 {
     const std::lock_guard lock(_mutex);
 
-    uint16_t polarities = 0;
-    if (-1 == readWord(static_cast<uint8_t>(Register::POLARITY_INV), polarities))
+    const auto rd = readWord(static_cast<uint8_t>(Register::POLARITY_INV));
+    if (!rd)
     {
         logger().log(LogService::LogLevel::ERROR, "readWord(POLARITY_INV, polarities) : Error");
-        return -1;
+        return rd.error;
     }
+    uint16_t polarities = rd.value;
 
     if (polarity == Polarity::NORMAL)
     {
@@ -115,62 +117,63 @@ int PCA9539::pinPolarity(uint16_t pins, Polarity polarity)
         polarities |= (pins & 0xFFFF);
     }
 
-    if (-1 == writeWord(static_cast<uint8_t>(Register::POLARITY_INV), polarities))
+    if (const auto err = writeWord(static_cast<uint8_t>(Register::POLARITY_INV), polarities); err != I2cError::None)
     {
         logger().log(LogService::LogLevel::ERROR, "writeWord(POLARITY_INV, 0x{:04x}) : Error", static_cast<int>(polarities));
-        return -1;
+        return err;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9539::digitalRead(uint16_t& states)
+util::error::Result<uint16_t, I2cError> PCA9539::digitalRead()
 {
     const std::lock_guard lock(_mutex); // TODO - review whether lock is needed
 
-    if (-1 == readWord(static_cast<uint8_t>(Register::INPUT), states))
+    const auto rd = readWord(static_cast<uint8_t>(Register::INPUT));
+    if (!rd)
     {
         logger().log(LogService::LogLevel::ERROR, "readWord(INPUT, inputs) : Error");
-        return -1;
+        return {0U, rd.error};
     }
-    return 0;
+    return {rd.value, I2cError::None};
 }
 
-int PCA9539::digitalRead(Pin pin, State& state)
+util::error::Result<PCA9539::State, I2cError> PCA9539::digitalRead(Pin pin)
 {
     const std::lock_guard lock(_mutex); // TODO - review whether lock is needed
 
-    uint16_t inputs = 0;
-    if (-1 == readWord(static_cast<uint8_t>(Register::INPUT), inputs))
+    const auto rd = readWord(static_cast<uint8_t>(Register::INPUT));
+    if (!rd)
     {
         logger().log(LogService::LogLevel::ERROR, "readWord(INPUT, inputs) : Error");
-        return -1;
+        return {State::LOW, rd.error};
     }
-    state = (inputs & pin) != 0 ? State::HIGH : State::LOW;
-    return 0;
+    return {(rd.value & pin) != 0 ? State::HIGH : State::LOW, I2cError::None};
 }
 
-int PCA9539::digitalWrite(uint16_t states)
+I2cError PCA9539::digitalWrite(uint16_t states)
 {
     const std::lock_guard lock(_mutex);
 
-    if (-1 == writeWord(static_cast<uint8_t>(Register::OUTPUT), states))
+    if (const auto err = writeWord(static_cast<uint8_t>(Register::OUTPUT), states); err != I2cError::None)
     {
         logger().log(LogService::LogLevel::ERROR, "writeWord(OUTPUT, 0x{:04x}) : Error", static_cast<int>(states));
-        return -1;
+        return err;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9539::digitalWrite(Pin pin, State state)
+I2cError PCA9539::digitalWrite(Pin pin, State state)
 {
     const std::lock_guard lock(_mutex);
 
-    uint16_t states = 0;
-    if (-1 == readWord(static_cast<uint8_t>(Register::OUTPUT), states))
+    const auto rd = readWord(static_cast<uint8_t>(Register::OUTPUT));
+    if (!rd)
     {
         logger().log(LogService::LogLevel::ERROR, "readWord(OUTPUT, states) : Error");
-        return -1;
+        return rd.error;
     }
+    uint16_t states = rd.value;
 
     if (state == State::LOW)
     {
@@ -183,24 +186,24 @@ int PCA9539::digitalWrite(Pin pin, State state)
         states |= static_cast<uint16_t>(pin) & 0xFFFF;
     }
 
-    if (-1 == writeWord(static_cast<uint8_t>(Register::OUTPUT), states))
+    if (const auto err = writeWord(static_cast<uint8_t>(Register::OUTPUT), states); err != I2cError::None)
     {
         logger().log(LogService::LogLevel::ERROR, "writeWord(OUTPUT, 0x{:04x}) : Error", static_cast<int>(states));
-        return -1;
+        return err;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9539::busCycleBegin()
+I2cError PCA9539::busCycleBegin()
 {
-    uint16_t states = 0;
-    if (-1 == digitalRead(states))
+    const auto rd = digitalRead();
+    if (!rd)
     {
-        return -1;
+        return rd.error;
     }
-    update(states);
+    update(rd.value);
 
-    return 0;
+    return I2cError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(driver::chip::PCA9539,

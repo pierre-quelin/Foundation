@@ -59,13 +59,13 @@ int InByPCA9539::init()
     uint16_t p = 0;
     for (const auto& [pin, polarity] : _pins)
     {
-        if (-1 == _device->pinPolarity(static_cast<uint16_t>(pin), polarity))
+        if (protocol::i2c::I2cError::None != _device->pinPolarity(static_cast<uint16_t>(pin), polarity))
         {
             return -1;
         }
         p += static_cast<uint16_t>(pin);
     }
-    if (-1 == _device->pinMode(p, PCA9539::Mode::INPUT))
+    if (protocol::i2c::I2cError::None != _device->pinMode(p, PCA9539::Mode::INPUT))
     {
         return -1;
     }
@@ -76,7 +76,12 @@ int InByPCA9539::init()
 int InByPCA9539::get(unsigned int& value) const
 {
     uint16_t reg = 0;
-    if (-1 == _device->digitalRead(reg))
+    const auto digRd = _device->digitalRead();
+    if (digRd)
+    {
+        reg = digRd.value;
+    }
+    if (!digRd)
     {
         return -1;
     }

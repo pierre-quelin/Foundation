@@ -49,7 +49,7 @@ int LedByPCA9539::init()
         return -1;
     }
 
-    if (-1 == _device->pinMode(static_cast<uint16_t>(_pin), PCA9539::Mode::OUTPUT))
+    if (protocol::i2c::I2cError::None != _device->pinMode(static_cast<uint16_t>(_pin), PCA9539::Mode::OUTPUT))
     {
         return -1;
     }
@@ -77,7 +77,7 @@ int LedByPCA9539::state(const State& state)
 
     // Apply
     PCA9539::State s = state == State::On ? PCA9539::State::HIGH : PCA9539::State::LOW;
-    if (-1 == _device->digitalWrite(_pin, s))
+    if (protocol::i2c::I2cError::None != _device->digitalWrite(_pin, s))
     {
         return -1;
     }

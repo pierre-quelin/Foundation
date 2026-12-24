@@ -53,15 +53,15 @@ public:
     /**
      * @brief Set power state to low power mode Off.
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int wakeUp();
+    [[nodiscard]] protocol::i2c::I2cError wakeUp();
     /**
      * @brief Set power state to low power mode On.
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int sleep();
+    [[nodiscard]] protocol::i2c::I2cError sleep();
 
     // Mode configuration
     enum class GrpCtrl
@@ -73,9 +73,9 @@ public:
      * @brief Set the mode register 2 group control state
      *
      * @param grpCtrl The group control state
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setModeGrpCtrl(GrpCtrl grpCtrl = GrpCtrl::DIMMING);
+    [[nodiscard]] protocol::i2c::I2cError setModeGrpCtrl(GrpCtrl grpCtrl = GrpCtrl::DIMMING);
 
     enum class LogicState
     {
@@ -88,9 +88,9 @@ public:
      * @param state The output logical state.
      *      INVERTED : Value to use when external driver used.
      *      NOT_INVERTED : Value to use when no external driver used.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setModeOutLogicState(LogicState state = LogicState::NOT_INVERTED);
+    [[nodiscard]] protocol::i2c::I2cError setModeOutLogicState(LogicState state = LogicState::NOT_INVERTED);
 
     enum class Driver
     {
@@ -103,9 +103,9 @@ public:
      * @param driver The output driver state
      *      TOTEM_POLE : The 4 LED outputs are configured with a totem pole structure.
      *      OPEN_DRAIN : The 4 LED outputs are configured with an open-drain structure.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setModeOutDrv(Driver driver = Driver::TOTEM_POLE);
+    [[nodiscard]] protocol::i2c::I2cError setModeOutDrv(Driver driver = Driver::TOTEM_POLE);
 
     enum class OELogicState
     {
@@ -120,9 +120,9 @@ public:
      *      LOW : LEDn = 0
      *      OUTDRV : LEDn = 1 when setModeOutDrv(TOTEM_POLE), LEDn = high-impedance when setModeOutDrv(OPEN_DRAIN).
      *      HIGH : LEDn = high-impedance
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setModeOutNE(OELogicState state = OELogicState::OUTDRV);
+    [[nodiscard]] protocol::i2c::I2cError setModeOutNE(OELogicState state = OELogicState::OUTDRV);
 
     /**
      * @brief Set the group duty cycle control.
@@ -130,9 +130,9 @@ public:
      * pwm is then used as a global brightness control allowing the LED outputs to be dimmed with the same value.
      *
      * @param pwm global brightness control.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setDimmingGrpCtrl(uint8_t pwm = 0xFF);
+    [[nodiscard]] protocol::i2c::I2cError setDimmingGrpCtrl(uint8_t pwm = 0xFF);
 
     /**
      * @brief Set the group duty cycle control.
@@ -141,9 +141,9 @@ public:
      *
      * @param pwm blinking period.
      * @param freq duty cycle.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setBlinkingGrpCtrl(uint8_t pwm = 0xFF, uint8_t freq = 0);
+    [[nodiscard]] protocol::i2c::I2cError setBlinkingGrpCtrl(uint8_t pwm = 0xFF, uint8_t freq = 0);
 
     enum class Led
     {
@@ -165,32 +165,32 @@ public:
      *
      * @param led The led
      * @param driver The driver output value
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setLedDrvOut(Led led, LedDriver driver);
+    [[nodiscard]] protocol::i2c::I2cError setLedDrvOut(Led led, LedDriver driver);
     /**
      * @brief Set all drivers output at the same value
      *
      * @param driver The driver value
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setLedDrvOut(LedDriver driver);
+    [[nodiscard]] protocol::i2c::I2cError setLedDrvOut(LedDriver driver);
     /**
      * @brief Sets the led output drivers
      *
      * @param drivers The desired led drivers
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setLedDrvOut(const std::vector<std::pair<Led, LedDriver>>& drivers);
+    [[nodiscard]] protocol::i2c::I2cError setLedDrvOut(const std::vector<std::pair<Led, LedDriver>>& drivers);
 
     /**
      * @brief Set individual led brightness
      *
      * @param led The led
      * @param pwm The brightness. 00h (0 % duty cycle = LED output off) to FFh (99.6 % duty cycle = LED output at maximum brightness).
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setBrightness(Led led, uint8_t pwm = 0);
+    [[nodiscard]] protocol::i2c::I2cError setBrightness(Led led, uint8_t pwm = 0);
     /**
      * @brief Set all leds brightness
      *
@@ -198,9 +198,9 @@ public:
      * @param pwm1 the brightness for the LED1.
      * @param pwm2 the brightness for the LED2.
      * @param pwm3 the brightness for the LED3.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setBrightness(uint8_t pwm0, uint8_t pwm1, uint8_t pwm2, uint8_t pwm3);
+    [[nodiscard]] protocol::i2c::I2cError setBrightness(uint8_t pwm0, uint8_t pwm1, uint8_t pwm2, uint8_t pwm3);
 
 private:
     PCA9633(const std::shared_ptr<protocol::i2c::I2CMaster>& master,

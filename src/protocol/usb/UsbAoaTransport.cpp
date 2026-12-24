@@ -23,9 +23,9 @@ class NullUsbAoaEndpoint final : public IUsbAoaEndpoint
 public:
     bool open(const UsbAoaConfig& /*config*/) override { return false; }
     void close() override {}
-    int readBulk(std::uint8_t* /*dst*/, std::size_t /*maxBytes*/, std::uint32_t /*timeoutMs*/) override
+    [[nodiscard]] util::error::IoResult<UsbError> readBulk(std::uint8_t* /*dst*/, std::size_t /*maxBytes*/, std::uint32_t /*timeoutMs*/) override
     {
-        return -1;
+        return {0U, UsbError::NotOpen};
     }
     bool writeBulk(const std::uint8_t* /*src*/,
                    std::size_t /*len*/,
@@ -125,17 +125,21 @@ void UsbAoaTransport::readLoop()
 
     while (!_stopRequested.load())
     {
-        const int n = _endpoint->readBulk(buf.data(), buf.size(), _config.readTimeoutMs);
-        if (n < 0)
+        const auto res = _endpoint->readBulk(buf.data(), buf.size(), _config.readTimeoutMs);
+        if (!res && res.error != UsbError::Timeout)
         {
+            if (res.value > 0U)
+            {
+                const std::string_view partial(reinterpret_cast<const char*>(buf.data()), res.value);
+                (void)framer.feed(partial);
+            }
             break;
         }
-        if (n == 0)
+        if (res.value == 0U)
         {
             continue;
         }
-        const std::string_view chunk(reinterpret_cast<const char*>(buf.data()),
-                                     static_cast<std::size_t>(n));
+        const std::string_view chunk(reinterpret_cast<const char*>(buf.data()), res.value);
         const auto msgs = framer.feed(chunk);
         tools::design::ipc::BridgeMessageHandler cb;
         {

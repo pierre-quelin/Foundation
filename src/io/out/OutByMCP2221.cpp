@@ -66,8 +66,8 @@ int OutByMCP2221::init()
 
     for (const auto& pin : _pins)
     {
-        if ((-1 == _device->setGPPinMode(pin, MCP2221::GPMode::GPIO)) &&
-            (-1 == _device->setGPIODirection(pin, MCP2221::GPIODirection::OUTPUT)))
+        if ((protocol::i2c::I2cError::None != _device->setGPPinMode(pin, MCP2221::GPMode::GPIO)) &&
+            (protocol::i2c::I2cError::None != _device->setGPIODirection(pin, MCP2221::GPIODirection::OUTPUT)))
         {
             return -1;
         }
@@ -86,7 +86,7 @@ int OutByMCP2221::set(unsigned int value)
     for (const auto& pin : _pins)
     {
         MCP2221::GPIOState state = (((value >> offset) & 1) == 1) ? MCP2221::GPIOState::HIGH : MCP2221::GPIOState::LOW;
-        if (-1 == _device->setGPIOState(pin, state))
+        if (protocol::i2c::I2cError::None != _device->setGPIOState(pin, state))
         {
             return -1;
         }

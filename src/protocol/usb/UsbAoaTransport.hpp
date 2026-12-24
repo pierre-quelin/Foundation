@@ -12,6 +12,7 @@
 #pragma once
 
 #include "tools/design/ipc/IBridgeTransport.hpp"
+#include "util/error/Result.hpp"
 
 #include <atomic>
 #include <cstdint>
@@ -23,6 +24,15 @@
 
 namespace protocol::usb
 {
+
+enum class UsbError : std::uint8_t
+{
+    None = 0,
+    NotOpen,
+    Timeout,
+    InvalidParameter,
+    IoFailure,
+};
 
 inline constexpr std::uint16_t AoaGoogleVid        = 0x18D1U;
 inline constexpr std::uint16_t AoaPidAccessory     = 0x2D00U;
@@ -81,8 +91,8 @@ public:
     /** @brief Close USB handle and release interface. */
     virtual void close() = 0;
 
-    /** @brief Read up to @p maxBytes from Bulk IN. Returns bytes read, 0 on timeout, -1 on error. */
-    virtual int readBulk(std::uint8_t* dst, std::size_t maxBytes, std::uint32_t timeoutMs) = 0;
+    /** @brief Read up to @p maxBytes from Bulk IN, returning transferred byte count and @ref UsbError status. */
+    [[nodiscard]] virtual util::error::IoResult<UsbError> readBulk(std::uint8_t* dst, std::size_t maxBytes, std::uint32_t timeoutMs) = 0;
 
     /** @brief Write @p len bytes to Bulk OUT. Returns true on full write. */
     virtual bool writeBulk(const std::uint8_t* src, std::size_t len, std::uint32_t timeoutMs) = 0;

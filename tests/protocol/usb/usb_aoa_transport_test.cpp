@@ -40,24 +40,24 @@ public:
 
     void close() override { closed.store(true); }
 
-    int readBulk(std::uint8_t* dst,
-                 const std::size_t maxBytes,
-                 const std::uint32_t /*timeoutMs*/) override
+    [[nodiscard]] util::error::IoResult<UsbError> readBulk(std::uint8_t* dst,
+                                                           const std::size_t maxBytes,
+                                                           const std::uint32_t /*timeoutMs*/) override
     {
         if (closed.load())
         {
-            return -1;
+            return {0U, UsbError::NotOpen};
         }
         std::lock_guard<std::mutex> lock(mutex);
         if (rxChunks.empty())
         {
-            return 0;
+            return {0U, UsbError::Timeout};
         }
         const std::string chunk = std::move(rxChunks.front());
         rxChunks.pop();
         const std::size_t n = std::min(maxBytes, chunk.size());
         std::memcpy(dst, chunk.data(), n);
-        return static_cast<int>(n);
+        return {n, UsbError::None};
     }
 
     bool writeBulk(const std::uint8_t* src,

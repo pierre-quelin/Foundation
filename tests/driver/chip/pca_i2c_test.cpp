@@ -36,6 +36,7 @@ namespace
 using driver::chip::PCA9539;
 using driver::chip::PCA9633;
 using driver::chip::PCA9635;
+using protocol::i2c::I2cError;
 using protocol::i2c::I2CMaster;
 using tools::design::ApplicationServices;
 using tools::design::config::createLocalFromString;
@@ -52,35 +53,35 @@ public:
     MockI2CMaster() = default;
     MockI2CMaster(ApplicationServices&, const Node&) {}
 
-    int init() override { return failNext ? (failNext = false, -1) : 0; }
-    int setSpeed(Speed) override { return failNext ? (failNext = false, -1) : 0; }
+    [[nodiscard]] I2cError init() override { return failNext ? (failNext = false, I2cError::IoFailure) : I2cError::None; }
+    [[nodiscard]] I2cError setSpeed(Speed) override { return failNext ? (failNext = false, I2cError::IoFailure) : I2cError::None; }
 
-    int read(uint8_t addr, uint8_t* buf, size_t len) override
+    [[nodiscard]] util::error::IoResult<I2cError> read(uint8_t addr, uint8_t* buf, size_t len) override
     {
         if (failNext)
         {
             failNext = false;
-            return -1;
+            return {0U, I2cError::IoFailure};
         }
-        const auto& mem = regs[addr];
+        const auto& mem     = regs[addr];
         const uint8_t start = lastReg[addr];
         for (size_t i = 0; i < len; ++i)
         {
             buf[i] = mem[static_cast<uint8_t>(start + i)];
         }
-        return static_cast<int>(len);
+        return {len, I2cError::None};
     }
 
-    int write(uint8_t addr, const uint8_t* buf, size_t len) override
+    [[nodiscard]] util::error::IoResult<I2cError> write(uint8_t addr, const uint8_t* buf, size_t len) override
     {
         if (failNext)
         {
             failNext = false;
-            return -1;
+            return {0U, I2cError::IoFailure};
         }
         if (len == 0)
         {
-            return 0;
+            return {0U, I2cError::None};
         }
         const uint8_t reg = static_cast<uint8_t>(buf[0] & 0x7Fu);
         lastReg[addr]     = reg;
@@ -89,56 +90,55 @@ public:
         {
             mem[static_cast<uint8_t>(reg + (i - 1))] = buf[i];
         }
-        return static_cast<int>(len);
+        return {len, I2cError::None};
     }
 
-    int readByte(uint8_t addr, uint8_t cmd, uint8_t& value) override
+    [[nodiscard]] util::error::Result<uint8_t, I2cError> readByte(uint8_t addr, uint8_t cmd) override
     {
         if (failNext)
         {
             failNext = false;
-            return -1;
+            return {0U, I2cError::IoFailure};
         }
-        value = regs[addr][static_cast<uint8_t>(cmd & 0x7Fu)];
-        return 0;
+        return {regs[addr][static_cast<uint8_t>(cmd & 0x7Fu)], I2cError::None};
     }
 
-    int readWord(uint8_t addr, uint8_t cmd, uint16_t& value) override
+    [[nodiscard]] util::error::Result<uint16_t, I2cError> readWord(uint8_t addr, uint8_t cmd) override
     {
         if (failNext)
         {
             failNext = false;
-            return -1;
+            return {0U, I2cError::IoFailure};
         }
         const auto& mem = regs[addr];
         const uint8_t r = static_cast<uint8_t>(cmd & 0x7Fu);
-        value           = static_cast<uint16_t>(mem[r] | (static_cast<uint16_t>(mem[static_cast<uint8_t>(r + 1)]) << 8));
-        return 0;
+        const auto val  = static_cast<uint16_t>(mem[r] | (static_cast<uint16_t>(mem[static_cast<uint8_t>(r + 1)]) << 8));
+        return {val, I2cError::None};
     }
 
-    int writeByte(uint8_t addr, uint8_t cmd, uint8_t value) override
+    [[nodiscard]] I2cError writeByte(uint8_t addr, uint8_t cmd, uint8_t value) override
     {
         if (failNext)
         {
             failNext = false;
-            return -1;
+            return I2cError::IoFailure;
         }
         regs[addr][static_cast<uint8_t>(cmd & 0x7Fu)] = value;
-        return 0;
+        return I2cError::None;
     }
 
-    int writeWord(uint8_t addr, uint8_t cmd, uint16_t value) override
+    [[nodiscard]] I2cError writeWord(uint8_t addr, uint8_t cmd, uint16_t value) override
     {
         if (failNext)
         {
             failNext = false;
-            return -1;
+            return I2cError::IoFailure;
         }
-        auto& mem                                      = regs[addr];
-        const uint8_t r                                = static_cast<uint8_t>(cmd & 0x7Fu);
-        mem[r]                                         = static_cast<uint8_t>(value & 0xFFu);
-        mem[static_cast<uint8_t>(r + 1)]               = static_cast<uint8_t>((value >> 8) & 0xFFu);
-        return 0;
+        auto& mem                        = regs[addr];
+        const uint8_t r                  = static_cast<uint8_t>(cmd & 0x7Fu);
+        mem[r]                           = static_cast<uint8_t>(value & 0xFFu);
+        mem[static_cast<uint8_t>(r + 1)] = static_cast<uint8_t>((value >> 8) & 0xFFu);
+        return I2cError::None;
     }
 
     std::unordered_map<uint8_t, std::array<uint8_t, 256>> regs;
@@ -172,24 +172,24 @@ BOOST_AUTO_TEST_CASE(pca9539_pin_mode_digital_rw_and_error_injection)
     auto pca = createShared<PCA9539>(app, center->root(), "Expander");
     BOOST_REQUIRE(i2c && pca);
 
-    BOOST_CHECK_EQUAL(pca->pinMode(0x00FFu), 0);
-    BOOST_CHECK_EQUAL(pca->pinMode(PCA9539::Pin::P00, PCA9539::Mode::OUTPUT), 0);
-    BOOST_CHECK_EQUAL(pca->digitalWrite(0x0000u), 0);
-    BOOST_CHECK_EQUAL(pca->digitalWrite(PCA9539::Pin::P00, PCA9539::State::HIGH), 0);
+    BOOST_CHECK(pca->pinMode(0x00FFu) == I2cError::None);
+    BOOST_CHECK(pca->pinMode(PCA9539::Pin::P00, PCA9539::Mode::OUTPUT) == I2cError::None);
+    BOOST_CHECK(pca->digitalWrite(0x0000u) == I2cError::None);
+    BOOST_CHECK(pca->digitalWrite(PCA9539::Pin::P00, PCA9539::State::HIGH) == I2cError::None);
 
     // Input port 0 register (0x00) bit 1 set
     i2c->regs[116][0] = 0x02u;
     uint16_t seen     = 0;
     auto conn         = pca->update.connect([&seen](uint16_t v) { seen = v; });
-    BOOST_CHECK_EQUAL(pca->busCycleBegin(), 0);
+    BOOST_CHECK(pca->busCycleBegin() == I2cError::None);
     BOOST_CHECK_EQUAL(seen, 0x0002u);
 
-    PCA9539::State pinState = PCA9539::State::LOW;
-    BOOST_CHECK_EQUAL(pca->digitalRead(PCA9539::Pin::P01, pinState), 0);
-    BOOST_CHECK(pinState == PCA9539::State::HIGH);
+    const auto pinRd = pca->digitalRead(PCA9539::Pin::P01);
+    BOOST_REQUIRE(pinRd.ok());
+    BOOST_CHECK(pinRd.value == PCA9539::State::HIGH);
 
     i2c->failNext = true;
-    BOOST_CHECK_EQUAL(pca->pinMode(0xFFFFu), -1);
+    BOOST_CHECK(pca->pinMode(0xFFFFu) != I2cError::None);
 
     conn.disconnect();
     reset();
@@ -221,15 +221,15 @@ BOOST_AUTO_TEST_CASE(pca9633_and_pwm_controls)
     auto pwm = createShared<io::pwm::PWMByPCA9633>(app, center->root(), "Pwm");
     BOOST_REQUIRE(i2c && pca && pwm);
 
-    BOOST_CHECK_EQUAL(pca->wakeUp(), 0);
-    BOOST_CHECK_EQUAL(pca->setModeGrpCtrl(PCA9633::GrpCtrl::DIMMING), 0);
-    BOOST_CHECK_EQUAL(pca->setModeOutLogicState(PCA9633::LogicState::NOT_INVERTED), 0);
-    BOOST_CHECK_EQUAL(pca->setModeOutDrv(PCA9633::Driver::TOTEM_POLE), 0);
-    BOOST_CHECK_EQUAL(pca->setModeOutNE(PCA9633::OELogicState::OUTDRV), 0);
-    BOOST_CHECK_EQUAL(pca->setLedDrvOut(PCA9633::Led::LED0, PCA9633::LedDriver::LDRx_BRI), 0);
-    BOOST_CHECK_EQUAL(pca->setBrightness(PCA9633::Led::LED0, 128u), 0);
+    BOOST_CHECK(pca->wakeUp() == I2cError::None);
+    BOOST_CHECK(pca->setModeGrpCtrl(PCA9633::GrpCtrl::DIMMING) == I2cError::None);
+    BOOST_CHECK(pca->setModeOutLogicState(PCA9633::LogicState::NOT_INVERTED) == I2cError::None);
+    BOOST_CHECK(pca->setModeOutDrv(PCA9633::Driver::TOTEM_POLE) == I2cError::None);
+    BOOST_CHECK(pca->setModeOutNE(PCA9633::OELogicState::OUTDRV) == I2cError::None);
+    BOOST_CHECK(pca->setLedDrvOut(PCA9633::Led::LED0, PCA9633::LedDriver::LDRx_BRI) == I2cError::None);
+    BOOST_CHECK(pca->setBrightness(PCA9633::Led::LED0, 128u) == I2cError::None);
     BOOST_CHECK_EQUAL(i2c->regs[96][0x02], 128u);
-    BOOST_CHECK_EQUAL(pca->sleep(), 0);
+    BOOST_CHECK(pca->sleep() == I2cError::None);
 
     BOOST_CHECK_EQUAL(pwm->init(), 0);
     BOOST_CHECK_EQUAL(pwm->dutyCycleCtrl({50u, std::chrono::milliseconds{0}}), 0);
@@ -237,7 +237,7 @@ BOOST_AUTO_TEST_CASE(pca9633_and_pwm_controls)
     BOOST_CHECK_EQUAL(pwm->state(io::pwm::IPWM::State::Off), 0);
 
     i2c->failNext = true;
-    BOOST_CHECK_EQUAL(pca->wakeUp(), -1);
+    BOOST_CHECK(pca->wakeUp() != I2cError::None);
 
     reset();
 }
@@ -268,13 +268,13 @@ BOOST_AUTO_TEST_CASE(pca9635_and_pwm_controls)
     auto pwm = createShared<io::pwm::PWMByPCA9635>(app, center->root(), "Pwm");
     BOOST_REQUIRE(i2c && pca && pwm);
 
-    BOOST_CHECK_EQUAL(pca->wakeUp(), 0);
-    BOOST_CHECK_EQUAL(pca->setModeGrpCtrl(PCA9635::GrpCtrl::DIMMING), 0);
-    BOOST_CHECK_EQUAL(pca->setModeOutDrv(PCA9635::Driver::TOTEM_POLE), 0);
-    BOOST_CHECK_EQUAL(pca->setLedDrvOut(PCA9635::Led::LED0, PCA9635::LedDriver::LDRx_BRI), 0);
-    BOOST_CHECK_EQUAL(pca->setBrightness(PCA9635::Led::LED0, 200u), 0);
+    BOOST_CHECK(pca->wakeUp() == I2cError::None);
+    BOOST_CHECK(pca->setModeGrpCtrl(PCA9635::GrpCtrl::DIMMING) == I2cError::None);
+    BOOST_CHECK(pca->setModeOutDrv(PCA9635::Driver::TOTEM_POLE) == I2cError::None);
+    BOOST_CHECK(pca->setLedDrvOut(PCA9635::Led::LED0, PCA9635::LedDriver::LDRx_BRI) == I2cError::None);
+    BOOST_CHECK(pca->setBrightness(PCA9635::Led::LED0, 200u) == I2cError::None);
     BOOST_CHECK_EQUAL(i2c->regs[64][0x02], 200u);
-    BOOST_CHECK_EQUAL(pca->sleep(), 0);
+    BOOST_CHECK(pca->sleep() == I2cError::None);
 
     BOOST_CHECK_EQUAL(pwm->init(), 0);
     BOOST_CHECK_EQUAL(pwm->dutyCycleCtrl({75u, std::chrono::milliseconds{0}}), 0);
@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE(pca9635_and_pwm_controls)
     BOOST_CHECK_EQUAL(pwm->state(io::pwm::IPWM::State::Off), 0);
 
     i2c->failNext = true;
-    BOOST_CHECK_EQUAL(pca->wakeUp(), -1);
+    BOOST_CHECK(pca->wakeUp() != I2cError::None);
 
     reset();
 }
@@ -318,7 +318,7 @@ BOOST_AUTO_TEST_CASE(in_by_pca9539_reads_pin_state)
     BOOST_CHECK_EQUAL(input->init(), 0);
     unsigned int val = 0;
     i2c->regs[116][0] = 0x01u;
-    BOOST_CHECK_EQUAL(pca->busCycleBegin(), 0);
+    BOOST_CHECK(pca->busCycleBegin() == I2cError::None);
     BOOST_CHECK_EQUAL(input->get(val), 0);
     BOOST_CHECK_EQUAL(val, 1u);
 

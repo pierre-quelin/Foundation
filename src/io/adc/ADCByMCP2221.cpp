@@ -40,8 +40,8 @@ ADCByMCP2221::ADCByMCP2221(ApplicationServices& app, const Node& node) :
 
 int ADCByMCP2221::init()
 {
-    if ((-1 == _device->setGPPinMode(_gpPin, MCP2221::GPMode::ADC)) ||
-        (-1 == _device->setADCVRef(MCP2221::GPVRef::VREF_VDD)))
+    if ((protocol::i2c::I2cError::None != _device->setGPPinMode(_gpPin, MCP2221::GPMode::ADC)) ||
+        (protocol::i2c::I2cError::None != _device->setADCVRef(MCP2221::GPVRef::VREF_VDD)))
     {
         return -1;
     }
@@ -51,7 +51,12 @@ int ADCByMCP2221::init()
 int ADCByMCP2221::get(double& value) const
 {
     unsigned int tmp = std::numeric_limits<unsigned int>::max();
-    if (-1 == _device->getADCData(_gpPin, tmp))
+    const auto adcRd = _device->getADCData(_gpPin);
+    if (adcRd)
+    {
+        tmp = adcRd.value;
+    }
+    if (!adcRd)
     {
         return -1;
     }
