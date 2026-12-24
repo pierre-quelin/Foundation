@@ -27,6 +27,10 @@ if [ -d "${0%/*}/../build-check" ] ; then
     echo "Deleting ${0%/*}/../build-check"
     rm -rf "${0%/*}/../build-check"
 fi
+if [ -d "${0%/*}/../build-perf" ] ; then
+    echo "Deleting ${0%/*}/../build-perf"
+    rm -rf "${0%/*}/../build-perf"
+fi
 if [ -d "${0%/*}/../dist" ] ; then
     echo "Deleting ${0%/*}/../dist"
     rm -rf "${0%/*}/../dist"

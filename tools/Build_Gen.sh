@@ -4,15 +4,17 @@
 if [ -f "${0%/*}/../Description.xml" ] ; then
    # shellcheck source=ResolveDescription.sh
    . "${0%/*}/ResolveDescription.sh" || exit 1
-elif [ -z "$BUILD_TARGET" ] ; then
-   export BUILD_TARGET=linux-x86_64-trixie
-   echo "unspecified BUILD_TARGET using [$BUILD_TARGET]"
 fi
 
 if [ -z "$BUILD_TARGET" ] ; then
    echo "[ERROR] BUILD_TARGET not set after Description resolve" >&2
+   echo "[INFO]  Available targets in Description.xml:" >&2
+   grep -oE '<build_target>[^<]+</build_target>' Description.xml \
+      | sed 's|<[^>]*>||g' | sort -u | sed 's/^/  - /' >&2
+   echo "[INFO]  Re-run with: BUILD_TARGET=<target> ./Build.sh all" >&2
    exit 1
 fi
+
 export BUILD_TARGET
 
 TARGET=foundation
