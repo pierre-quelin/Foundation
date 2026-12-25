@@ -69,17 +69,26 @@ RGBWLedByPCA9633::RGBWLedByPCA9633(ApplicationServices& app, const Node& node) :
 
 RGBWLedByPCA9633::~RGBWLedByPCA9633()
 {
-    state(State::Off);
+    (void)state(State::Off);
 }
 
-int RGBWLedByPCA9633::init()
+io::IoError RGBWLedByPCA9633::init()
 {
     // Restore previous state
-    state(_state);
-    brightness(_color);
-    blinkCtrl(_blinkCtrl);
+    if (const auto err = state(_state); err != io::IoError::None)
+    {
+        return err;
+    }
+    if (const auto err = brightness(_color); err != io::IoError::None)
+    {
+        return err;
+    }
+    if (const auto err = blinkCtrl(_blinkCtrl); err != io::IoError::None)
+    {
+        return err;
+    }
 
-    return 0;
+    return io::IoError::None;
 }
 
 ILed::State RGBWLedByPCA9633::state() const
@@ -88,7 +97,7 @@ ILed::State RGBWLedByPCA9633::state() const
     return _state;
 }
 
-int RGBWLedByPCA9633::state(const State& state)
+io::IoError RGBWLedByPCA9633::state(const State& state)
 {
     const std::unique_lock<std::shared_mutex> lock(_mutex);
     // Change
@@ -143,12 +152,12 @@ int RGBWLedByPCA9633::state(const State& state)
             }
             break;
     }
-    if (-1 == _device->setLedDrvOut(drivers))
+    if (protocol::i2c::I2cError::None != _device->setLedDrvOut(drivers))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 ILed::BlinkCtrl RGBWLedByPCA9633::blinkCtrl() const
@@ -166,7 +175,7 @@ ILed::BlinkCtrl RGBWLedByPCA9633::blinkCtrl() const
  *      Max period value : 256s/24
  * @return 0 if successful, -1 otherwise.
  */
-int RGBWLedByPCA9633::blinkCtrl(const BlinkCtrl& blinkCtrl)
+io::IoError RGBWLedByPCA9633::blinkCtrl(const BlinkCtrl& blinkCtrl)
 {
     // Check min/max values
     std::chrono::milliseconds min = 1000ms / 24;
@@ -174,7 +183,7 @@ int RGBWLedByPCA9633::blinkCtrl(const BlinkCtrl& blinkCtrl)
     if ((blinkCtrl.period < min) ||
         (blinkCtrl.period > max))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
     const std::unique_lock<std::shared_mutex> lock(_mutex);
@@ -183,8 +192,8 @@ int RGBWLedByPCA9633::blinkCtrl(const BlinkCtrl& blinkCtrl)
     _blinkCtrl = blinkCtrl;
 
     // Apply
-    return _device->setBlinkingGrpCtrl(static_cast<uint8_t>(blinkCtrl.percent * 255 / 100),
-                                       static_cast<uint8_t>((blinkCtrl.period.count() * 25) / 1000 - 1));
+    return (_device->setBlinkingGrpCtrl(static_cast<uint8_t>(blinkCtrl.percent * 255 / 100),
+                                       static_cast<uint8_t>((blinkCtrl.period.count() * 25) / 1000 - 1)) == protocol::i2c::I2cError::None) ? io::IoError::None : io::IoError::IoFailure;
 }
 
 IRGBWLed::Color RGBWLedByPCA9633::brightness() const
@@ -194,7 +203,7 @@ IRGBWLed::Color RGBWLedByPCA9633::brightness() const
     return _color;
 }
 
-int RGBWLedByPCA9633::brightness(const Color& color)
+io::IoError RGBWLedByPCA9633::brightness(const Color& color)
 {
     {
         const std::unique_lock<std::shared_mutex> lock(_mutex);
@@ -211,20 +220,20 @@ int RGBWLedByPCA9633::brightness(const Color& color)
         // Apply
         for (const auto& [id, intensity] : _color)
         {
-            if (-1 == _device->setBrightness(_mapping[id], static_cast<uint8_t>(intensity * 255 / 100)))
+            if (protocol::i2c::I2cError::None != _device->setBrightness(_mapping[id], static_cast<uint8_t>(intensity * 255 / 100)))
             {
-                return -1;
+                return io::IoError::IoFailure;
             }
         }
     }
     // Apply immediately.
     // Needed if _state==ILed::State::On and a driver used is LDRx_ON.
-    if (-1 == state(_state))
+    if (io::IoError::None != state(_state))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(io::led::RGBWLedByPCA9633,

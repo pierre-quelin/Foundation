@@ -55,21 +55,21 @@ OutByPCA9635::OutByPCA9635(ApplicationServices& app, const Node& node) :
 
 OutByPCA9635::~OutByPCA9635()
 {
-    set(0);
+    (void)set(0);
 }
 
-int OutByPCA9635::init()
+io::IoError OutByPCA9635::init()
 {
     // Restore previous state
-    if (-1 == set(_value))
+    if (io::IoError::None != set(_value))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
-int OutByPCA9635::set(unsigned int value)
+io::IoError OutByPCA9635::set(unsigned int value)
 {
     const std::unique_lock<std::shared_mutex> lock(_mutex);
     // Change
@@ -80,21 +80,20 @@ int OutByPCA9635::set(unsigned int value)
     for (const auto& led : _leds)
     {
         PCA9635::LedDriver drv = (((value >> offset) & 1) == 1) ? PCA9635::LedDriver::LDRx_ON : PCA9635::LedDriver::LDRx_OFF;
-        if (-1 == _device->setLedDrvOut(led, drv))
+        if (protocol::i2c::I2cError::None != _device->setLedDrvOut(led, drv))
         {
-            return -1;
+            return io::IoError::IoFailure;
         }
         offset++;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
-int OutByPCA9635::get(unsigned int& value) const
+util::error::Result<unsigned int, io::IoError> OutByPCA9635::get() const
 {
     const std::shared_lock<std::shared_mutex> lock(_mutex);
-    value = _value;
-    return 0;
+    return {_value, io::IoError::None};
 }
 
 FOUNDATION_FACTORY_REGISTER(io::out::OutByPCA9635,

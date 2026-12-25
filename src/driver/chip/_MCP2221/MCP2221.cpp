@@ -22,6 +22,7 @@
 #include <chrono>
 
 using namespace driver::chip;
+using protocol::i2c::I2cError;
 using namespace std;
 using namespace tools::design;
 using namespace tools::design::config;
@@ -222,27 +223,27 @@ bool MCP2221::applySramSettings()
     return true;
 }
 
-int MCP2221::init()
+I2cError MCP2221::init()
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (_dev->isOpen())
     {
         logger().log(LogService::LogLevel::DEBUG, "MCP2221 init() (already open)");
-        return 0;
+        return I2cError::None;
     }
 
     const int n = _dev->countDevices(static_cast<std::uint16_t>(_vid), static_cast<std::uint16_t>(_pid));
     if (n <= 0)
     {
         logger().log(LogService::LogLevel::ERROR, "countDevices : no MCP2221A matching VID/PID (count={})", n);
-        return -1;
+        return I2cError::NotInitialized;
     }
 
     if (!_dev->openByIndex(static_cast<std::uint16_t>(_vid), static_cast<std::uint16_t>(_pid), 0))
     {
         hidFailure("openByIndex");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     // Sync HID pipe before SRAM read (avoids stale/partial IN after claim on Windows).
@@ -258,21 +259,21 @@ int MCP2221::init()
         if (loadSramFromDevice())
         {
             logger().log(LogService::LogLevel::DEBUG, "MCP2221 init()");
-            return 0;
+            return I2cError::None;
         }
     }
     hidFailure("getSramSettings");
-    return -1;
+    return I2cError::IoFailure;
 }
 
-int MCP2221::setSpeed(I2CMaster::Speed speed)
+I2cError MCP2221::setSpeed(I2CMaster::Speed speed)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::NotInitialized;
     }
 
     const std::uint32_t kbs   = static_cast<std::uint32_t>(speed);
@@ -296,26 +297,26 @@ int MCP2221::setSpeed(I2CMaster::Speed speed)
     if (!ok)
     {
         hidFailure("statusSetParameters (I2C speed)");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "I2C setSpeed({})", static_cast<unsigned int>(speed));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::read(uint8_t addr, uint8_t* buf, size_t len)
+util::error::IoResult<I2cError> MCP2221::read(uint8_t addr, uint8_t* buf, size_t len)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return {0U, I2cError::NotInitialized};
     }
     if (len > 0xFFFFU)
     {
         logger().log(LogService::LogLevel::ERROR, "I2C read length too large");
-        return -1;
+        return {0U, I2cError::InvalidParameter};
     }
 
     const auto r = I2cClientAddress::forRead7bit(addr);
@@ -325,47 +326,47 @@ int MCP2221::read(uint8_t addr, uint8_t* buf, size_t len)
     if (!_dev->i2cReadComplete(r, static_cast<std::uint16_t>(len), MutableByteSpan(buf, len), policy))
     {
         hidFailure("i2cReadComplete");
-        return -1;
+        return {0U, I2cError::IoFailure};
     }
 
     logger().log(LogService::LogLevel::DEBUG, "I2C read(addr:0x{:02x}, len:0x{:04x})", static_cast<unsigned int>(addr), static_cast<unsigned int>(len));
-    return static_cast<int>(len);
+    return {len, I2cError::None};
 }
 
-int MCP2221::write(uint8_t addr, const uint8_t* buf, size_t len)
+util::error::IoResult<I2cError> MCP2221::write(uint8_t addr, const uint8_t* buf, size_t len)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return {0U, I2cError::NotInitialized};
     }
     if (len > 0xFFFFU)
     {
         logger().log(LogService::LogLevel::ERROR, "I2C write length too large");
-        return -1;
+        return {0U, I2cError::InvalidParameter};
     }
 
     const auto w = I2cClientAddress::forWrite7bit(addr);
     if (!_dev->i2cWrite(w, ConstByteSpan(buf, len)))
     {
         hidFailure("i2cWrite");
-        return -1;
+        return {0U, I2cError::IoFailure};
     }
 
     logger().log(LogService::LogLevel::DEBUG, "I2C write(addr:0x{:02x}, len:0x{:04x})", static_cast<unsigned int>(addr), static_cast<unsigned int>(len));
-    return static_cast<int>(len);
+    return {len, I2cError::None};
 }
 
-int MCP2221::readByte(uint8_t addr, uint8_t cmd, uint8_t& value)
+util::error::Result<uint8_t, I2cError> MCP2221::readByte(uint8_t addr, uint8_t cmd)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return {0U, I2cError::NotInitialized};
     }
 
     const std::array<std::uint8_t, 1> wdata{cmd};
@@ -377,27 +378,27 @@ int MCP2221::readByte(uint8_t addr, uint8_t cmd, uint8_t& value)
     if (!_dev->i2cWriteThenRead(w, ConstByteSpan(wdata), r, 1U, MutableByteSpan(out), nOut, I2cClockDivider::fromRegisterValue(_i2cDividerByte)))
     {
         hidFailure("i2cWriteThenRead (SMBus readByte)");
-        return -1;
+        return {0U, I2cError::IoFailure};
     }
     if (nOut != 1U)
     {
         logger().log(LogService::LogLevel::ERROR, "SMBus readByte : short read");
-        return -1;
+        return {0U, I2cError::IoFailure};
     }
-    value = out[0];
+    const uint8_t value = out[0];
 
     logger().log(LogService::LogLevel::DEBUG, "SMB readByte(addr:0x{0:02x}, cmd:0x{1:02x}, value:0x{2:02x}|{2:08b})", static_cast<unsigned int>(addr), static_cast<unsigned int>(cmd), static_cast<unsigned int>(value));
-    return 0;
+    return {value, I2cError::None};
 }
 
-int MCP2221::readWord(uint8_t addr, uint8_t cmd, uint16_t& value)
+util::error::Result<uint16_t, I2cError> MCP2221::readWord(uint8_t addr, uint8_t cmd)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return {0U, I2cError::NotInitialized};
     }
 
     const std::array<std::uint8_t, 1> wdata{cmd};
@@ -409,36 +410,35 @@ int MCP2221::readWord(uint8_t addr, uint8_t cmd, uint16_t& value)
     if (!_dev->i2cWriteThenRead(w, ConstByteSpan(wdata), r, 2U, MutableByteSpan(out), nOut, I2cClockDivider::fromRegisterValue(_i2cDividerByte)))
     {
         hidFailure("i2cWriteThenRead (SMBus readWord)");
-        return -1;
+        return {0U, I2cError::IoFailure};
     }
     if (nOut != 2U)
     {
         logger().log(LogService::LogLevel::ERROR, "SMBus readWord : short read");
-        return -1;
+        return {0U, I2cError::IoFailure};
     }
-    value = static_cast<std::uint16_t>(static_cast<std::uint16_t>(out[1]) << 8 | out[0]);
+    const uint16_t value = static_cast<std::uint16_t>(static_cast<std::uint16_t>(out[1]) << 8 | out[0]);
 
     logger().log(LogService::LogLevel::DEBUG, "SMB  readWord(addr:0x{0:02x}, cmd:0x{1:02x}, value:0x{2:04x}|{2:016b})", static_cast<unsigned int>(addr), static_cast<unsigned int>(cmd), static_cast<unsigned int>(value));
-    return 0;
+    return {value, I2cError::None};
 }
 
-int MCP2221::readBlock(uint8_t addr, uint8_t cmd, std::vector<uint8_t>& values)
+util::error::Result<std::vector<uint8_t>, I2cError> MCP2221::readBlock(uint8_t addr, uint8_t cmd)
 {
     (void)addr;
     (void)cmd;
-    (void)values;
     logger().log(LogService::LogLevel::ERROR, "Not yet implemented");
-    return -1;
+    return {{}, I2cError::NotSupported};
 }
 
-int MCP2221::writeByte(uint8_t addr, uint8_t cmd, uint8_t value)
+I2cError MCP2221::writeByte(uint8_t addr, uint8_t cmd, uint8_t value)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::NotInitialized;
     }
 
     const std::array<std::uint8_t, 2> payload{cmd, value};
@@ -446,21 +446,21 @@ int MCP2221::writeByte(uint8_t addr, uint8_t cmd, uint8_t value)
     if (!_dev->i2cWrite(w, ConstByteSpan(payload)))
     {
         hidFailure("i2cWrite (SMBus writeByte)");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "SMB writeByte(addr:0x{0:02x}, cmd:0x{1:02x}, value:0x{2:02x}|{2:08b})", static_cast<unsigned int>(addr), static_cast<unsigned int>(cmd), static_cast<unsigned int>(value));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::writeWord(uint8_t addr, uint8_t cmd, uint16_t value)
+I2cError MCP2221::writeWord(uint8_t addr, uint8_t cmd, uint16_t value)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::NotInitialized;
     }
 
     const std::array<std::uint8_t, 3> payload{cmd, static_cast<std::uint8_t>(value & 0xFFU), static_cast<std::uint8_t>((value >> 8) & 0xFFU)};
@@ -468,42 +468,42 @@ int MCP2221::writeWord(uint8_t addr, uint8_t cmd, uint16_t value)
     if (!_dev->i2cWrite(w, ConstByteSpan(payload)))
     {
         hidFailure("i2cWrite (SMBus writeWord)");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "SMB writeWord(addr:0x{0:02x}, cmd:0x{1:02x}, value:0x{2:04x}|{2:016b})", static_cast<unsigned int>(addr), static_cast<unsigned int>(cmd), static_cast<unsigned int>(value));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::writeBlock(uint8_t addr, uint8_t cmd, const std::vector<uint8_t>& values)
+I2cError MCP2221::writeBlock(uint8_t addr, uint8_t cmd, const std::vector<uint8_t>& values)
 {
     (void)addr;
     (void)cmd;
     (void)values;
     logger().log(LogService::LogLevel::ERROR, "Not yet implemented");
-    return -1;
+    return I2cError::NotSupported;
 }
 
-int MCP2221::setGPPinMode(GPPin pin, GPMode mode)
+I2cError MCP2221::setGPPinMode(GPPin pin, GPMode mode)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     const Assignment assignment = _pinMode2Assign[static_cast<int>(pin)][static_cast<int>(mode)];
     if (assignment == Assignment::UNKNOWN)
     {
         logger().log(LogService::LogLevel::ERROR, "setGPPinMode : Error(GPPin/GPCode Unknown)");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     if (!syncSramFromDevice())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
 
     // Table 3-39: GP0-GP3 are at indices 22-25.
@@ -519,25 +519,25 @@ int MCP2221::setGPPinMode(GPPin pin, GPMode mode)
 
     if (_sramDirty == DirtyNone)
     {
-        return 0; // Nothing changed
+        return I2cError::None; // Nothing changed
     }
     if (!applySramSettings())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "GPIO setGPPinMode(pin:{}, mode:{})", static_cast<unsigned int>(pin), static_cast<unsigned int>(mode));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::setGPIODirection(GPPin pin, GPIODirection dir)
+I2cError MCP2221::setGPIODirection(GPPin pin, GPIODirection dir)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     std::array<GpioPinCommandBlock, 4U> pins{};
@@ -554,25 +554,25 @@ int MCP2221::setGPIODirection(GPPin pin, GPIODirection dir)
     if (!_dev->setGpioOutputs(pins))
     {
         hidFailure("setGpioOutputs (direction)");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "GPIO setGPIODirection(pin:{}, dir:0x{:02x})", static_cast<unsigned int>(pin), static_cast<unsigned int>(dir));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::setGPIOState(GPPin pin, GPIOState state)
+I2cError MCP2221::setGPIOState(GPPin pin, GPIOState state)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::IoFailure;
     }
     if ((state != GPIOState::LOW) && (state != GPIOState::HIGH))
     {
-        return -1;
+        return I2cError::IoFailure;
     }
 
     std::array<GpioPinCommandBlock, 4U> pins{};
@@ -589,51 +589,51 @@ int MCP2221::setGPIOState(GPPin pin, GPIOState state)
     if (!_dev->setGpioOutputs(pins))
     {
         hidFailure("setGpioOutputs (value)");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "GPIO setGPIOState(pin:{}, state:0x{:02x})", static_cast<unsigned int>(pin), static_cast<unsigned int>(state));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::getGPIOState(GPPin pin, GPIOState& state)
+util::error::Result<MCP2221::GPIOState, I2cError> MCP2221::getGPIOState(GPPin pin)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return {GPIOState::DIR_NOT_SET, I2cError::NotInitialized};
     }
 
     std::array<GpioPinState, 4U> vals{};
     if (!_dev->getGpioValues(vals))
     {
         hidFailure("getGpioValues");
-        return -1;
+        return {GPIOState::DIR_NOT_SET, I2cError::IoFailure};
     }
 
-    const std::size_t i = static_cast<std::size_t>(pin);
-    state               = (vals[i]._level == GpioOutputLevel::LogicHigh) ? GPIOState::HIGH : GPIOState::LOW;
+    const std::size_t i   = static_cast<std::size_t>(pin);
+    const GPIOState state = (vals[i]._level == GpioOutputLevel::LogicHigh) ? GPIOState::HIGH : GPIOState::LOW;
 
     logger().log(LogService::LogLevel::DEBUG, "GPIO getGPIOState(pin:{}, state:0x{:02x}", static_cast<unsigned int>(pin), static_cast<unsigned int>(state));
-    return 0;
+    return {state, I2cError::None};
 }
 
-int MCP2221::setADCVRef(GPVRef vref)
+I2cError MCP2221::setADCVRef(GPVRef vref)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     _adcVref = static_cast<std::uint8_t>(vref);
     if (!syncSramFromDevice())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
     // Table 3-39: ADC Vref is in byte 8, bits 7:5 (option + sel).
     const std::uint8_t newVal = static_cast<std::uint8_t>(
@@ -645,57 +645,57 @@ int MCP2221::setADCVRef(GPVRef vref)
     }
     if (_sramDirty == DirtyNone)
     {
-        return 0;
+        return I2cError::None;
     }
     if (!applySramSettings())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "ADC setADCVRef(vref:{})", static_cast<unsigned int>(vref));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::getADCData(GPPin pin, unsigned int& adcData)
+util::error::Result<unsigned int, I2cError> MCP2221::getADCData(GPPin pin)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return {0U, I2cError::NotInitialized};
     }
 
     StatusSnapshot snap{};
     if (!_dev->getStatusSnapshot(snap))
     {
         hidFailure("getStatusSnapshot");
-        return -1;
+        return {0U, I2cError::IoFailure};
     }
     for (std::size_t k = 0U; k < 3U; ++k)
     {
         _adcDatas[k] = snap._adcCounts[k];
     }
-    adcData = _adcDatas[static_cast<int>(pin) - 1];
+    const unsigned int adcData = _adcDatas[static_cast<int>(pin) - 1];
 
     logger().log(LogService::LogLevel::DEBUG, "ADC getADCData(adcData:0x{:04x})", adcData);
-    return 0;
+    return {adcData, I2cError::None};
 }
 
-int MCP2221::setDACVref(GPVRef vref)
+I2cError MCP2221::setDACVref(GPVRef vref)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     _dacVref = static_cast<std::uint8_t>(vref);
     if (!syncSramFromDevice())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
     // Table 3-39: DAC Vref is in byte 6, bits 7:5 (option + sel). Bits 4:0 = DAC value.
     const std::uint8_t newVal = static_cast<std::uint8_t>(
@@ -707,36 +707,36 @@ int MCP2221::setDACVref(GPVRef vref)
     }
     if (_sramDirty == DirtyNone)
     {
-        return 0;
+        return I2cError::None;
     }
     if (!applySramSettings())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "DAC setDACVref(vref:{})", static_cast<unsigned int>(vref));
-    return 0;
+    return I2cError::None;
 }
 
-int MCP2221::setDACValue(unsigned int value)
+I2cError MCP2221::setDACValue(unsigned int value)
 {
     const std::lock_guard<std::recursive_mutex> lock(_mutex);
 
     if (!_dev->isOpen())
     {
         logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-        return -1;
+        return I2cError::IoFailure;
     }
     if (value > 31U)
     {
         logger().log(LogService::LogLevel::ERROR, "Valid range is between 0 and 31");
-        return -1;
+        return I2cError::IoFailure;
     }
 
     _dacValue = static_cast<std::uint8_t>(value);
     if (!syncSramFromDevice())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
     // Table 3-39: DAC output value is in byte 6, bits 4:0 (5-bit value). Bits 7:5 = Vref.
     const std::uint8_t newVal = static_cast<std::uint8_t>(
@@ -748,15 +748,15 @@ int MCP2221::setDACValue(unsigned int value)
     }
     if (_sramDirty == DirtyNone)
     {
-        return 0;
+        return I2cError::None;
     }
     if (!applySramSettings())
     {
-        return -1;
+        return I2cError::IoFailure;
     }
 
     logger().log(LogService::LogLevel::DEBUG, "DAC setDACValue(value:{})", value);
-    return 0;
+    return I2cError::None;
 }
 
 void MCP2221::close()
@@ -772,21 +772,21 @@ void MCP2221::close()
     logger().log(LogService::LogLevel::DEBUG, "MCP2221 close()");
 }
 
-int MCP2221::busCycleBegin()
+I2cError MCP2221::busCycleBegin()
 {
     {
         const std::lock_guard<std::recursive_mutex> lock(_mutex);
         if (!_dev->isOpen())
         {
             logger().log(LogService::LogLevel::ERROR, "Need to be initialized before use");
-            return -1;
+            return I2cError::IoFailure;
         }
 
         StatusSnapshot snap{};
         if (!_dev->getStatusSnapshot(snap))
         {
             hidFailure("getStatusSnapshot (busCycleBegin)");
-            return -1;
+            return I2cError::IoFailure;
         }
         for (std::size_t k = 0U; k < 3U; ++k)
         {
@@ -795,7 +795,7 @@ int MCP2221::busCycleBegin()
     }
 
     update(_adcDatas);
-    return 0;
+    return I2cError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(driver::chip::MCP2221,

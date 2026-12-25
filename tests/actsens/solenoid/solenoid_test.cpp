@@ -45,7 +45,7 @@ class FakePwm final : public factory::IObject, public IPWM
 public:
     FakePwm(tools::design::ApplicationServices& /*app*/, tools::design::config::Node /*node*/) {}
 
-    int init() override { return 0; }
+    [[nodiscard]] io::IoError init() override { return io::IoError::None; }
 
     [[nodiscard]] State state() const override
     {
@@ -53,11 +53,11 @@ public:
         return _state;
     }
 
-    int state(const State& state) override
+    [[nodiscard]] io::IoError state(const State& state) override
     {
         const std::lock_guard lock(_mutex);
         _state = state;
-        return 0;
+        return io::IoError::None;
     }
 
     [[nodiscard]] DutyCycleCtrl dutyCycleCtrl() const override
@@ -66,11 +66,11 @@ public:
         return _duty;
     }
 
-    int dutyCycleCtrl(const DutyCycleCtrl& value) override
+    [[nodiscard]] io::IoError dutyCycleCtrl(const DutyCycleCtrl& value) override
     {
         const std::lock_guard lock(_mutex);
         _duty = value;
-        return 0;
+        return io::IoError::None;
     }
 
 private:

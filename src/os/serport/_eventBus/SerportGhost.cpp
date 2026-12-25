@@ -224,11 +224,11 @@ bool SerportGhost::waitCmd(const std::string& corr,
     return ok;
 }
 
-int SerportGhost::sendCmd(const util::json::Json& body, util::chrono::Delay timeout)
+SerialError SerportGhost::sendCmd(const util::json::Json& body, util::chrono::Delay timeout)
 {
     if (!busOnline())
     {
-        return -1;
+        return SerialError::NotOpen;
     }
 
     const std::string corr = nextCorr();
@@ -252,22 +252,22 @@ int SerportGhost::sendCmd(const util::json::Json& body, util::chrono::Delay time
     {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending.erase(corr);
-        return -1;
+        return SerialError::IoFailure;
     }
 
-    return waitCmd(corr, timeout, nullptr) ? 0 : -1;
+    return waitCmd(corr, timeout, nullptr) ? SerialError::None : SerialError::Timeout;
 }
 
-int SerportGhost::read(char* buffer, unsigned int size)
+util::error::IoResult<SerialError> SerportGhost::read(char* buffer, unsigned int size)
 {
     return read(buffer, size, 0_ms);
 }
 
-int SerportGhost::read(char* buffer, unsigned int size, util::chrono::Delay delay)
+util::error::IoResult<SerialError> SerportGhost::read(char* buffer, unsigned int size, util::chrono::Delay delay)
 {
     if (buffer == nullptr || size == 0)
     {
-        return -1;
+        return {0U, SerialError::InvalidParameter};
     }
 
     const auto deadline =
@@ -287,22 +287,22 @@ int SerportGhost::read(char* buffer, unsigned int size, util::chrono::Delay dela
                     buffer[i] = _rx.front();
                     _rx.pop_front();
                 }
-                return static_cast<int>(n);
+                return {static_cast<std::size_t>(n), SerialError::None};
             }
         }
         if (std::chrono::steady_clock::now() >= deadline)
         {
-            return 0;
+            return {0U, SerialError::Timeout};
         }
         os::thread::Thread::sleep_for(5_ms);
     }
 }
 
-int SerportGhost::write(const char* buffer, unsigned int size)
+util::error::IoResult<SerialError> SerportGhost::write(const char* buffer, unsigned int size)
 {
     if (!busOnline() || buffer == nullptr)
     {
-        return -1;
+        return {0U, (buffer == nullptr) ? SerialError::InvalidParameter : SerialError::NotOpen};
     }
     try
     {
@@ -310,36 +310,36 @@ int SerportGhost::write(const char* buffer, unsigned int size)
         env.topic = _topics.tx();
         env.payload.assign(buffer, buffer + size);
         _transport.publish(env);
-        return static_cast<int>(size);
+        return {static_cast<std::size_t>(size), SerialError::None};
     }
     catch (const tools::design::ipc::IpcException&)
     {
-        return -1;
+        return {0U, SerialError::IoFailure};
     }
 }
 
-int SerportGhost::getNRead()
+util::error::Result<std::size_t, SerialError> SerportGhost::getNRead()
 {
     std::lock_guard<std::mutex> lock(_mutex);
-    return static_cast<int>(_rx.size());
+    return {_rx.size(), SerialError::None};
 }
 
-int SerportGhost::getNWrite()
+util::error::Result<std::size_t, SerialError> SerportGhost::getNWrite()
 {
-    return 0;
+    return {0U, SerialError::None};
 }
 
-int SerportGhost::flush()
+SerialError SerportGhost::flush()
 {
     return sendCmd(util::json::Json{{"op", "flush"}}, 500_ms);
 }
 
-int SerportGhost::wflush()
+SerialError SerportGhost::wflush()
 {
     return sendCmd(util::json::Json{{"op", "wflush"}}, 500_ms);
 }
 
-int SerportGhost::rflush()
+SerialError SerportGhost::rflush()
 {
     {
         std::lock_guard<std::mutex> lock(_mutex);
@@ -348,12 +348,12 @@ int SerportGhost::rflush()
     return sendCmd(util::json::Json{{"op", "rflush"}}, 500_ms);
 }
 
-int SerportGhost::cancel()
+SerialError SerportGhost::cancel()
 {
-    return 0;
+    return SerialError::None;
 }
 
-int SerportGhost::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop)
+SerialError SerportGhost::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop)
 {
     _bitrate = bRate;
     _databit = nData;
@@ -367,7 +367,7 @@ int SerportGhost::setParams(BitRate bRate, DataBit nData, Parity parity, StopBit
                    500_ms);
 }
 
-int SerportGhost::setFlowCtrl(FlowCtrl flowCtrl)
+SerialError SerportGhost::setFlowCtrl(FlowCtrl flowCtrl)
 {
     _flowctrl = flowCtrl;
     return sendCmd(util::json::Json{{"op", "setFlowCtrl"},
@@ -375,7 +375,7 @@ int SerportGhost::setFlowCtrl(FlowCtrl flowCtrl)
                    500_ms);
 }
 
-int SerportGhost::setModemCtrl(const ModemCtrl& modem)
+SerialError SerportGhost::setModemCtrl(const ModemCtrl& modem)
 {
     _modemCtrl = modem;
     return sendCmd(util::json::Json{{"op", "setModemCtrl"},
@@ -403,7 +403,7 @@ bool SerportGhost::isReady() const
     return _ready;
 }
 
-int SerportGhost::reset()
+SerialError SerportGhost::reset()
 {
     return sendCmd(util::json::Json{{"op", "reset"}}, 500_ms);
 }

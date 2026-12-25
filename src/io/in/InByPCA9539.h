@@ -44,11 +44,11 @@ public:
     InByPCA9539(InByPCA9539&&)                 = delete;
     InByPCA9539& operator=(InByPCA9539&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
 
-    int get(unsigned int& value) const override;
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
-    int refreshValues(uint16_t reg);
+    [[nodiscard]] io::IoError refreshValues(uint16_t reg);
 
 private:
     InByPCA9539(const std::shared_ptr<driver::chip::PCA9539> device,

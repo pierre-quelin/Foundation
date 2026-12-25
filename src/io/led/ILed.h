@@ -11,6 +11,8 @@
  */
 #pragma once
 
+#include "io/IoError.hpp"
+
 #include <chrono>
 
 namespace io::led
@@ -24,9 +26,9 @@ public:
     /**
      * @brief Initializes the led
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int init() = 0;
+    [[nodiscard]] virtual io::IoError init() = 0;
 
     enum class State
     {
@@ -44,9 +46,9 @@ public:
      * @brief Set the Led state.
      *
      * @param state The Led state.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int state(const State& state) = 0;
+    [[nodiscard]] virtual io::IoError state(const State& state) = 0;
 
     class BlinkCtrl
     {
@@ -64,9 +66,9 @@ public:
      * @brief Set the blink control timing.
      *
      * @param blinkCtrl The blink control timing.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int blinkCtrl(const BlinkCtrl& blinkCtrl) = 0; // TODO - Do a default software implementation : state(On); state(Off); state(On);...
+    [[nodiscard]] virtual io::IoError blinkCtrl(const BlinkCtrl& blinkCtrl) = 0; // TODO - Do a default software implementation : state(On); state(Off); state(On);...
 };
 
 } // namespace io::led

@@ -119,10 +119,9 @@ void InBridge::start()
     _valueConn = _instance.valueChanged.connect([this](unsigned int v)
                                                 { publishValue(v); });
 
-    unsigned int current = 0;
-    if (_instance.get(current) == 0)
+    if (const auto current = _instance.get(); current)
     {
-        publishValue(current);
+        publishValue(current.value);
     }
     publishStatus(true);
 }
@@ -165,7 +164,7 @@ void InBridge::onCmd(const tools::design::ipc::Envelope& env)
         rep["corr"]            = corr;
         if (op == "init")
         {
-            rep["ok"] = (_instance.init() == 0);
+            rep["ok"] = (_instance.init() == io::IoError::None);
         }
     }
     catch (...)

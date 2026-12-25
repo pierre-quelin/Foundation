@@ -11,6 +11,8 @@
  */
 #pragma once
 
+#include "io/IoError.hpp"
+
 #include <chrono>
 
 namespace io::pwm
@@ -24,9 +26,9 @@ public:
     /**
      * @brief Initialize the PWM.
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int init() = 0;
+    [[nodiscard]] virtual io::IoError init() = 0;
 
     enum class State
     {
@@ -45,9 +47,9 @@ public:
      * Off : Stops the PWM port.
      *
      * @param state The state
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int state(const State& state) = 0;
+    [[nodiscard]] virtual io::IoError state(const State& state) = 0;
 
     class DutyCycleCtrl
     {
@@ -66,9 +68,9 @@ public:
      * @brief Defines the duty cycle
      *
      * @param ctrl The dutyCycleCtrl parameter
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int dutyCycleCtrl(const DutyCycleCtrl& value) = 0;
+    [[nodiscard]] virtual io::IoError dutyCycleCtrl(const DutyCycleCtrl& value) = 0;
 };
 
 } // namespace io::pwm

@@ -55,26 +55,26 @@ public:
     MCP2221(MCP2221&&)                 = delete;
     MCP2221& operator=(MCP2221&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] protocol::i2c::I2cError init() override;
     /**
      * @brief Read the GPIO registers and informs observers of any changes.
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int busCycleBegin() override;
+    [[nodiscard]] protocol::i2c::I2cError busCycleBegin() override;
 
     // I2C Master
-    int setSpeed(I2CMaster::Speed speed) override;
-    int read(uint8_t addr, uint8_t* buf, size_t len) override;
-    int write(uint8_t addr, const uint8_t* buf, size_t len) override;
+    [[nodiscard]] protocol::i2c::I2cError setSpeed(I2CMaster::Speed speed) override;
+    [[nodiscard]] util::error::IoResult<protocol::i2c::I2cError> read(uint8_t addr, uint8_t* buf, size_t len) override;
+    [[nodiscard]] util::error::IoResult<protocol::i2c::I2cError> write(uint8_t addr, const uint8_t* buf, size_t len) override;
 
     // SMBus
-    int readByte(uint8_t addr, uint8_t cmd, uint8_t& value) override;
-    int readWord(uint8_t addr, uint8_t cmd, uint16_t& value) override;
-    int readBlock(uint8_t addr, uint8_t cmd, std::vector<uint8_t>& values) override;
-    int writeByte(uint8_t addr, uint8_t cmd, uint8_t value) override;
-    int writeWord(uint8_t addr, uint8_t cmd, uint16_t value) override;
-    int writeBlock(uint8_t addr, uint8_t cmd, const std::vector<uint8_t>& values) override;
+    [[nodiscard]] util::error::Result<uint8_t, protocol::i2c::I2cError> readByte(uint8_t addr, uint8_t cmd) override;
+    [[nodiscard]] util::error::Result<uint16_t, protocol::i2c::I2cError> readWord(uint8_t addr, uint8_t cmd) override;
+    [[nodiscard]] util::error::Result<std::vector<uint8_t>, protocol::i2c::I2cError> readBlock(uint8_t addr, uint8_t cmd) override;
+    [[nodiscard]] protocol::i2c::I2cError writeByte(uint8_t addr, uint8_t cmd, uint8_t value) override;
+    [[nodiscard]] protocol::i2c::I2cError writeWord(uint8_t addr, uint8_t cmd, uint16_t value) override;
+    [[nodiscard]] protocol::i2c::I2cError writeBlock(uint8_t addr, uint8_t cmd, const std::vector<uint8_t>& values) override;
 
     // ADC
     enum class GPPin
@@ -111,17 +111,17 @@ public:
      *
      * @param pin The pin
      * @param mode The desired mode
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setGPPinMode(GPPin pin, GPMode mode);
+    [[nodiscard]] protocol::i2c::I2cError setGPPinMode(GPPin pin, GPMode mode);
     /**
      * @brief Sets GPIO pin direction
      *
      * @param pin The pin
      * @param dir The desired Direction
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setGPIODirection(GPPin pin, GPIODirection dir);
+    [[nodiscard]] protocol::i2c::I2cError setGPIODirection(GPPin pin, GPIODirection dir);
 
     enum class GPIOState
     {
@@ -136,17 +136,16 @@ public:
      *
      * @param pin The pin
      * @param state The desired GPIOState
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setGPIOState(GPPin pin, GPIOState state);
+    [[nodiscard]] protocol::i2c::I2cError setGPIOState(GPPin pin, GPIOState state);
     /**
      * @brief Gets the state of the GPIO Input
      *
      * @param pin The pin
-     * @param state
-     * @return 0 if successful, -1 otherwise.
+     * @return pin state and @ref protocol::i2c::I2cError status.
      */
-    int getGPIOState(GPPin pin, GPIOState& state);
+    [[nodiscard]] util::error::Result<GPIOState, protocol::i2c::I2cError> getGPIOState(GPPin pin);
 
     enum class GPVRef
     {
@@ -159,33 +158,32 @@ public:
      * @brief Sets the ADC VRef
      *
      * @param vref The desired VRef
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setADCVRef(GPVRef vref);
+    [[nodiscard]] protocol::i2c::I2cError setADCVRef(GPVRef vref);
     /**
      * @brief Reads the ADC data for the specified analog pin
      *
      * @param pin The analog pin
-     * @param adcData The ADC data read
-     * @return 0 if successful, -1 otherwise.
+     * @return ADC count and @ref protocol::i2c::I2cError status.
      */
-    int getADCData(GPPin pin, unsigned int& adcData);
+    [[nodiscard]] util::error::Result<unsigned int, protocol::i2c::I2cError> getADCData(GPPin pin);
 
     /**
      * @brief Sets the DAC VRef
      *
      * @param vref The desired VRef
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setDACVref(GPVRef vref);
+    [[nodiscard]] protocol::i2c::I2cError setDACVref(GPVRef vref);
 
     /**
      * @brief Sets the DAC value
      *
      * @param value Valid range is between 0 and 31.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int setDACValue(unsigned int value);
+    [[nodiscard]] protocol::i2c::I2cError setDACValue(unsigned int value);
 
     /**
      * @brief Cycle Observers

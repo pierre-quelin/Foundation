@@ -56,52 +56,58 @@ PCA9635::PCA9635(ApplicationServices& app, Node node) :
 {
 }
 
-int PCA9635::wakeUp()
+I2cError PCA9635::wakeUp()
 {
     const std::lock_guard lock(_mutex);
 
     uint8_t msg[] = {static_cast<uint8_t>(Register::MODE1), 0};
-    if (-1 == readByte(static_cast<uint8_t>(Register::MODE1), msg[1]))
+    const auto rdByte = readByte(static_cast<uint8_t>(Register::MODE1));
+    if (rdByte) { msg[1] = rdByte.value; }
+    if (!rdByte)
     {
-        return -1;
+        return I2cError::IoFailure;
     }
     msg[1] &= ~PCA9635_MODE1_SLEEP;
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "wakeUp() - write(MODE1, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::sleep()
+I2cError PCA9635::sleep()
 {
     const std::lock_guard lock(_mutex);
 
     uint8_t msg[] = {static_cast<uint8_t>(Register::MODE1), 0};
-    if (-1 == readByte(static_cast<uint8_t>(Register::MODE1), msg[1]))
+    const auto rdByte = readByte(static_cast<uint8_t>(Register::MODE1));
+    if (rdByte) { msg[1] = rdByte.value; }
+    if (!rdByte)
     {
         logger().log(LogService::LogLevel::ERROR, "readByte(MODE1, msg) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
     msg[1] |= PCA9635_MODE1_SLEEP;
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "sleep() - write(MODE1, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setModeGrpCtrl(GrpCtrl grpCtrl)
+I2cError PCA9635::setModeGrpCtrl(GrpCtrl grpCtrl)
 {
     const std::lock_guard lock(_mutex);
 
     uint8_t msg[] = {static_cast<uint8_t>(Register::MODE2), 0};
-    if (-1 == readByte(static_cast<uint8_t>(Register::MODE2), msg[1]))
+    const auto rdByte = readByte(static_cast<uint8_t>(Register::MODE2));
+    if (rdByte) { msg[1] = rdByte.value; }
+    if (!rdByte)
     {
         logger().log(LogService::LogLevel::ERROR, "setModeGrpCtrl() - readByte(MODE2, msg) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
     if (GrpCtrl::BLINKING == grpCtrl)
     {
@@ -111,23 +117,25 @@ int PCA9635::setModeGrpCtrl(GrpCtrl grpCtrl)
     {
         msg[1] &= ~PCA9635_MODE2_DMBLNK;
     }
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setModeGrpCtrl() - write(MODE2, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setModeOutLogicState(LogicState state)
+I2cError PCA9635::setModeOutLogicState(LogicState state)
 {
     const std::lock_guard lock(_mutex);
 
     uint8_t msg[] = {static_cast<uint8_t>(Register::MODE2), 0};
-    if (-1 == readByte(static_cast<uint8_t>(Register::MODE2), msg[1]))
+    const auto rdByte = readByte(static_cast<uint8_t>(Register::MODE2));
+    if (rdByte) { msg[1] = rdByte.value; }
+    if (!rdByte)
     {
         logger().log(LogService::LogLevel::ERROR, "setModeOutLogicState() - readByte(MODE2, msg) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
     if (LogicState::INVERTED == state)
     {
@@ -137,23 +145,25 @@ int PCA9635::setModeOutLogicState(LogicState state)
     {
         msg[1] &= ~PCA9635_MODE2_INVRT;
     }
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setModeOutLogicState() - write(MODE2, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setModeOutDrv(Driver driver)
+I2cError PCA9635::setModeOutDrv(Driver driver)
 {
     const std::lock_guard lock(_mutex);
 
     uint8_t msg[] = {static_cast<uint8_t>(Register::MODE2), 0};
-    if (-1 == readByte(static_cast<uint8_t>(Register::MODE2), msg[1]))
+    const auto rdByte = readByte(static_cast<uint8_t>(Register::MODE2));
+    if (rdByte) { msg[1] = rdByte.value; }
+    if (!rdByte)
     {
         logger().log(LogService::LogLevel::ERROR, "setModeOutDrv() - readByte(MODE2, msg) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
     if (Driver::TOTEM_POLE == driver)
     {
@@ -163,83 +173,87 @@ int PCA9635::setModeOutDrv(Driver driver)
     {
         msg[1] &= ~PCA9635_MODE2_OUTDRV;
     }
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setModeOutDrv() - write(MODE2, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setModeOutNE(OELogicState state)
+I2cError PCA9635::setModeOutNE(OELogicState state)
 {
     const std::lock_guard lock(_mutex);
 
     uint8_t msg[] = {static_cast<uint8_t>(Register::MODE2), 0};
-    if (-1 == readByte(static_cast<uint8_t>(Register::MODE2), msg[1]))
+    const auto rdByte = readByte(static_cast<uint8_t>(Register::MODE2));
+    if (rdByte) { msg[1] = rdByte.value; }
+    if (!rdByte)
     {
         logger().log(LogService::LogLevel::ERROR, "setModeOutNE() - readByte(MODE2, msg) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
     msg[1] &= ~PCA9635_MODE2_OUTNE;
     msg[1] |= PCA9635_MODE2_OUTNE & static_cast<uint8_t>(state);
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setModeOutNE() - write(MODE2, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setDimmingGrpCtrl(uint8_t pwm)
+I2cError PCA9635::setDimmingGrpCtrl(uint8_t pwm)
 {
     const std::lock_guard lock(_mutex);
 
     const uint8_t msg[] = {static_cast<uint8_t>(Register::GRPPWM), pwm};
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setDimmingGrpCtrl() - write(GRPPWM, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setBlinkingGrpCtrl(uint8_t pwm, uint8_t freq)
+I2cError PCA9635::setBlinkingGrpCtrl(uint8_t pwm, uint8_t freq)
 {
     const std::lock_guard lock(_mutex);
 
     const uint8_t msg[] = {static_cast<uint8_t>(Register::GRPPWM) | static_cast<uint8_t>(PCA9635_INC_AUTO_GRP), pwm, freq};
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setBlinkingGrpCtrl() - write(GRPPWM, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setLedDrvOut(Led led, LedDriver driver)
+I2cError PCA9635::setLedDrvOut(Led led, LedDriver driver)
 {
     const std::lock_guard lock(_mutex);
 
     const uint8_t reg = ledoutRegister(led);
     const int shift   = ledoutShift(led);
     uint8_t msg[]     = {reg, 0};
-    if (-1 == readByte(reg, msg[1]))
+    const auto rdByte = readByte(reg);
+    if (rdByte) { msg[1] = rdByte.value; }
+    if (!rdByte)
     {
         logger().log(LogService::LogLevel::ERROR, "setLedDrvOut() - readByte(LEDOUT, msg) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
     msg[1] &= ~(static_cast<uint8_t>(0x03) << shift);
     msg[1] |= (static_cast<uint8_t>(driver) << shift);
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setLedDrvOut() - write(LEDOUT, 0x{:02x}) : Error", static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setLedDrvOut(LedDriver driver)
+I2cError PCA9635::setLedDrvOut(LedDriver driver)
 {
     const std::lock_guard lock(_mutex);
 
@@ -250,15 +264,15 @@ int PCA9635::setLedDrvOut(LedDriver driver)
         packed,
         packed,
         packed};
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setLedDrvOut() - write(LEDOUT0..3, 0x{:02x}) : Error", static_cast<int>(packed));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setLedDrvOut(const vector<pair<Led, LedDriver>>& drivers)
+I2cError PCA9635::setLedDrvOut(const vector<pair<Led, LedDriver>>& drivers)
 {
     const std::lock_guard lock(_mutex);
 
@@ -266,10 +280,12 @@ int PCA9635::setLedDrvOut(const vector<pair<Led, LedDriver>>& drivers)
     for (int i = 0; i < 4; ++i)
     {
         const uint8_t reg = static_cast<uint8_t>(Register::LEDOUT0) + static_cast<uint8_t>(i);
-        if (-1 == readByte(reg, ledout[i]))
+        const auto rdByte = readByte(reg);
+    if (rdByte) { ledout[i] = rdByte.value; }
+    if (!rdByte)
         {
             logger().log(LogService::LogLevel::ERROR, "setLedDrvOut() - readByte(LEDOUT{}, msg) : Error", i);
-            return -1;
+            return I2cError::IoFailure;
         }
     }
 
@@ -287,29 +303,29 @@ int PCA9635::setLedDrvOut(const vector<pair<Led, LedDriver>>& drivers)
         ledout[1],
         ledout[2],
         ledout[3]};
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setLedDrvOut() - write(LEDOUT0..3) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
 
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setBrightness(Led led, uint8_t pwm)
+I2cError PCA9635::setBrightness(Led led, uint8_t pwm)
 {
     const std::lock_guard lock(_mutex);
 
     uint8_t msg[] = {static_cast<uint8_t>(static_cast<uint8_t>(Register::PWM0) + static_cast<uint8_t>(led)), pwm};
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setBrightness() - write(PWM {}, 0x{:02x}) : Error", static_cast<int>(led), static_cast<int>(msg[1]));
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
-int PCA9635::setBrightness(const array<uint8_t, 16>& pwms)
+I2cError PCA9635::setBrightness(const array<uint8_t, 16>& pwms)
 {
     const std::lock_guard lock(_mutex);
 
@@ -319,12 +335,12 @@ int PCA9635::setBrightness(const array<uint8_t, 16>& pwms)
     {
         msg[i + 1] = pwms[i];
     }
-    if (-1 == write(msg, sizeof(msg)))
+    if (!write(msg, sizeof(msg)))
     {
         logger().log(LogService::LogLevel::ERROR, "setBrightness() - write(PWM0..PWM15) : Error");
-        return -1;
+        return I2cError::IoFailure;
     }
-    return 0;
+    return I2cError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(driver::chip::PCA9635,

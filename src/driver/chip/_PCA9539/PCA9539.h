@@ -50,9 +50,9 @@ public:
     /**
      * @brief Read the register and informs observers of any changes.
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int busCycleBegin() override;
+    [[nodiscard]] protocol::i2c::I2cError busCycleBegin() override;
 
     enum Pin
     {
@@ -84,17 +84,17 @@ public:
      * @brief Set the pins to the specified modes.
      *
      * @param modes Modes register.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int pinMode(uint16_t modes = 0xFFFF);
+    [[nodiscard]] protocol::i2c::I2cError pinMode(uint16_t modes = 0xFFFF);
     /**
      * @brief Set the pins to the same specified mode.
      *
      * @param pins The pins.
      * @param mode The mode
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int pinMode(uint16_t pins, Mode mode);
+    [[nodiscard]] protocol::i2c::I2cError pinMode(uint16_t pins, Mode mode);
 
     enum Polarity
     {
@@ -106,17 +106,17 @@ public:
      * @brief Set the pins to the specified polarities
      *
      * @param polarities Polarities register.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int pinPolarity(uint16_t polarities = 0x0000);
+    [[nodiscard]] protocol::i2c::I2cError pinPolarity(uint16_t polarities = 0x0000);
     /**
      * @brief Set the pins to the specified polarity
      *
      * @param pins The pins
      * @param polarity The polarity
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int pinPolarity(uint16_t pins, Polarity polarity);
+    [[nodiscard]] protocol::i2c::I2cError pinPolarity(uint16_t pins, Polarity polarity);
 
     enum State
     {
@@ -127,34 +127,32 @@ public:
     /**
      * @brief Reads all input pins.
      *
-     * @param states Input pins states
-     * @return 0 if successful, -1 otherwise.
+     * @return input pins states and @ref protocol::i2c::I2cError status.
      */
-    int digitalRead(uint16_t& states);
+    [[nodiscard]] util::error::Result<uint16_t, protocol::i2c::I2cError> digitalRead();
     /**
      * @brief Reads the specified input pin.
      *
      * @param pin The pin
-     * @param state The pin state
-     * @return 0 if successful, -1 otherwise.
+     * @return pin state and @ref protocol::i2c::I2cError status.
      */
-    int digitalRead(Pin pin, State& state);
+    [[nodiscard]] util::error::Result<State, protocol::i2c::I2cError> digitalRead(Pin pin);
 
     /**
      * @brief Writes all output pins.
      *
      * @param states Output pins states
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int digitalWrite(uint16_t states);
+    [[nodiscard]] protocol::i2c::I2cError digitalWrite(uint16_t states);
     /**
      * @brief Writes the specified output state
      *
      * @param pin The pin
      * @param state The pin state
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref protocol::i2c::I2cError status.
      */
-    int digitalWrite(Pin pin, State state);
+    [[nodiscard]] protocol::i2c::I2cError digitalWrite(Pin pin, State state);
 
     /**
      * @brief Cycle Observers

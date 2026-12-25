@@ -18,20 +18,19 @@ EsploraLightSensor::EsploraLightSensor(tools::design::ApplicationServices& /*app
 {
 }
 
-int EsploraLightSensor::init()
+io::IoError EsploraLightSensor::init()
 {
     _inited = true;
-    return 0;
+    return io::IoError::None;
 }
 
-int EsploraLightSensor::get(double& value) const
+util::error::Result<double, io::IoError> EsploraLightSensor::get() const
 {
     if (!_inited)
     {
-        return -1;
+        return {0.0, io::IoError::NotInitialized};
     }
-    value = _value;
-    return 0;
+    return {_value, io::IoError::None};
 }
 
 void EsploraLightSensor::push(double value)

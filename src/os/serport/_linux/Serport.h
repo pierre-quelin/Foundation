@@ -42,27 +42,30 @@ public:
     Serport(Serport&&)                 = delete;
     Serport& operator=(Serport&&)      = delete;
 
-    [[nodiscard]] int read(char* buffer, unsigned int size) override;
-    [[nodiscard]] int read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
-    [[nodiscard]] int write(const char* buffer, unsigned int size) override;
-    [[nodiscard]] int getNRead() override;
-    [[nodiscard]] int getNWrite() override { return -1; }
-    int flush() override;
-    int wflush() override;
-    int rflush() override;
-    int cancel() override { return -1; } ///< Not supported
-    int setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override;
-    int setFlowCtrl(FlowCtrl flowCtrl) override;
-    int setModemCtrl(const ModemCtrl& modem) override;
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size) override;
+    [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
+    [[nodiscard]] util::error::IoResult<SerialError> write(const char* buffer, unsigned int size) override;
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNRead() override;
+    [[nodiscard]] util::error::Result<std::size_t, SerialError> getNWrite() override
+    {
+        return {0U, SerialError::NotSupported};
+    }
+    [[nodiscard]] SerialError flush() override;
+    [[nodiscard]] SerialError wflush() override;
+    [[nodiscard]] SerialError rflush() override;
+    [[nodiscard]] SerialError cancel() override { return SerialError::NotSupported; } ///< Not supported
+    [[nodiscard]] SerialError setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override;
+    [[nodiscard]] SerialError setFlowCtrl(FlowCtrl flowCtrl) override;
+    [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
     [[nodiscard]] ModemStatus getModemStatus() const override;
     [[nodiscard]] bool isReady() const override { return _bPortReady; }
-    int reset() override;
+    [[nodiscard]] SerialError reset() override;
 
 protected:
-    int openPort();
+    [[nodiscard]] SerialError openPort();
     void closePort();
-    int configurePort();
-    int applyModemCtrlToPort();
+    [[nodiscard]] SerialError configurePort();
+    [[nodiscard]] SerialError applyModemCtrlToPort();
 
     explicit Serport(const std::string& deviceName);
 

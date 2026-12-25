@@ -42,12 +42,12 @@ public:
     PWMByPCA9633(PWMByPCA9633&&)                 = delete;
     PWMByPCA9633& operator=(PWMByPCA9633&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
 
     [[nodiscard]] State state() const override;
-    int state(const State& state) override;
+    [[nodiscard]] io::IoError state(const State& state) override;
     [[nodiscard]] DutyCycleCtrl dutyCycleCtrl() const override;
-    int dutyCycleCtrl(const DutyCycleCtrl& /* DutyCycleCtrl.period fixed at 97kHz */ ctrl) override;
+    [[nodiscard]] io::IoError dutyCycleCtrl(const DutyCycleCtrl& /* DutyCycleCtrl.period fixed at 97kHz */ ctrl) override;
 
 private:
     PWMByPCA9633(const std::shared_ptr<driver::chip::PCA9633> device,

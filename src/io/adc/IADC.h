@@ -11,7 +11,9 @@
  */
 #pragma once
 
+#include "io/IoError.hpp"
 #include "tools/design/signal/Signal.hpp"
+#include "util/error/Result.hpp"
 
 namespace io::adc
 {
@@ -32,17 +34,16 @@ public:
     /**
      * @brief Initializes the converter
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int init() = 0;
+    [[nodiscard]] virtual io::IoError init() = 0;
 
     /**
      * @brief Read the digital value of the ADC
      *
-     * @param value The value
-     * @return 0 if successful, -1 otherwise.
+     * @return converted value and @ref io::IoError status.
      */
-    virtual int get(double& value) const = 0;
+    [[nodiscard]] virtual util::error::Result<double, io::IoError> get() const = 0;
 
     /**
      * @brief ADC Observers

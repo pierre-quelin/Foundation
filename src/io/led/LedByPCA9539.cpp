@@ -40,21 +40,21 @@ LedByPCA9539::~LedByPCA9539()
     (void)state(State::Off);
 }
 
-int LedByPCA9539::init()
+io::IoError LedByPCA9539::init()
 {
     // Restore the previous state before setting the pin mode to avoid unwanted switching.
     // Default register value is 0xFFFF
-    if (-1 == state(_state))
+    if (io::IoError::None != state(_state))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    if (-1 == _device->pinMode(static_cast<uint16_t>(_pin), PCA9539::Mode::OUTPUT))
+    if (protocol::i2c::I2cError::None != _device->pinMode(static_cast<uint16_t>(_pin), PCA9539::Mode::OUTPUT))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 ILed::State LedByPCA9539::state() const
@@ -63,12 +63,12 @@ ILed::State LedByPCA9539::state() const
     return _state;
 }
 
-int LedByPCA9539::state(const State& state)
+io::IoError LedByPCA9539::state(const State& state)
 {
     if (state == State::Blinking)
     {
         // TODO - cf. blinkCtrl()
-        return -1;
+        return io::IoError::IoFailure;
     }
 
     const std::unique_lock<std::shared_mutex> lock(_mutex);
@@ -77,12 +77,12 @@ int LedByPCA9539::state(const State& state)
 
     // Apply
     PCA9539::State s = state == State::On ? PCA9539::State::HIGH : PCA9539::State::LOW;
-    if (-1 == _device->digitalWrite(_pin, s))
+    if (protocol::i2c::I2cError::None != _device->digitalWrite(_pin, s))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 ILed::BlinkCtrl LedByPCA9539::blinkCtrl() const
@@ -91,11 +91,11 @@ ILed::BlinkCtrl LedByPCA9539::blinkCtrl() const
     return blinkCtrl;
 }
 
-int LedByPCA9539::blinkCtrl(const BlinkCtrl& blinkCtrl)
+io::IoError LedByPCA9539::blinkCtrl(const BlinkCtrl& blinkCtrl)
 {
     (void)blinkCtrl;
     // TODO - Do a default software implementation : state(On); state(Off); state(On);...
-    return -1;
+    return io::IoError::IoFailure;
 }
 
 FOUNDATION_FACTORY_REGISTER(io::led::LedByPCA9539,

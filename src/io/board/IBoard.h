@@ -11,6 +11,7 @@
  */
 #pragma once
 
+#include "io/IoError.hpp"
 #include "io/adc/IADC.h"
 #include "io/in/IIn.h"
 #include "io/led/ILed.h"
@@ -33,9 +34,9 @@ public:
     /**
      * @brief Initializes the board
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    [[nodiscard]] virtual int init() = 0;
+    [[nodiscard]] virtual io::IoError init() = 0;
 
     /**
      * @brief Returns the object with the specified name

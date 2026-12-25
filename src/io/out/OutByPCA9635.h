@@ -43,10 +43,10 @@ public:
     OutByPCA9635(OutByPCA9635&&)                 = delete;
     OutByPCA9635& operator=(OutByPCA9635&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
 
-    int set(unsigned int value) override;
-    int get(unsigned int& value) const override;
+    [[nodiscard]] io::IoError set(unsigned int value) override;
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
 private:
     OutByPCA9635(const std::shared_ptr<driver::chip::PCA9635> device,

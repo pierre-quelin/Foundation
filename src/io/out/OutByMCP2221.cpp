@@ -53,29 +53,29 @@ OutByMCP2221::OutByMCP2221(ApplicationServices& app, const Node& node) :
 
 OutByMCP2221::~OutByMCP2221()
 {
-    set(0);
+    (void)set(0);
 }
 
-int OutByMCP2221::init()
+io::IoError OutByMCP2221::init()
 {
     // Restore the previous state before setting the pin mode to avoid unwanted switching.
-    if (-1 == set(_value))
+    if (io::IoError::None != set(_value))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
     for (const auto& pin : _pins)
     {
-        if ((-1 == _device->setGPPinMode(pin, MCP2221::GPMode::GPIO)) &&
-            (-1 == _device->setGPIODirection(pin, MCP2221::GPIODirection::OUTPUT)))
+        if ((protocol::i2c::I2cError::None != _device->setGPPinMode(pin, MCP2221::GPMode::GPIO)) &&
+            (protocol::i2c::I2cError::None != _device->setGPIODirection(pin, MCP2221::GPIODirection::OUTPUT)))
         {
-            return -1;
+            return io::IoError::IoFailure;
         }
     }
-    return 0;
+    return io::IoError::None;
 }
 
-int OutByMCP2221::set(unsigned int value)
+io::IoError OutByMCP2221::set(unsigned int value)
 {
     const std::unique_lock<std::shared_mutex> lock(_mutex);
     // Change
@@ -86,21 +86,20 @@ int OutByMCP2221::set(unsigned int value)
     for (const auto& pin : _pins)
     {
         MCP2221::GPIOState state = (((value >> offset) & 1) == 1) ? MCP2221::GPIOState::HIGH : MCP2221::GPIOState::LOW;
-        if (-1 == _device->setGPIOState(pin, state))
+        if (protocol::i2c::I2cError::None != _device->setGPIOState(pin, state))
         {
-            return -1;
+            return io::IoError::IoFailure;
         }
         offset++;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
-int OutByMCP2221::get(unsigned int& value) const
+util::error::Result<unsigned int, io::IoError> OutByMCP2221::get() const
 {
     const std::shared_lock<std::shared_mutex> lock(_mutex);
-    value = _value;
-    return 0;
+    return {_value, io::IoError::None};
 }
 
 FOUNDATION_FACTORY_REGISTER(io::out::OutByMCP2221,

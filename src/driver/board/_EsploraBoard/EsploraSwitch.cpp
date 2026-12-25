@@ -19,20 +19,19 @@ EsploraSwitch::EsploraSwitch(tools::design::ApplicationServices& /*app*/,
 {
 }
 
-int EsploraSwitch::init()
+io::IoError EsploraSwitch::init()
 {
     _inited = true;
-    return 0;
+    return io::IoError::None;
 }
 
-int EsploraSwitch::get(unsigned int& value) const
+util::error::Result<unsigned int, io::IoError> EsploraSwitch::get() const
 {
     if (!_inited)
     {
-        return -1;
+        return {0U, io::IoError::NotInitialized};
     }
-    value = _value;
-    return 0;
+    return {_value, io::IoError::None};
 }
 
 void EsploraSwitch::push(unsigned int value)

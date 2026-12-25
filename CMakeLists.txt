@@ -49,14 +49,6 @@ INCLUDE(tools/FoundationPackages.cmake)
 include(tools/Fetchjson.cmake)
 add_subdirectory(src/tools/statemachine_gen)
 
-# Shared protocol / util / logger
-add_package(protocol/i2c)
-add_package(protocol/usb)
-add_package(util/json)
-add_package(util/logger)
-add_package(util/logger/_Controller)
-add_package(tools/design/signal)
-add_package(os/socket)
 add_foundation_packages()
 
 ################################################################################

@@ -33,7 +33,7 @@ EsploraRGBLed::EsploraRGBLed(tools::design::ApplicationServices& /*app*/,
 {
 }
 
-int EsploraRGBLed::init()
+io::IoError EsploraRGBLed::init()
 {
     _inited = true;
     _state  = State::Off;
@@ -43,7 +43,7 @@ int EsploraRGBLed::init()
     }
     // Apply off if the board already wired a live HID sink.
     emitRgb();
-    return 0;
+    return io::IoError::None;
 }
 
 void EsploraRGBLed::setRgbSink(RgbSink sink)
@@ -72,15 +72,15 @@ ILed::State EsploraRGBLed::state() const
     return _state;
 }
 
-int EsploraRGBLed::state(const State& state)
+io::IoError EsploraRGBLed::state(const State& state)
 {
     if (!_inited)
     {
-        return -1;
+        return io::IoError::NotInitialized;
     }
     _state = state;
     emitRgb();
-    return 0;
+    return io::IoError::None;
 }
 
 ILed::BlinkCtrl EsploraRGBLed::blinkCtrl() const
@@ -88,14 +88,14 @@ ILed::BlinkCtrl EsploraRGBLed::blinkCtrl() const
     return _blinkCtrl;
 }
 
-int EsploraRGBLed::blinkCtrl(const BlinkCtrl& blinkCtrl)
+io::IoError EsploraRGBLed::blinkCtrl(const BlinkCtrl& blinkCtrl)
 {
     if (!_inited)
     {
-        return -1;
+        return io::IoError::NotInitialized;
     }
     _blinkCtrl = blinkCtrl;
-    return 0;
+    return io::IoError::None;
 }
 
 IRGBWLed::Color EsploraRGBLed::brightness() const
@@ -103,11 +103,11 @@ IRGBWLed::Color EsploraRGBLed::brightness() const
     return _color;
 }
 
-int EsploraRGBLed::brightness(const Color& color)
+io::IoError EsploraRGBLed::brightness(const Color& color)
 {
     if (!_inited)
     {
-        return -1;
+        return io::IoError::NotInitialized;
     }
     for (const auto& [id, level] : color)
     {
@@ -119,7 +119,7 @@ int EsploraRGBLed::brightness(const Color& color)
         _color[id] = level;
     }
     emitRgb();
-    return 0;
+    return io::IoError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(driver::board::EsploraRGBLed,
