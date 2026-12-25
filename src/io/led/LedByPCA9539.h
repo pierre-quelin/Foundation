@@ -42,12 +42,12 @@ public:
     LedByPCA9539(LedByPCA9539&&)                 = delete;
     LedByPCA9539& operator=(LedByPCA9539&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
 
     [[nodiscard]] State state() const override;
-    int state(const State& state) override;
+    [[nodiscard]] io::IoError state(const State& state) override;
     [[nodiscard]] BlinkCtrl blinkCtrl() const override;
-    int blinkCtrl(const BlinkCtrl& blinkCtrl) override;
+    [[nodiscard]] io::IoError blinkCtrl(const BlinkCtrl& blinkCtrl) override;
 
 private:
     LedByPCA9539(const std::shared_ptr<driver::chip::PCA9539> device,

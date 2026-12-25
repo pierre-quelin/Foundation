@@ -249,7 +249,7 @@ void EsploraBoard::hidPumpLoop()
 
 void EsploraBoard::launch()
 {
-    if (init() != 0)
+    if (init() != io::IoError::None)
     {
         throw runtime_error("EsploraBoard::launch - init failed");
     }
@@ -320,32 +320,32 @@ shared_ptr<io::adc::IADC> EsploraBoard::getADC(const string& name) const
     return it->second;
 }
 
-int EsploraBoard::init()
+io::IoError EsploraBoard::init()
 {
     logger().log(LogService::LogLevel::INFO, "EsploraBoard::init");
 
     for (const auto& [name, in] : _inputs)
     {
-        if (in->init() != 0)
+        if (const auto err = in->init(); err != io::IoError::None)
         {
             logger().log(LogService::LogLevel::ERROR, "EsploraBoard::init - {} failed", name);
-            return -1;
+            return err;
         }
     }
     for (const auto& [name, led] : _RGBWLeds)
     {
-        if (led->init() != 0)
+        if (const auto err = led->init(); err != io::IoError::None)
         {
             logger().log(LogService::LogLevel::ERROR, "EsploraBoard::init - {} failed", name);
-            return -1;
+            return err;
         }
     }
     for (const auto& [name, adc] : _ADCs)
     {
-        if (adc->init() != 0)
+        if (const auto err = adc->init(); err != io::IoError::None)
         {
             logger().log(LogService::LogLevel::ERROR, "EsploraBoard::init - {} failed", name);
-            return -1;
+            return err;
         }
     }
 
@@ -382,7 +382,7 @@ int EsploraBoard::init()
 
     _state = State::Ready;
     stateChanged(State::Ready);
-    return 0;
+    return io::IoError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(driver::board::EsploraBoard,

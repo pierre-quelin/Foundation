@@ -57,7 +57,7 @@ SolenoidByPWM::~SolenoidByPWM()
 
     const std::lock_guard<std::mutex> lock(_mutex);
 
-    if (_pwm != nullptr && 0 != _pwm->state(io::pwm::IPWM::State::Off))
+    if (_pwm != nullptr && io::IoError::None != _pwm->state(io::pwm::IPWM::State::Off))
     {
         logger().log(LogService::LogLevel::ERROR, "SolenoidByPWM::~SolenoidByPWM - state Off error");
         return;
@@ -73,12 +73,12 @@ void SolenoidByPWM::on()
 
         io::pwm::IPWM::DutyCycleCtrl dcy = _pwm->dutyCycleCtrl();
         dcy.percent                      = 100.f;
-        if (0 != _pwm->dutyCycleCtrl(dcy))
+        if (io::IoError::None != _pwm->dutyCycleCtrl(dcy))
         {
             logger().log(LogService::LogLevel::ERROR, "SolenoidByPWM::on - dutyCycleCtrl error");
             return;
         }
-        if (0 != _pwm->state(io::pwm::IPWM::State::On))
+        if (io::IoError::None != _pwm->state(io::pwm::IPWM::State::On))
         {
             logger().log(LogService::LogLevel::ERROR, "SolenoidByPWM::on - state On error");
             return;
@@ -99,7 +99,7 @@ void SolenoidByPWM::off()
 
     const std::lock_guard<std::mutex> lock(_mutex);
 
-    if (0 != _pwm->state(io::pwm::IPWM::State::Off))
+    if (io::IoError::None != _pwm->state(io::pwm::IPWM::State::Off))
     {
         logger().log(LogService::LogLevel::ERROR, "SolenoidByPWM::off - state Off error");
         return;
@@ -123,7 +123,7 @@ void SolenoidByPWM::powerReduction(float percent)
 {
     io::pwm::IPWM::DutyCycleCtrl dcy = _pwm->dutyCycleCtrl();
     dcy.percent                      = percent;
-    if (0 != _pwm->dutyCycleCtrl(dcy))
+    if (io::IoError::None != _pwm->dutyCycleCtrl(dcy))
     {
         logger().log(LogService::LogLevel::ERROR, "SolenoidByPWM::powerReduction - dutyCycleCtrl error");
         return;

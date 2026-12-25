@@ -43,10 +43,10 @@ public:
     OutByMCP2221(OutByMCP2221&&)                 = delete;
     OutByMCP2221& operator=(OutByMCP2221&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
 
-    int set(const unsigned int value) override;
-    int get(unsigned int& value) const override;
+    [[nodiscard]] io::IoError set(const unsigned int value) override;
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
 private:
     OutByMCP2221(const std::shared_ptr<driver::chip::MCP2221> device,

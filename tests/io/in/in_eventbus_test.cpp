@@ -41,16 +41,15 @@ class FakeIn : public factory::IObject, public IIn
 public:
     FakeIn(ApplicationServices& /*app*/, Node /*node*/) {}
 
-    int init() override
+    [[nodiscard]] io::IoError init() override
     {
         _inited = true;
-        return 0;
+        return io::IoError::None;
     }
 
-    int get(unsigned int& value) const override
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override
     {
-        value = _value;
-        return 0;
+        return {_value, io::IoError::None};
     }
 
     void push(unsigned int v)
@@ -123,7 +122,7 @@ BOOST_AUTO_TEST_CASE(in_ghost_bridge_value_changed)
     ghost->start();
     std::this_thread::sleep_for(std::chrono::milliseconds(30));
 
-    BOOST_CHECK_EQUAL(ghost->init(), 0);
+    BOOST_CHECK((ghost->init()) == io::IoError::None);
     BOOST_CHECK(fake->inited());
 
     hits.store(0);
@@ -136,7 +135,7 @@ BOOST_AUTO_TEST_CASE(in_ghost_bridge_value_changed)
     BOOST_CHECK_EQUAL(seen, 42u);
 
     unsigned int got = 0;
-    BOOST_CHECK_EQUAL(ghost->get(got), 0);
+    if (const auto rd = ghost->get(); true) { BOOST_REQUIRE(rd.ok()); got = rd.value; }
     BOOST_CHECK_EQUAL(got, 42u);
 
     ghost->stop();
@@ -162,7 +161,6 @@ BOOST_AUTO_TEST_CASE(in_ghost_offline_get_fails)
     auto ghost = createShared<io::in::InGhost>(app, app.config->root()["pres24vGhost"]);
     ghost->start();
     app.eventBus->stop();
-    unsigned int v = 0;
-    BOOST_CHECK_EQUAL(ghost->get(v), -1);
+    BOOST_CHECK(!ghost->get().ok());
     ghost->stop();
 }

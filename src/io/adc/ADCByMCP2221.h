@@ -42,11 +42,11 @@ public:
     ADCByMCP2221(ADCByMCP2221&&)                 = delete;
     ADCByMCP2221& operator=(ADCByMCP2221&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
 
-    int get(double& value) const override;
+    [[nodiscard]] util::error::Result<double, io::IoError> get() const override;
 
-    int refreshValues(const std::array<unsigned int, 3>& adcDatas);
+    [[nodiscard]] io::IoError refreshValues(const std::array<unsigned int, 3>& adcDatas);
 
 private:
     ADCByMCP2221(const std::shared_ptr<driver::chip::MCP2221> device,

@@ -43,14 +43,14 @@ public:
     RGBWLedByPCA9635(RGBWLedByPCA9635&&)                 = delete;
     RGBWLedByPCA9635& operator=(RGBWLedByPCA9635&&)      = delete;
 
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
     [[nodiscard]] State state() const override;
-    int state(const State& state) override;
+    [[nodiscard]] io::IoError state(const State& state) override;
     [[nodiscard]] BlinkCtrl blinkCtrl() const override;
-    int blinkCtrl(const BlinkCtrl& blinkCtrl) override;
+    [[nodiscard]] io::IoError blinkCtrl(const BlinkCtrl& blinkCtrl) override;
 
     [[nodiscard]] Color brightness() const override;
-    int brightness(const Color& color) override;
+    [[nodiscard]] io::IoError brightness(const Color& color) override;
 
 private:
     RGBWLedByPCA9635(const std::shared_ptr<driver::chip::PCA9635> device,

@@ -38,8 +38,8 @@ public:
     EsploraLightSensor(EsploraLightSensor&&)                 = delete;
     EsploraLightSensor& operator=(EsploraLightSensor&&)      = delete;
 
-    int init() override;
-    int get(double& value) const override;
+    [[nodiscard]] io::IoError init() override;
+    [[nodiscard]] util::error::Result<double, io::IoError> get() const override;
 
     /** @brief HID pump — updates cache and emits valueChanged when changed. */
     void push(double value);

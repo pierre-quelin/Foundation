@@ -78,7 +78,7 @@ BOOST_AUTO_TEST_CASE(esplora_board_creates_fixed_io)
     BOOST_REQUIRE(sw != nullptr);
     sw->push(1);
     unsigned int v = 0;
-    BOOST_CHECK_EQUAL(sw->get(v), 0);
+    if (const auto rd = sw->get(); true) { BOOST_REQUIRE(rd.ok()); v = rd.value; }
     BOOST_CHECK_EQUAL(v, 1u);
 }
 
@@ -115,16 +115,16 @@ BOOST_AUTO_TEST_CASE(esplora_board_push_io)
     sw4->push(1);
     light->push(1234.);
 
-    unsigned int v2 = 0;
-    unsigned int v4 = 0;
-    BOOST_REQUIRE(sw2->get(v2) == 0);
-    BOOST_REQUIRE(sw4->get(v4) == 0);
-    BOOST_CHECK_EQUAL(v2, 1u);
-    BOOST_CHECK_EQUAL(v4, 1u);
+    const auto v2 = sw2->get();
+    const auto v4 = sw4->get();
+    BOOST_REQUIRE(v2.ok());
+    BOOST_REQUIRE(v4.ok());
+    BOOST_CHECK_EQUAL(v2.value, 1u);
+    BOOST_CHECK_EQUAL(v4.value, 1u);
 
-    double lightVal = 0.;
-    BOOST_REQUIRE(light->get(lightVal) == 0);
-    BOOST_CHECK_EQUAL(lightVal, 1234.);
+    const auto lightVal = light->get();
+    BOOST_REQUIRE(lightVal.ok());
+    BOOST_CHECK_EQUAL(lightVal.value, 1234.);
 }
 
 BOOST_AUTO_TEST_CASE(esplora_board_bridged_overlay)

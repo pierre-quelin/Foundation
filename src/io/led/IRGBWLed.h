@@ -45,9 +45,9 @@ public:
      * @param color  Light intensity in % per color [0;100]. No consistency check.
      *      0 : Off
      *    100 : On
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int brightness(const Color& color) = 0;
+    [[nodiscard]] virtual io::IoError brightness(const Color& color) = 0;
 };
 
 } // namespace io::led

@@ -47,12 +47,11 @@ public:
         (void)node;
     }
 
-    int init() override { return 0; }
+    [[nodiscard]] io::IoError init() override { return io::IoError::None; }
 
-    int get(unsigned int& value) const override
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override
     {
-        value = _value.load();
-        return 0;
+        return {_value.load(), io::IoError::None};
     }
 
     void setValue(const unsigned int value)
@@ -74,18 +73,17 @@ public:
         (void)node;
     }
 
-    int init() override { return 0; }
+    [[nodiscard]] io::IoError init() override { return io::IoError::None; }
 
-    int set(const unsigned int value) override
+    [[nodiscard]] io::IoError set(const unsigned int value) override
     {
         _value.store(value);
-        return 0;
+        return io::IoError::None;
     }
 
-    int get(unsigned int& value) const override
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override
     {
-        value = _value.load();
-        return 0;
+        return {_value.load(), io::IoError::None};
     }
 
     [[nodiscard]] unsigned int value() const { return _value.load(); }

@@ -70,7 +70,7 @@ public:
     [[nodiscard]] std::shared_ptr<io::adc::IADC> getADC(const std::string& name) const override;
 
 private:
-    int init() override;
+    [[nodiscard]] io::IoError init() override;
     void startHidPump();
     void stopHidPump();
     void hidPumpLoop();

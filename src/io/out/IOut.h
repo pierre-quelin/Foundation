@@ -11,6 +11,9 @@
  */
 #pragma once
 
+#include "io/IoError.hpp"
+#include "util/error/Result.hpp"
+
 namespace io::out
 {
 
@@ -22,24 +25,23 @@ public:
     /**
      * @brief Initializes the output
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int init() = 0;
+    [[nodiscard]] virtual io::IoError init() = 0;
 
     /**
      * @brief Set the output value.
      *
      * @param value The output value.
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int set(unsigned int value) = 0;
+    [[nodiscard]] virtual io::IoError set(unsigned int value) = 0;
     /**
      * @brief Get the output value.
      *
-     * @param value The output value.
-     * @return 0 if successful, -1 otherwise.
+     * @return output value and @ref io::IoError status.
      */
-    virtual int get(unsigned int& value) const = 0;
+    [[nodiscard]] virtual util::error::Result<unsigned int, io::IoError> get() const = 0;
 };
 
 } // namespace io::out

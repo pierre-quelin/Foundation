@@ -30,7 +30,7 @@ ADCByMCP2221::ADCByMCP2221(const shared_ptr<MCP2221> device,
     _gpPin(pin)
 {
     _cnx = _device->update.connect([&](auto adcDatas)
-                                   { refreshValues(adcDatas); });
+                                   { (void)refreshValues(adcDatas); });
 }
 
 ADCByMCP2221::ADCByMCP2221(ApplicationServices& app, const Node& node) :
@@ -38,33 +38,27 @@ ADCByMCP2221::ADCByMCP2221(ApplicationServices& app, const Node& node) :
 {
 }
 
-int ADCByMCP2221::init()
+io::IoError ADCByMCP2221::init()
 {
     if ((protocol::i2c::I2cError::None != _device->setGPPinMode(_gpPin, MCP2221::GPMode::ADC)) ||
         (protocol::i2c::I2cError::None != _device->setADCVRef(MCP2221::GPVRef::VREF_VDD)))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
-    return 0;
+    return io::IoError::None;
 }
 
-int ADCByMCP2221::get(double& value) const
+util::error::Result<double, io::IoError> ADCByMCP2221::get() const
 {
-    unsigned int tmp = std::numeric_limits<unsigned int>::max();
     const auto adcRd = _device->getADCData(_gpPin);
-    if (adcRd)
-    {
-        tmp = adcRd.value;
-    }
     if (!adcRd)
     {
-        return -1;
+        return {0.0, io::IoError::IoFailure};
     }
-    value = static_cast<double>(tmp);
-    return 0;
+    return {static_cast<double>(adcRd.value), io::IoError::None};
 }
 
-int ADCByMCP2221::refreshValues(const std::array<unsigned int, 3>& adcDatas)
+io::IoError ADCByMCP2221::refreshValues(const std::array<unsigned int, 3>& adcDatas)
 {
     unsigned int value = adcDatas[static_cast<int>(_gpPin) - 1];
 
@@ -76,7 +70,7 @@ int ADCByMCP2221::refreshValues(const std::array<unsigned int, 3>& adcDatas)
         valueChanged(static_cast<double>(_value));
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(io::adc::ADCByMCP2221,

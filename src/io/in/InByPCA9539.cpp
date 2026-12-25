@@ -46,7 +46,7 @@ InByPCA9539::InByPCA9539(const shared_ptr<PCA9539> device,
     _value(0)
 {
     _cnx = _device->update.connect([&](auto state)
-                                   { refreshValues(state); });
+                                   { (void)refreshValues(state); });
 }
 
 InByPCA9539::InByPCA9539(ApplicationServices& app, const Node& node) :
@@ -54,43 +54,36 @@ InByPCA9539::InByPCA9539(ApplicationServices& app, const Node& node) :
 {
 }
 
-int InByPCA9539::init()
+io::IoError InByPCA9539::init()
 {
     uint16_t p = 0;
     for (const auto& [pin, polarity] : _pins)
     {
         if (protocol::i2c::I2cError::None != _device->pinPolarity(static_cast<uint16_t>(pin), polarity))
         {
-            return -1;
+            return io::IoError::IoFailure;
         }
         p += static_cast<uint16_t>(pin);
     }
     if (protocol::i2c::I2cError::None != _device->pinMode(p, PCA9539::Mode::INPUT))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
-int InByPCA9539::get(unsigned int& value) const
+util::error::Result<unsigned int, io::IoError> InByPCA9539::get() const
 {
-    uint16_t reg = 0;
     const auto digRd = _device->digitalRead();
-    if (digRd)
-    {
-        reg = digRd.value;
-    }
     if (!digRd)
     {
-        return -1;
+        return {0U, io::IoError::IoFailure};
     }
-    value = computeIn(reg);
-
-    return 0;
+    return {computeIn(digRd.value), io::IoError::None};
 }
 
-int InByPCA9539::refreshValues(uint16_t reg)
+io::IoError InByPCA9539::refreshValues(uint16_t reg)
 {
     unsigned int value = computeIn(reg);
 
@@ -102,7 +95,7 @@ int InByPCA9539::refreshValues(uint16_t reg)
         valueChanged(_value);
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 unsigned int InByPCA9539::computeIn(uint16_t reg) const

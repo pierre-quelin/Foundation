@@ -38,8 +38,8 @@ public:
     EsploraSwitch(EsploraSwitch&&)                 = delete;
     EsploraSwitch& operator=(EsploraSwitch&&)      = delete;
 
-    int init() override;
-    int get(unsigned int& value) const override;
+    [[nodiscard]] io::IoError init() override;
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
     /** @brief HID pump — updates cache and emits valueChanged when changed. */
     void push(unsigned int value);

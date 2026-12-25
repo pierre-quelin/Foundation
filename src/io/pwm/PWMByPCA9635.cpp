@@ -42,16 +42,16 @@ PWMByPCA9635::~PWMByPCA9635()
     (void)state(State::Off);
 }
 
-int PWMByPCA9635::init()
+io::IoError PWMByPCA9635::init()
 {
     // Restore previous state
-    if ((-1 == dutyCycleCtrl(_dutyCycleCtrl)) &&
-        (-1 == state(_state)))
+    if ((io::IoError::None != dutyCycleCtrl(_dutyCycleCtrl)) &&
+        (io::IoError::None != state(_state)))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 IPWM::DutyCycleCtrl PWMByPCA9635::dutyCycleCtrl() const
@@ -60,7 +60,7 @@ IPWM::DutyCycleCtrl PWMByPCA9635::dutyCycleCtrl() const
     return _dutyCycleCtrl;
 }
 
-int PWMByPCA9635::dutyCycleCtrl(const DutyCycleCtrl& ctrl)
+io::IoError PWMByPCA9635::dutyCycleCtrl(const DutyCycleCtrl& ctrl)
 {
     const std::unique_lock<std::shared_mutex> lock(_mutex);
     // Change
@@ -69,10 +69,10 @@ int PWMByPCA9635::dutyCycleCtrl(const DutyCycleCtrl& ctrl)
     // Apply
     if (protocol::i2c::I2cError::None != _device->setBrightness(_pin, static_cast<uint8_t>(_dutyCycleCtrl.percent * 255 / 100)))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 IPWM::State PWMByPCA9635::state() const
@@ -81,7 +81,7 @@ IPWM::State PWMByPCA9635::state() const
     return _state;
 }
 
-int PWMByPCA9635::state(const State& state)
+io::IoError PWMByPCA9635::state(const State& state)
 {
     const std::unique_lock<std::shared_mutex> lock(_mutex);
     // Change
@@ -95,21 +95,21 @@ int PWMByPCA9635::state(const State& state)
             {
                 if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_OFF))
                 {
-                    return -1;
+                    return io::IoError::IoFailure;
                 }
             }
             else if (_dutyCycleCtrl.percent >= 100.0f)
             {
                 if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_ON))
                 {
-                    return -1;
+                    return io::IoError::IoFailure;
                 }
             }
             else
             {
                 if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_BRI))
                 {
-                    return -1;
+                    return io::IoError::IoFailure;
                 }
             }
             break;
@@ -119,12 +119,12 @@ int PWMByPCA9635::state(const State& state)
         default:
             if (protocol::i2c::I2cError::None != _device->setLedDrvOut(_pin, PCA9635::LedDriver::LDRx_OFF))
             {
-                return -1;
+                return io::IoError::IoFailure;
             }
             break;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
 FOUNDATION_FACTORY_REGISTER(io::pwm::PWMByPCA9635,

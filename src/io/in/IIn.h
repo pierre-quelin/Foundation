@@ -11,7 +11,9 @@
  */
 #pragma once
 
+#include "io/IoError.hpp"
 #include "tools/design/signal/Signal.hpp"
+#include "util/error/Result.hpp"
 
 namespace io::in
 {
@@ -24,17 +26,16 @@ public:
     /**
      * @brief Initializes the specified input
      *
-     * @return 0 if successful, -1 otherwise.
+     * @return @ref io::IoError status.
      */
-    virtual int init() = 0;
+    [[nodiscard]] virtual io::IoError init() = 0;
 
     /**
      * @brief Get the input value.
      *
-     * @param value The input value.
-     * @return 0 if successful, -1 otherwise.
+     * @return input value and @ref io::IoError status.
      */
-    virtual int get(unsigned int& value) const = 0;
+    [[nodiscard]] virtual util::error::Result<unsigned int, io::IoError> get() const = 0;
 
     /**
      * @brief In Observers

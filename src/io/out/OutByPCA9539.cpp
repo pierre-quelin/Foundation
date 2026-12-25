@@ -53,16 +53,16 @@ OutByPCA9539::OutByPCA9539(ApplicationServices& app, const Node& node) :
 
 OutByPCA9539::~OutByPCA9539()
 {
-    set(0);
+    (void)set(0);
 }
 
-int OutByPCA9539::init()
+io::IoError OutByPCA9539::init()
 {
     // Restore the previous state before setting the pin mode to avoid unwanted switching.
     // Default register value is 0xFFFF
-    if (-1 == set(_value))
+    if (io::IoError::None != set(_value))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
 
     uint16_t p = 0;
@@ -72,12 +72,12 @@ int OutByPCA9539::init()
     }
     if (protocol::i2c::I2cError::None != _device->pinMode(p, PCA9539::Mode::OUTPUT))
     {
-        return -1;
+        return io::IoError::IoFailure;
     }
-    return 0;
+    return io::IoError::None;
 }
 
-int OutByPCA9539::set(unsigned int value)
+io::IoError OutByPCA9539::set(unsigned int value)
 {
     const std::unique_lock<std::shared_mutex> lock(_mutex);
     // Change
@@ -90,19 +90,18 @@ int OutByPCA9539::set(unsigned int value)
         PCA9539::State state = (((value >> offset) & 1) == 1) ? PCA9539::State::HIGH : PCA9539::State::LOW;
         if (protocol::i2c::I2cError::None != _device->digitalWrite(pin, state))
         {
-            return -1;
+            return io::IoError::IoFailure;
         }
         offset++;
     }
 
-    return 0;
+    return io::IoError::None;
 }
 
-int OutByPCA9539::get(unsigned int& value) const
+util::error::Result<unsigned int, io::IoError> OutByPCA9539::get() const
 {
     const std::shared_lock<std::shared_mutex> lock(_mutex);
-    value = _value;
-    return 0;
+    return {_value, io::IoError::None};
 }
 
 FOUNDATION_FACTORY_REGISTER(io::out::OutByPCA9539,

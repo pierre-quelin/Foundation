@@ -48,9 +48,9 @@ public:
     void start();
     void stop();
 
-    int init() override;
-    int set(unsigned int value) override;
-    int get(unsigned int& value) const override;
+    [[nodiscard]] io::IoError init() override;
+    [[nodiscard]] io::IoError set(unsigned int value) override;
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
 private:
     struct PendingCmd
@@ -63,7 +63,7 @@ private:
 
     [[nodiscard]] bool busOnline() const;
     [[nodiscard]] std::string nextCorr();
-    int sendCmd(const util::json::Json& body);
+    [[nodiscard]] io::IoError sendCmd(const util::json::Json& body);
     void onValue(const tools::design::ipc::Envelope& env);
     void onRep(const tools::design::ipc::Envelope& env);
     void onStatus(const tools::design::ipc::Envelope& env);

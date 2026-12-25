@@ -231,10 +231,10 @@ BOOST_AUTO_TEST_CASE(pca9633_and_pwm_controls)
     BOOST_CHECK_EQUAL(i2c->regs[96][0x02], 128u);
     BOOST_CHECK(pca->sleep() == I2cError::None);
 
-    BOOST_CHECK_EQUAL(pwm->init(), 0);
-    BOOST_CHECK_EQUAL(pwm->dutyCycleCtrl({50u, std::chrono::milliseconds{0}}), 0);
-    BOOST_CHECK_EQUAL(pwm->state(io::pwm::IPWM::State::On), 0);
-    BOOST_CHECK_EQUAL(pwm->state(io::pwm::IPWM::State::Off), 0);
+    BOOST_CHECK((pwm->init()) == io::IoError::None);
+    BOOST_CHECK((pwm->dutyCycleCtrl({50u, std::chrono::milliseconds{0}})) == io::IoError::None);
+    BOOST_CHECK((pwm->state(io::pwm::IPWM::State::On)) == io::IoError::None);
+    BOOST_CHECK((pwm->state(io::pwm::IPWM::State::Off)) == io::IoError::None);
 
     i2c->failNext = true;
     BOOST_CHECK(pca->wakeUp() != I2cError::None);
@@ -276,10 +276,10 @@ BOOST_AUTO_TEST_CASE(pca9635_and_pwm_controls)
     BOOST_CHECK_EQUAL(i2c->regs[64][0x02], 200u);
     BOOST_CHECK(pca->sleep() == I2cError::None);
 
-    BOOST_CHECK_EQUAL(pwm->init(), 0);
-    BOOST_CHECK_EQUAL(pwm->dutyCycleCtrl({75u, std::chrono::milliseconds{0}}), 0);
-    BOOST_CHECK_EQUAL(pwm->state(io::pwm::IPWM::State::On), 0);
-    BOOST_CHECK_EQUAL(pwm->state(io::pwm::IPWM::State::Off), 0);
+    BOOST_CHECK((pwm->init()) == io::IoError::None);
+    BOOST_CHECK((pwm->dutyCycleCtrl({75u, std::chrono::milliseconds{0}})) == io::IoError::None);
+    BOOST_CHECK((pwm->state(io::pwm::IPWM::State::On)) == io::IoError::None);
+    BOOST_CHECK((pwm->state(io::pwm::IPWM::State::Off)) == io::IoError::None);
 
     i2c->failNext = true;
     BOOST_CHECK(pca->wakeUp() != I2cError::None);
@@ -315,12 +315,12 @@ BOOST_AUTO_TEST_CASE(in_by_pca9539_reads_pin_state)
     auto input = createShared<io::in::InByPCA9539>(app, center->root(), "Input0");
     BOOST_REQUIRE(i2c && pca && input);
 
-    BOOST_CHECK_EQUAL(input->init(), 0);
-    unsigned int val = 0;
+    BOOST_CHECK(input->init() == io::IoError::None);
     i2c->regs[116][0] = 0x01u;
     BOOST_CHECK(pca->busCycleBegin() == I2cError::None);
-    BOOST_CHECK_EQUAL(input->get(val), 0);
-    BOOST_CHECK_EQUAL(val, 1u);
+    const auto rd = input->get();
+    BOOST_REQUIRE(rd.ok());
+    BOOST_CHECK_EQUAL(rd.value, 1u);
 
     reset();
 }

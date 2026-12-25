@@ -195,11 +195,11 @@ void InGhost::onRep(const tools::design::ipc::Envelope& env)
     }
 }
 
-int InGhost::sendCmd(const util::json::Json& body)
+io::IoError InGhost::sendCmd(const util::json::Json& body)
 {
     if (!busOnline())
     {
-        return -1;
+        return io::IoError::DeviceUnavailable;
     }
     const std::string corr = nextCorr();
     util::json::Json msg   = body;
@@ -220,7 +220,7 @@ int InGhost::sendCmd(const util::json::Json& body)
     {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending.erase(corr);
-        return -1;
+        return io::IoError::IoFailure;
     }
 
     std::unique_lock<std::mutex> lock(pending->mutex);
@@ -236,27 +236,26 @@ int InGhost::sendCmd(const util::json::Json& body)
     lock.unlock();
     std::lock_guard<std::mutex> mapLock(_mutex);
     _pending.erase(corr);
-    return ok ? 0 : -1;
+    return ok ? io::IoError::None : io::IoError::Timeout;
 }
 
-int InGhost::init()
+io::IoError InGhost::init()
 {
     return sendCmd(util::json::Json{{"op", "init"}});
 }
 
-int InGhost::get(unsigned int& value) const
+util::error::Result<unsigned int, io::IoError> InGhost::get() const
 {
     if (!busOnline())
     {
-        return -1;
+        return {0U, io::IoError::DeviceUnavailable};
     }
     std::lock_guard<std::mutex> lock(_mutex);
     if (!_hasValue)
     {
-        return -1;
+        return {0U, io::IoError::NotInitialized};
     }
-    value = _value;
-    return 0;
+    return {_value, io::IoError::None};
 }
 
 } // namespace io::in

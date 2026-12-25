@@ -117,10 +117,9 @@ void OutBridge::start()
     _cmdSub = _transport.subscribe(_topics.cmd(), [this](const tools::design::ipc::Envelope& env)
                                    { onCmd(env); });
 
-    unsigned int current = 0;
-    if (_instance.get(current) == 0)
+    if (const auto current = _instance.get(); current)
     {
-        publishValue(current);
+        publishValue(current.value);
     }
     publishStatus(true);
 }
@@ -161,7 +160,7 @@ void OutBridge::onSet(const tools::design::ipc::Envelope& env)
     try
     {
         const unsigned int v = util::json::Json::parse(env.payload).value("v", 0u);
-        if (_instance.set(v) == 0)
+        if (_instance.set(v) == io::IoError::None)
         {
             publishValue(v);
         }
@@ -182,7 +181,7 @@ void OutBridge::onCmd(const tools::design::ipc::Envelope& env)
         rep["corr"]            = corr;
         if (op == "init")
         {
-            rep["ok"] = (_instance.init() == 0);
+            rep["ok"] = (_instance.init() == io::IoError::None);
         }
     }
     catch (...)

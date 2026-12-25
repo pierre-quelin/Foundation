@@ -40,22 +40,21 @@ class FakeOut : public factory::IObject, public IOut
 public:
     FakeOut(ApplicationServices& /*app*/, Node /*node*/) {}
 
-    int init() override
+    [[nodiscard]] io::IoError init() override
     {
         _inited = true;
-        return 0;
+        return io::IoError::None;
     }
 
-    int set(unsigned int value) override
+    [[nodiscard]] io::IoError set(unsigned int value) override
     {
         _value = value;
-        return 0;
+        return io::IoError::None;
     }
 
-    int get(unsigned int& value) const override
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override
     {
-        value = _value;
-        return 0;
+        return {_value, io::IoError::None};
     }
 
     [[nodiscard]] unsigned int raw() const { return _value; }
@@ -116,9 +115,9 @@ BOOST_AUTO_TEST_CASE(out_ghost_bridge_set_get)
     ghost->start();
     std::this_thread::sleep_for(std::chrono::milliseconds(30));
 
-    BOOST_CHECK_EQUAL(ghost->init(), 0);
+    BOOST_CHECK((ghost->init()) == io::IoError::None);
     BOOST_CHECK(fake->inited());
-    BOOST_CHECK_EQUAL(ghost->set(1), 0);
+    BOOST_CHECK((ghost->set(1)) == io::IoError::None);
 
     for (int i = 0; i < 40 && fake->raw() != 1u; ++i)
     {
@@ -127,7 +126,7 @@ BOOST_AUTO_TEST_CASE(out_ghost_bridge_set_get)
     BOOST_CHECK_EQUAL(fake->raw(), 1u);
 
     unsigned int got = 0;
-    BOOST_CHECK_EQUAL(ghost->get(got), 0);
+    if (const auto rd = ghost->get(); true) { BOOST_REQUIRE(rd.ok()); got = rd.value; }
     BOOST_CHECK_EQUAL(got, 1u);
 
     ghost->stop();
@@ -152,6 +151,6 @@ BOOST_AUTO_TEST_CASE(out_ghost_offline_set_fails)
     auto ghost = createShared<io::out::OutGhost>(app, app.config->root()["relay1Ghost"]);
     ghost->start();
     app.eventBus->stop();
-    BOOST_CHECK_EQUAL(ghost->set(1), -1);
+    BOOST_CHECK((ghost->set(1)) != io::IoError::None);
     ghost->stop();
 }
