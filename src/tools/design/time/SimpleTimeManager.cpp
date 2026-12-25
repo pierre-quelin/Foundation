@@ -210,25 +210,16 @@ void SimpleTimeManager::body()
     while (true)
     {
         ArmedEntry entry{};
-        bool fire = false;
 
         {
             std::unique_lock lock(_mutex);
 
-            if (_quit && _queue.empty())
-            {
-                return;
-            }
+            _cv.wait(lock, [this]()
+                     { return _quit || !_queue.empty(); });
 
             if (_queue.empty())
             {
-                _cv.wait(lock, [this]()
-                         { return _quit || !_queue.empty(); });
-                if (_quit && _queue.empty())
-                {
-                    return;
-                }
-                continue;
+                return;
             }
 
             entry          = _queue.top();
@@ -251,14 +242,9 @@ void SimpleTimeManager::body()
             {
                 continue;
             }
-
-            fire = true;
         }
 
-        if (fire)
-        {
-            expireRequest(*entry.request);
-        }
+        expireRequest(*entry.request);
     }
 }
 
