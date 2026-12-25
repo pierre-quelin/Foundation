@@ -98,6 +98,8 @@ public:
 
 private:
     friend class ITimeManager;
+    template <typename TimePoint>
+    friend class TimeManagerBase;
     friend class SimpleTimeManager;
     friend class TimeManagerByTimer;
 
