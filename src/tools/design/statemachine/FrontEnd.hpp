@@ -49,8 +49,8 @@ public:
                       { machine.process_event(event); });
     }
 
-    void armTimeout(time::TimeRequest& request);
-    void cancelTimeout(time::TimeRequest& request);
+    void armTimeout(time::TimeRequest& request) const;
+    void cancelTimeout(time::TimeRequest& request) const;
 
 private:
     tools::design::ApplicationServices& _app;

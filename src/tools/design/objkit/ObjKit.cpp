@@ -131,7 +131,7 @@ void ObjKit::needScheduler(const std::size_t minMaxPending)
 void ObjKit::needScheduler(os::thread::ThreadPriority priority,
                            scheduler::SchedulerShare share,
                            os::thread::SchedulingPolicy policy,
-                           os::thread::CpuAffinity affinity,
+                           const os::thread::CpuAffinity& affinity,
                            std::size_t minMaxPending)
 {
     if (_scheduler != nullptr)

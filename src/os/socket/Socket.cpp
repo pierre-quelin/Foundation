@@ -238,6 +238,8 @@ TcpSocket TcpSocket::listen(std::uint16_t port, int backlog)
         return TcpSocket{};
     }
 
+    // Ownership transfers to TcpSocket (closed in ~Socket); cppcheck loses track across fromNative().
+    // cppcheck-suppress resourceLeak
     return TcpSocket(fromNative(socket));
 }
 

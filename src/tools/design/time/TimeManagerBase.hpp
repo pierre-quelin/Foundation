@@ -77,7 +77,7 @@ public:
 
     void suspend(TimeRequest& request) override
     {
-        const TimePoint current = now();
+        const TimePoint nowPoint = now();
         std::unique_lock lock(_mutex);
 
         if (!request.isRunning())
@@ -91,7 +91,7 @@ public:
             throw std::logic_error("ITimeManager::suspend: request not armed");
         }
 
-        const auto remaining = computeRemaining(current, it->second.deadline);
+        const auto remaining = computeRemaining(nowPoint, it->second.deadline);
         request.setRemaining(remaining);
         invalidateAndWait(lock, request, TimeRequestStatus::Suspended);
     }
@@ -201,21 +201,21 @@ protected:
 private:
     static inline thread_local TimeManagerBase* g_activeWorker = nullptr;
 
-    [[nodiscard]] static util::chrono::Delay computeRemaining(const TimePoint& current,
+    [[nodiscard]] static util::chrono::Delay computeRemaining(const TimePoint& nowPoint,
                                                              const TimePoint& deadline)
     {
-        if (!(deadline > current))
+        if (!(deadline > nowPoint))
         {
             return util::chrono::Delay{std::chrono::nanoseconds{0}};
         }
         if constexpr (std::is_same_v<TimePoint, std::chrono::steady_clock::time_point>)
         {
             return util::chrono::Delay{
-                std::chrono::duration_cast<std::chrono::nanoseconds>(deadline - current)};
+                std::chrono::duration_cast<std::chrono::nanoseconds>(deadline - nowPoint)};
         }
         else
         {
-            return deadline - current;
+            return deadline - nowPoint;
         }
     }
 

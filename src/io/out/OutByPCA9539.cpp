@@ -53,7 +53,7 @@ OutByPCA9539::OutByPCA9539(ApplicationServices& app, const Node& node) :
 
 OutByPCA9539::~OutByPCA9539()
 {
-    (void)set(0);
+    (void)OutByPCA9539::set(0);
 }
 
 io::IoError OutByPCA9539::init()
