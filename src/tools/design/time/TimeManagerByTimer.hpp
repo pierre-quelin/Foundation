@@ -11,18 +11,12 @@
  */
 #pragma once
 
-#include "tools/design/factory/IObject.hpp"
-#include "tools/design/time/ITimeManager.hpp"
-#include "os/thread/Thread.h"
 #include "os/timer/ITimer.h"
+#include "tools/design/time/TimeManagerBase.hpp"
 
 #include <condition_variable>
 #include <cstddef>
-#include <cstdint>
 #include <mutex>
-#include <queue>
-#include <unordered_map>
-#include <vector>
 
 namespace tools::design
 {
@@ -40,9 +34,7 @@ namespace tools::design::time
 /**
  * @brief Production TimeManager — functional time advances on ITimer ticks.
  */
-class TimeManagerByTimer : public tools::design::factory::IObject,
-                           public ITimeManager,
-                           private os::thread::Thread,
+class TimeManagerByTimer : public TimeManagerBase<util::chrono::Date>,
                            private os::timer::ITimerListener
 {
 public:
@@ -51,49 +43,22 @@ public:
 
     ~TimeManagerByTimer() override;
 
-    void arm(TimeRequest& request) override;
-    void forceArm(TimeRequest& request) override;
-    void cancel(TimeRequest& request) override;
-    void suspend(TimeRequest& request) override;
-    void resume(TimeRequest& request) override;
-
     [[nodiscard]] util::chrono::Date getDate() const override;
     void setDate(util::chrono::Date date) override;
     void sleep(util::chrono::Delay delay) override;
 
+protected:
+    [[nodiscard]] util::chrono::Date now() const override;
+    [[nodiscard]] util::chrono::Date dueThreshold() const override;
+    void waitForDeadline(std::unique_lock<std::mutex>& lock,
+                         const util::chrono::Date& deadline) override;
+
 private:
-    struct ArmedEntry
-    {
-        TimeRequest* request;
-        util::chrono::Date deadline;
-        std::uint64_t generation;
-
-        [[nodiscard]] bool operator>(const ArmedEntry& other) const noexcept
-        {
-            return deadline > other.deadline;
-        }
-    };
-
-    void startWorker();
-    void stopWorker();
-    void body() override;
-
     void onTick(util::chrono::Delay elapsed) override;
-
-    void armInternal(TimeRequest& request, util::chrono::Delay delay);
-    void expireRequest(TimeRequest& request);
-
     void refreshMidIncrement();
 
     os::timer::ITimer& _timer;
-    std::size_t _maxArmed;
     util::chrono::Delay _midIncrement{std::chrono::nanoseconds{0}};
-    std::mutex _mutex;
-    std::condition_variable _cv;
-    std::priority_queue<ArmedEntry, std::vector<ArmedEntry>, std::greater<>> _queue;
-    std::unordered_map<TimeRequest*, std::uint64_t> _generations;
-    std::unordered_map<TimeRequest*, util::chrono::Date> _deadlines;
-    bool _quit{false};
 
     mutable std::mutex _dateMutex;
     std::condition_variable _dateCv;
