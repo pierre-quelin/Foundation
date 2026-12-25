@@ -37,7 +37,7 @@ LedByPCA9539::LedByPCA9539(ApplicationServices& app, const Node& node) :
 
 LedByPCA9539::~LedByPCA9539()
 {
-    (void)state(State::Off);
+    (void)LedByPCA9539::state(State::Off);
 }
 
 io::IoError LedByPCA9539::init()

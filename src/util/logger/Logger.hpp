@@ -225,7 +225,7 @@ private:
      * @param level Application log level.
      * @return Corresponding spdlog::level::level_enum.
      */
-    spdlog::level::level_enum spdLogLevel(LogLevel level)
+    spdlog::level::level_enum spdLogLevel(const LogLevel level) const
     {
         switch (level)
         {

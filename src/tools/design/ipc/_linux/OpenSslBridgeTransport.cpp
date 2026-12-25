@@ -431,6 +431,11 @@ LinkState LanBridgeTransport::state() const
 
 bool LanBridgeTransport::send(const BridgeMessage& message)
 {
+    // TODO: feed cppcheck from CMake compile_commands.json (--project) so it uses the same -D/-I flags as the normal build.
+#if !defined(FOUNDATION_HAS_SYSTEM_OPENSSL)
+    // Without system OpenSSL, sendPlain() is intentionally a stub returning false.
+    // cppcheck-suppress knownConditionTrueFalse
+#endif
     return _impl->sendPlain(encodeNdjsonLine(message));
 }
 

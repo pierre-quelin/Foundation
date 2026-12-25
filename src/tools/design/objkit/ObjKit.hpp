@@ -91,7 +91,7 @@ public:
                        scheduler::SchedulerShare share,
                        os::thread::SchedulingPolicy policy =
                            os::thread::SchedulingPolicy::Other,
-                       os::thread::CpuAffinity affinity =
+                       const os::thread::CpuAffinity& affinity =
                            os::thread::CpuAffinity::any(),
                        std::size_t minMaxPending = 0);
 

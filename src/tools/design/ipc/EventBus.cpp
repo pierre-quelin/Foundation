@@ -252,7 +252,6 @@ void EventBus::setLinkState(LinkState state)
 
 void EventBus::setPeerOnline(const std::string& platform, bool online)
 {
-    bool changed = false;
     {
         std::lock_guard<std::mutex> lock(_mutex);
         const auto it  = _peers.find(platform);
@@ -262,12 +261,8 @@ void EventBus::setPeerOnline(const std::string& platform, bool online)
             return;
         }
         _peers[platform] = online;
-        changed          = true;
     }
-    if (changed)
-    {
-        peerOnlineChanged(platform, online);
-    }
+    peerOnlineChanged(platform, online);
 }
 
 LinkState EventBus::linkState() const

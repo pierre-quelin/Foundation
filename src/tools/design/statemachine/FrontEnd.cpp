@@ -28,12 +28,12 @@ util::logger::Logger FrontEnd::logger() const
     return *_app.loggerFor("statemachine");
 }
 
-void FrontEnd::armTimeout(time::TimeRequest& request)
+void FrontEnd::armTimeout(time::TimeRequest& request) const
 {
     timeManager().arm(request);
 }
 
-void FrontEnd::cancelTimeout(time::TimeRequest& request)
+void FrontEnd::cancelTimeout(time::TimeRequest& request) const
 {
     if (request.isRunning())
     {

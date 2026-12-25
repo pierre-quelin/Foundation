@@ -112,7 +112,7 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
     out << "    const std::vector<std::string> next(desired.begin(), desired.end());\n";
     out << "    std::size_t common = 0;\n";
     out << "    while (common < _smActiveComposites.size() && common < next.size()\n";
-    out << "           && _smActiveComposites[common] == next[common])\n";
+    out << "           && _smActiveComposites[common] == next.at(common))\n";
     out << "    {\n";
     out << "        ++common;\n";
     out << "    }\n";
@@ -159,7 +159,7 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
     {
         out << "    for (std::size_t i = common; i < next.size(); ++i)\n";
         out << "    {\n";
-        out << "        const std::string& composite = next[i];\n";
+        out << "        const std::string& composite = next.at(i);\n";
         for (const auto& composite : doc.composites)
         {
             if (composite.hasEntry && !composite.onEntry.empty())
@@ -237,7 +237,7 @@ struct GuardAdapterKey
     std::size_t guardGroup{0};
     std::string guard;
     std::string event;
-    GuardBranch branch;
+    GuardBranch branch{GuardBranch::WhenTrue};
 
     bool operator==(const GuardAdapterKey& other) const
     {
