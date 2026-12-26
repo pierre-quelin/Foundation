@@ -678,14 +678,14 @@ struct LanBridgeTransport::Impl
     {
         if (options.role == LanBridgeRole::Server)
         {
-            // Stored in listenSock under ioMutex; closed in stop() or at runWorker() exit.
-            // cppcheck-suppress resourceLeak
             const SOCKET ls = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
             if (ls == INVALID_SOCKET)
             {
                 setState(LinkState::Offline);
                 return;
             }
+            // Ownership tracked in listenSock under ioMutex; closed in stop() or at runWorker() exit.
+            // cppcheck-suppress resourceLeak
             {
                 std::lock_guard<std::mutex> lock(ioMutex);
                 listenSock = ls;

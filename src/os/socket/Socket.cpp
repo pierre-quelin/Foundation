@@ -219,6 +219,8 @@ int Socket::lastError()
 TcpSocket TcpSocket::listen(std::uint16_t port, int backlog)
 {
     native_socket_t socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    // Ownership transfers to TcpSocket (~Socket closes handle); cppcheck loses track across fromNative().
+    // cppcheck-suppress resourceLeak
     if (socket == InvalidNative)
     {
         return TcpSocket{};
@@ -238,8 +240,6 @@ TcpSocket TcpSocket::listen(std::uint16_t port, int backlog)
         return TcpSocket{};
     }
 
-    // Ownership transfers to TcpSocket (closed in ~Socket); cppcheck loses track across fromNative().
-    // cppcheck-suppress resourceLeak
     return TcpSocket(fromNative(socket));
 }
 
