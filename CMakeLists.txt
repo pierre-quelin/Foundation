@@ -13,7 +13,7 @@ if(NOT _FOUNDATION_IS_ROOT)
     set(BUILD_TESTING OFF CACHE BOOL "Build unit tests" FORCE)
 endif()
 
-project(Foundation VERSION 0.0.6 LANGUAGES C CXX)
+project(Foundation VERSION 0.1.0 LANGUAGES C CXX)
 
 include(${FOUNDATION_SRC_ROOT}/tools/FoundationDist.cmake)
 
