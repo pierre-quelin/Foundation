@@ -23,3 +23,4 @@ jobs:
     uses: pierre-quelin/.github/.github/workflows/cpp-docs.yml@main
     with:
       deploy: ${{ github.event_name != 'pull_request' }}
+      upload-zip: ${{ !startsWith(github.ref, 'refs/tags/') }}
