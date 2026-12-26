@@ -20,6 +20,14 @@
     </variant>
     <variant>
       <name>Foundation</name>
+      <id>000005</id>
+      <env>build-linux</env>
+      <env_version>1.0.0</env_version>
+      <build_path>~/workspace/Foundation</build_path>
+      <build_target>linux-android-arm64</build_target>
+    </variant>
+    <variant>
+      <name>Foundation</name>
       <id>000003</id>
       <env>build-msvc-latest</env>
       <env_version>1.0.0</env_version>
@@ -45,6 +53,7 @@
       <build/>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
@@ -57,6 +66,7 @@
       <build/>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
@@ -68,30 +78,33 @@
       <source type="https" artifact="archive">https://github.com/pierre-quelin/third-party-mirrors/releases/download/boost-1.93.0-slim.2/boost-1.93.0-slim.2.zip</source>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
       <name>mcp2221a_hid</name>
-      <version>v0.0.3</version>
+      <version>v0.0.4</version>
       <path>lib/mcp2221a_hid</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/libmcp2221a_hid.git</source>
       <build/>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
 
     <component>
       <name>esplora_hid</name>
-      <version>v0.0.3</version>
+      <version>v0.0.4</version>
       <path>lib/esplora_hid</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/libesplora_hid.git</source>
       <build/>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
@@ -103,6 +116,7 @@
       <source type="https" artifact="archive">https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip</source>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
@@ -115,6 +129,7 @@
       <build/>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
@@ -127,6 +142,7 @@
       <source type="git-submodules" artifact="tree"/>
       <build_target>linux-x86_64-trixie</build_target>
       <build_target>linux-aarch64-trixie</build_target>
+      <build_target>linux-android-arm64</build_target>
       <build_target>mingw64</build_target>
       <build_target>msvc-latest-x86_64</build_target>
     </component>
