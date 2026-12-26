@@ -85,7 +85,7 @@
 
     <component>
       <name>mcp2221a_hid</name>
-      <version>v0.0.4</version>
+      <version>v0.0.5</version>
       <path>lib/mcp2221a_hid</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/libmcp2221a_hid.git</source>
       <build/>
@@ -98,7 +98,7 @@
 
     <component>
       <name>esplora_hid</name>
-      <version>v0.0.4</version>
+      <version>v0.0.5</version>
       <path>lib/esplora_hid</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/libesplora_hid.git</source>
       <build/>
