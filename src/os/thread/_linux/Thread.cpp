@@ -159,7 +159,9 @@ void Thread::start()
     const int policy = toPosixPolicy(_policy);
     if (policy != SCHED_OTHER)
     {
+#if !defined(__ANDROID__) || __ANDROID_API__ >= 28
         err = pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+#endif
         if (err == 0)
         {
             err = pthread_attr_setschedpolicy(&attr, policy);
