@@ -110,7 +110,7 @@ MCP2221::MCP2221(ApplicationServices& app, const config::Node& node) :
 {
 }
 
-MCP2221::MCP2221(const protocol::usb::USB_ID& usbId, const shared_ptr<Logger>& logger) :
+MCP2221::MCP2221(const protocol::usb::USB_ID& usbId, const std::shared_ptr<util::logger::Logger>& logger) :
     I2CMaster(),
     _logger(logger),
     _dev(std::make_unique<mcp2221a::hid::Device>()),

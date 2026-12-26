@@ -43,7 +43,7 @@ enum class ResetDisposition : std::uint8_t
     Unpower = 2,
 };
 
-/** @brief Status returned by @ref ISmartCardReader operations. */
+/** @brief Status returned by @ref os::smartcard::ISmartCardReader operations. */
 enum class SmartCardStatus : int
 {
     Ok               = 0,

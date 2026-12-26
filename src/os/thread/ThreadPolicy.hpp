@@ -37,7 +37,7 @@ enum class SchedulingPolicy
     Fifo
 };
 
-/** @brief Maps @p priority to the POSIX-style scale used by @ref Thread::setPriority. */
+/** @brief Maps @p priority to the POSIX-style scale used by @ref os::thread::Thread::setPriority. */
 [[nodiscard]] inline int toPosixPriority(ThreadPriority priority) noexcept
 {
     switch (priority)

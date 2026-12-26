@@ -21,7 +21,7 @@ using namespace tools::design;
 using namespace tools::design::config;
 using namespace tools::design::factory;
 
-LedByPCA9539::LedByPCA9539(const shared_ptr<PCA9539> device,
+LedByPCA9539::LedByPCA9539(const std::shared_ptr<PCA9539> device,
                            const PCA9539::Pin pin) :
     ILed(),
     _device(device),

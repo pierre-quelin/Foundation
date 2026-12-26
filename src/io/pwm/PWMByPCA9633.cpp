@@ -22,7 +22,7 @@ using namespace tools::design::config;
 using namespace tools::design::factory;
 using namespace std::chrono_literals;
 
-PWMByPCA9633::PWMByPCA9633(const shared_ptr<PCA9633> device,
+PWMByPCA9633::PWMByPCA9633(const std::shared_ptr<PCA9633> device,
                            const PCA9633::Led pin) :
     IPWM(),
     _device(device),

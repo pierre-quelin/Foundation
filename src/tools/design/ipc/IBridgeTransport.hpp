@@ -39,10 +39,10 @@ public:
     /** @brief Current link state. */
     [[nodiscard]] virtual LinkState state() const = 0;
 
-    /** @brief Send one framed @ref BridgeMessage. @return true if queued/sent. */
+    /** @brief Send one framed @ref tools::design::ipc::BridgeMessage. @return true if queued/sent. */
     virtual bool send(const BridgeMessage& message) = 0;
 
-    /** @brief Register callback invoked when a decoded @ref BridgeMessage arrives. */
+    /** @brief Register callback invoked when a decoded @ref tools::design::ipc::BridgeMessage arrives. */
     virtual void setMessageHandler(BridgeMessageHandler handler) = 0;
 
     /** @brief Register callback invoked when link state transitions. */

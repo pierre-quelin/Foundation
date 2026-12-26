@@ -20,7 +20,7 @@ namespace os::thread
 {
 
 /**
- * @brief Selected logical CPU cores for a thread, or @ref any (OS decides).
+ * @brief Selected logical CPU cores for a thread, or @c any (OS decides).
  */
 class CpuAffinity
 {

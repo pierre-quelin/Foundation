@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file BridgeSession.hpp
- * @brief Request/response correlation and in-memory loopback transport for @ref IBridgeTransport.
+ * @brief Request/response correlation and in-memory loopback transport for @ref tools::design::ipc::IBridgeTransport.
  */
 #pragma once
 
@@ -25,7 +25,7 @@ namespace tools::design::ipc
 {
 
 /**
- * @brief Synchronous request/response correlator + event dispatcher over @ref IBridgeTransport.
+ * @brief Synchronous request/response correlator + event dispatcher over @ref tools::design::ipc::IBridgeTransport.
  */
 class BridgeSession
 {
@@ -78,7 +78,7 @@ private:
 };
 
 /**
- * @brief Paired in-memory @ref IBridgeTransport for hardware-free unit tests.
+ * @brief Paired in-memory @ref tools::design::ipc::IBridgeTransport for hardware-free unit tests.
  */
 class LoopbackBridgeTransport final : public IBridgeTransport
 {

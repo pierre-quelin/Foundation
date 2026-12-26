@@ -42,6 +42,7 @@ public:
 
     /**
      * @brief Validates @c {smdParent}/{machine}_mh.cpp when the file exists.
+     * @param doc Parsed SMD document.
      * @param smdPath Path to the @c .smd file (used to locate the handlers source).
      */
     static void validateIfPresent(const Document& doc, const std::string& smdPath);

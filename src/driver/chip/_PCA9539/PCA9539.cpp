@@ -24,8 +24,8 @@ using namespace tools::design::config;
 using namespace tools::design::factory;
 using namespace util::logger;
 
-PCA9539::PCA9539(const shared_ptr<I2CMaster>& master,
-                 const shared_ptr<Logger>& logger,
+PCA9539::PCA9539(const std::shared_ptr<I2CMaster>& master,
+                 const std::shared_ptr<Logger>& logger,
                  uint8_t addr) :
     I2CSlave(master, addr),
     _logger(logger)

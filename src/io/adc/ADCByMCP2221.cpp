@@ -23,7 +23,7 @@ using namespace tools::design;
 using namespace tools::design::config;
 using namespace tools::design::factory;
 
-ADCByMCP2221::ADCByMCP2221(const shared_ptr<MCP2221> device,
+ADCByMCP2221::ADCByMCP2221(const std::shared_ptr<MCP2221> device,
                            const MCP2221::GPPin pin) :
     IADC(),
     _device(device),

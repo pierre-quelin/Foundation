@@ -415,7 +415,7 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
  * @param[in] size number of bytes to read.
  * @param[in] delay a timeout (100ms min).
  * @return transferred byte count (which may be smaller than @p size) and @ref SerialError status
- * (@ref SerialError::Timeout if no byte arrived).
+ * (@c SerialError::Timeout if no byte arrived).
  */
 util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
 {

@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file SmartCardReaderFactory.hpp
- * @brief OS-agnostic factory creating the platform @ref ISmartCardReader backend.
+ * @brief OS-agnostic factory creating the platform @ref os::smartcard::ISmartCardReader backend.
  */
 #pragma once
 

@@ -47,8 +47,8 @@ map<IRGBWLed::ColorId, PCA9633::Led> readRgbwMapping(const Node& node)
 
 } // namespace
 
-RGBWLedByPCA9633::RGBWLedByPCA9633(const shared_ptr<PCA9633> device,
-                                   const map<IRGBWLed::ColorId, PCA9633::Led>& mapping) :
+RGBWLedByPCA9633::RGBWLedByPCA9633(const std::shared_ptr<PCA9633> device,
+                                   const std::map<IRGBWLed::ColorId, PCA9633::Led>& mapping) :
     IRGBWLed(),
     _device(device),
     _mapping(mapping),

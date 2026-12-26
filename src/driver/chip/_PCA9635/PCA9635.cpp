@@ -41,9 +41,9 @@ uint8_t PCA9635::packLedDriver(LedDriver driver)
     return static_cast<uint8_t>((value << 6) | (value << 4) | (value << 2) | value);
 }
 
-PCA9635::PCA9635(const shared_ptr<I2CMaster>& master,
-                 const shared_ptr<Logger>& logger,
-                 const uint8_t addr) :
+PCA9635::PCA9635(const std::shared_ptr<I2CMaster>& master,
+                 const std::shared_ptr<Logger>& logger,
+                 uint8_t addr) :
     I2CSlave(master, addr),
     _logger(logger)
 {
@@ -272,7 +272,7 @@ I2cError PCA9635::setLedDrvOut(LedDriver driver)
     return I2cError::None;
 }
 
-I2cError PCA9635::setLedDrvOut(const vector<pair<Led, LedDriver>>& drivers)
+I2cError PCA9635::setLedDrvOut(const std::vector<std::pair<Led, LedDriver>>& drivers)
 {
     const std::lock_guard lock(_mutex);
 
@@ -325,7 +325,7 @@ I2cError PCA9635::setBrightness(Led led, uint8_t pwm)
     return I2cError::None;
 }
 
-I2cError PCA9635::setBrightness(const array<uint8_t, 16>& pwms)
+I2cError PCA9635::setBrightness(const std::array<uint8_t, 16>& pwms)
 {
     const std::lock_guard lock(_mutex);
 

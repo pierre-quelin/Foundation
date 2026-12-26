@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file SchannelBridgeTransport.cpp
- * @brief Windows Schannel + CNG/Crypt32 OS-managed TLS backend for @ref LanBridgeTransport.
+ * @brief Windows Schannel + CNG/Crypt32 OS-managed TLS backend for @ref tools::design::ipc::LanBridgeTransport.
  */
 
 #include "tools/design/ipc/LanBridgeTransport.hpp"
