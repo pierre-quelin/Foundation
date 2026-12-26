@@ -40,7 +40,7 @@ macro(add_foundation_core_packages)
         message(FATAL_ERROR
             "BUILD_TARGET is not set. Inspect <build_target> entries in Description.xml "
             "or run: python3 tools/Dependencies.py -d Description.xml resolve --build-target <target>")
-    elseif ("$ENV{BUILD_TARGET}" MATCHES "linux-(x86|aarch64).*" OR (UNIX AND NOT APPLE AND "$ENV{BUILD_TARGET}" STREQUAL ""))
+    elseif ("$ENV{BUILD_TARGET}" MATCHES "linux-(x86|aarch64|android).*" OR (UNIX AND NOT APPLE AND "$ENV{BUILD_TARGET}" STREQUAL ""))
         add_package(util/chrono/_linux)
         add_package(os/sync/_linux)
         add_package(os/thread/_linux)
