@@ -34,7 +34,9 @@ public:
 
     /**
      * @brief Send a datagram to an IPv4 host.
-     * @param host Dotted-decimal address (e.g. "127.0.0.1").
+     * @param data Payload bytes to send.
+     * @param host Destination IPv4 address.
+     * @param port Destination UDP port.
      * @return Bytes sent, or -1 on error.
      */
     [[nodiscard]] int sendTo(std::string_view data, const char* host, std::uint16_t port) const;
@@ -43,7 +45,10 @@ public:
 
     /**
      * @brief Receive a datagram.
+     * @param buffer Destination buffer.
+     * @param size Buffer capacity in bytes.
      * @param hostOut Optional buffer for sender IPv4 string (may be null).
+     * @param hostOutSize Capacity of @p hostOut in bytes.
      * @param portOut Optional sender port in host byte order (may be null).
      * @return Bytes received, or -1 on error.
      */

@@ -96,7 +96,9 @@ private:
     bool _isReady{true};
     bool _isBlocked{false};
 
+#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
 #include "sample/statemachine/MyDevice_sm_decl.h"
+#endif
 };
 
 } // namespace sample::statemachine

@@ -413,8 +413,6 @@ util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned i
 /**
  * @brief Read data (blocking)
  *
- * @param buffer
- * @param size
  * @return
  */
 util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size)
@@ -425,9 +423,6 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
 /**
  * @brief Read data (with a time-out)
  *
- * @param buffer
- * @param size
- * @param delay
  * @return
  */
 util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
@@ -602,8 +597,8 @@ void Serport::closePort()
  * Read chars from the port
  *
  * @param[in] buffer where to store data
- * @param[size] how many chars to read
- * @param[in] inter-char timeout in milliseconds or zero for blocking read
+ * @param size Maximum number of bytes to read.
+ * @param tout Timeout in milliseconds.
  */
 util::error::IoResult<SerialError> Serport::internalRead(char* buffer, unsigned int size, unsigned long tout)
 {

@@ -25,9 +25,9 @@ using namespace tools::design::config;
 using namespace tools::design::factory;
 using namespace util::logger;
 
-PCA9633::PCA9633(const shared_ptr<I2CMaster>& master,
-                 const shared_ptr<Logger>& logger,
-                 const uint8_t addr) :
+PCA9633::PCA9633(const std::shared_ptr<I2CMaster>& master,
+                 const std::shared_ptr<Logger>& logger,
+                 uint8_t addr) :
     I2CSlave(master, addr),
     _logger(logger)
 {
@@ -262,7 +262,7 @@ I2cError PCA9633::setLedDrvOut(LedDriver driver)
     return I2cError::None;
 }
 
-I2cError PCA9633::setLedDrvOut(const vector<pair<Led, LedDriver>>& drivers)
+I2cError PCA9633::setLedDrvOut(const std::vector<std::pair<Led, LedDriver>>& drivers)
 {
     const std::lock_guard lock(_mutex);
 

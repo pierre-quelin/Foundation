@@ -175,7 +175,7 @@ struct BridgeMessage
 /** @brief Serialize @p msg to a single-line NDJSON frame ending with '\n'. */
 [[nodiscard]] std::string encodeNdjsonLine(const BridgeMessage& msg);
 
-/** @brief Parse a single NDJSON line (trailing '\r'/'\n' allowed). */
+/** @brief Parse a single NDJSON line (trailing '\\r'/'\n' allowed). */
 [[nodiscard]] bool tryDecodeNdjsonLine(std::string_view line, BridgeMessage& out);
 
 /** @brief Encode raw bytes as lowercase hexadecimal string. */

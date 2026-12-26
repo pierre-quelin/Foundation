@@ -25,6 +25,7 @@
 namespace protocol::usb
 {
 
+/** @brief Status codes for USB AOA transport operations. */
 enum class UsbError : std::uint8_t
 {
     None = 0,

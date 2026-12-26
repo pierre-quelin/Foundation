@@ -7,7 +7,7 @@ Foundation fournit un framework C++ orienté configuration pour créer des appli
 _"Rendez à César ce qui est à César, et à Jess ce qui est à Dieu"_<br>
 _Encore merci aux "Rois du désert" (1999) et à leur Dieu sans qui tout ceci n'existerait pas._
 
-### Avantages
+## Avantages
 
 - **Séparation claire :** l’orchestration du framework est distincte des comportements spécialisés.
 - **Standardisation et réutilisation :** le framework fournit un socle commun conçu pour répondre aux besoins communs des produits. Les projets le configurent plutôt que de le modifier, ce qui limite les variantes spécifiques et simplifie les évolutions et la maintenance.

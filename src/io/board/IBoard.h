@@ -39,16 +39,6 @@ public:
     [[nodiscard]] virtual io::IoError init() = 0;
 
     /**
-     * @brief Returns the object with the specified name
-     *
-     * @param name The input name
-     * @return The object or nullptr
-     */
-    // template<typename T>
-    // [[nodiscard]] virtual std::shared_ptr<T> get<T>(const std::string& name) const = 0;
-    // [[nodiscard]] virtual std::shared_ptr<T> obtainObject<T>(const std::string& name) const = 0;
-
-    /**
      * @brief Returns the input with the specified name
      *
      * @param name The input name
@@ -58,7 +48,6 @@ public:
     /**
      * @brief Returns the output with the specified name
      *
-     * @param name The output name
      * @return The output or nullptr
      */
     [[nodiscard]] virtual std::shared_ptr<io::out::IOut> getOutput(const std::string& name) const = 0;

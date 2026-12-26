@@ -88,7 +88,6 @@ public:
      *
      * @param logger_name spdlog logger name (channel identifier).
      * @param level Minimum level below which messages are discarded.
-     * @return void
      * @throws std::logic_error if no Logger has been constructed for logger_name.
      */
     void setLogLevel(const std::string& logger_name, LogLevel level)
@@ -188,7 +187,6 @@ private:
      * @param level Severity of the message.
      * @param fmt spdlog-style format string.
      * @param args Values bound to the format string.
-     * @return void
      */
     template <typename... Args>
     static void dispatch(const std::shared_ptr<spdlog::logger>& logger, LogLevel level, const std::string& fmt, Args&&... args)
@@ -309,7 +307,6 @@ public:
      * @param level Message severity.
      * @param fmt spdlog-style format string.
      * @param args Values for the format string.
-     * @return void
      */
     template <typename... Args>
     void log(LogService::LogLevel level, const std::string& fmt, Args&&... args)
@@ -321,7 +318,6 @@ public:
      * @brief Sets the minimum log level for this logger's channel only.
      *
      * @param level Minimum level for messages attributed to this instance.
-     * @return void
      */
     void setLogLevel(LogService::LogLevel level)
     {

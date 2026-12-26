@@ -7,7 +7,7 @@ Foundation provides a configuration-oriented C++ framework for building applicat
 _"Rendez à César ce qui est à César, et à Jess ce qui est à Dieu"_<br>
 _Encore merci aux "Rois du désert" (1999) et à leur Dieu sans qui tout ceci n'existerait pas._
 
-### Benefits
+## Benefits
 
 - **Clear separation:** framework orchestration stays separate from specialized behavior.
 - **Standardization and reuse:** the framework provides a common foundation designed to meet the needs common across products. Projects configure it rather than modify it, reducing product-specific variants and simplifying evolution and maintenance.

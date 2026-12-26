@@ -67,7 +67,7 @@ public:
     /**
      * @brief Defines the duty cycle
      *
-     * @param ctrl The dutyCycleCtrl parameter
+     * @param value The dutyCycleCtrl parameter
      * @return @ref io::IoError status.
      */
     [[nodiscard]] virtual io::IoError dutyCycleCtrl(const DutyCycleCtrl& value) = 0;

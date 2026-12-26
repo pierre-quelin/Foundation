@@ -16,6 +16,7 @@
 namespace io
 {
 
+/** @brief Status codes for generic I/O interfaces. */
 enum class IoError : std::uint8_t
 {
     None = 0,

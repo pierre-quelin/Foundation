@@ -39,8 +39,8 @@ vector<PCA9633::Led> readLeds(const Node& node)
 
 } // namespace
 
-OutByPCA9633::OutByPCA9633(const shared_ptr<PCA9633> device,
-                           const vector<PCA9633::Led>& pins) :
+OutByPCA9633::OutByPCA9633(const std::shared_ptr<PCA9633> device,
+                           const std::vector<PCA9633::Led>& pins) :
     IOut(),
     _device(device),
     _leds(pins),

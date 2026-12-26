@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file OpenSslBridgeTransport.cpp
- * @brief Linux system OpenSSL (libssl / libcrypto via apt) backend for @ref LanBridgeTransport.
+ * @brief Linux system OpenSSL (libssl / libcrypto via apt) backend for @ref tools::design::ipc::LanBridgeTransport.
  */
 
 #include "tools/design/ipc/LanBridgeTransport.hpp"

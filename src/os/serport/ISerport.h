@@ -20,6 +20,7 @@
 namespace os::serport
 {
 
+/** @brief Status codes for serial port operations. */
 enum class SerialError : std::uint8_t
 {
     None = 0,
@@ -123,7 +124,7 @@ public:
 
     /**
      * @brief Software / legacy flow control.
-     * @note Hardware RTS/CTS (and DTR/DSR) is configured via @ref setModemCtrl.
+     * @note Hardware RTS/CTS (and DTR/DSR) is configured via @c setModemCtrl.
      *       @c FLOW_CTRL_HW is kept as an alias that sets @c rtsCts to FlowControl.
      */
     enum class FlowCtrl

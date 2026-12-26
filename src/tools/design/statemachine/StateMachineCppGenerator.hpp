@@ -34,7 +34,7 @@ struct GeneratorOptions
     /** @brief Do not overwrite an existing @c *_mh.cpp. */
     bool skipExistingMh{true};
 
-    /** @brief Include path prefix for @c #include (default: namespace with @c :: → @c /). */
+    /** @brief Include path prefix for @c \#include (default: namespace with @c :: → @c /). */
     std::string includePrefix;
 };
 

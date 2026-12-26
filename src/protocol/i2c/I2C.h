@@ -24,6 +24,7 @@ namespace protocol
 namespace i2c
 {
 
+/** @brief Status codes for I2C bus transactions. */
 enum class I2cError : std::uint8_t
 {
     None = 0,
@@ -46,7 +47,7 @@ public:
     /**
      * @brief Initializes the component. Necessary before its use or in case of error.
      *
-     * @return @ref I2cError status.
+     * @return @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual I2cError init() { return I2cError::NotSupported; }
     [[nodiscard]] virtual I2cError busCycleBegin() { return I2cError::None; }
@@ -67,7 +68,7 @@ public:
      * @brief Set the I2C/SMBus.
      *
      * @param speed I2C bus speed (min:_100kbs max:_400kbs).
-     * @return @ref I2cError status.
+     * @return @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual I2cError setSpeed(Speed speed)
     {
@@ -82,7 +83,7 @@ public:
      * @param addr The 7 bits slave address.
      * @param buf Data bytes read from the slave.
      * @param len The number of bytes to read from the slave.
-     * @return transferred byte count and @ref I2cError status.
+     * @return transferred byte count and @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual util::error::IoResult<I2cError> read(uint8_t addr, uint8_t* buf, size_t len)
     {
@@ -98,7 +99,7 @@ public:
     * @param addr The 7 bit slave address.
     * @param buf Data bytes write to the slave.
     * @param len The number of bytes to write to the slave.
-    * @return transferred byte count and @ref I2cError status.
+    * @return transferred byte count and @ref protocol::i2c::I2cError status.
     */
     [[nodiscard]] virtual util::error::IoResult<I2cError> write(uint8_t addr, const uint8_t* buf, size_t len)
     {
@@ -133,7 +134,7 @@ public:
     *
     * @param addr The 7 bit slave address.
     * @param cmd The device command
-    * @return received byte and @ref I2cError status.
+    * @return received byte and @ref protocol::i2c::I2cError status.
     */
     [[nodiscard]] virtual util::error::Result<uint8_t, I2cError> readByte(uint8_t addr, uint8_t cmd)
     {
@@ -147,7 +148,7 @@ public:
     *
     * @param addr The 7 bit slave address.
     * @param cmd The device command
-    * @return received word and @ref I2cError status.
+    * @return received word and @ref protocol::i2c::I2cError status.
     */
     [[nodiscard]] virtual util::error::Result<uint16_t, I2cError> readWord(uint8_t addr, uint8_t cmd)
     {
@@ -159,7 +160,7 @@ public:
     /**
     * TODO - To be defined
     *
-    * @return received bytes and @ref I2cError status.
+    * @return received bytes and @ref protocol::i2c::I2cError status.
     */
     [[nodiscard]] virtual util::error::Result<std::vector<uint8_t>, I2cError> readBlock(uint8_t addr, uint8_t cmd)
     {
@@ -174,7 +175,7 @@ public:
     * @param addr The 7 bit slave address.
     * @param cmd The device command
     * @param value The byte to be written
-    * @return @ref I2cError status.
+    * @return @ref protocol::i2c::I2cError status.
     */
     [[nodiscard]] virtual I2cError writeByte(uint8_t addr, uint8_t cmd, uint8_t value)
     {
@@ -190,7 +191,7 @@ public:
     * @param addr The 7 bit slave address.
     * @param cmd The device command
     * @param value The word to be written
-    * @return @ref I2cError status.
+    * @return @ref protocol::i2c::I2cError status.
     */
     [[nodiscard]] virtual I2cError writeWord(uint8_t addr, uint8_t cmd, uint16_t value)
     {
@@ -203,7 +204,7 @@ public:
     /**
     * TODO - To be defined
     *
-    * @return @ref I2cError status.
+    * @return @ref protocol::i2c::I2cError status.
     */
     [[nodiscard]] virtual I2cError writeBlock(uint8_t addr, uint8_t cmd, const std::vector<uint8_t>& values)
     {
@@ -236,7 +237,7 @@ public:
      *
      * @param buf Data bytes read from the slave.
      * @param len The number of bytes to read from the slave.
-     * @return transferred byte count and @ref I2cError status.
+     * @return transferred byte count and @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual util::error::IoResult<I2cError> read(uint8_t* buf, size_t len) { return _master->read(_addr, buf, len); }
 
@@ -245,7 +246,7 @@ public:
      *
      * @param buf Data bytes write to the slave.
      * @param len The number of bytes to write to the slave.
-     * @return transferred byte count and @ref I2cError status.
+     * @return transferred byte count and @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual util::error::IoResult<I2cError> write(const uint8_t* buf, size_t len) { return _master->write(_addr, buf, len); }
 
@@ -254,7 +255,7 @@ public:
      * @brief SMBus "read byte" protocol
      *
      * @param cmd The device command
-     * @return received byte and @ref I2cError status.
+     * @return received byte and @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual util::error::Result<uint8_t, I2cError> readByte(uint8_t cmd) { return _master->readByte(_addr, cmd); }
 
@@ -262,13 +263,13 @@ public:
      * @brief SMBus "read word" protocol
      *
      * @param cmd The device command
-     * @return received word and @ref I2cError status.
+     * @return received word and @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual util::error::Result<uint16_t, I2cError> readWord(uint8_t cmd) { return _master->readWord(_addr, cmd); }
     /**
      * TODO - To be defined
      *
-     * @return received bytes and @ref I2cError status.
+     * @return received bytes and @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual util::error::Result<std::vector<uint8_t>, I2cError> readBlock(uint8_t cmd) { return _master->readBlock(_addr, cmd); }
     /**
@@ -276,7 +277,7 @@ public:
      *
      * @param cmd The device command
      * @param value The byte to be written
-     * @return @ref I2cError status.
+     * @return @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual I2cError writeByte(uint8_t cmd, uint8_t value) { return _master->writeByte(_addr, cmd, value); }
     /**
@@ -284,13 +285,13 @@ public:
      *
      * @param cmd The device command
      * @param value The word to be written
-     * @return @ref I2cError status.
+     * @return @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual I2cError writeWord(uint8_t cmd, uint16_t value) { return _master->writeWord(_addr, cmd, value); }
     /**
      * TODO - To be defined
      *
-     * @return @ref I2cError status.
+     * @return @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual I2cError writeBlock(uint8_t cmd, const std::vector<uint8_t>& values) { return _master->writeBlock(_addr, cmd, values); }
 

@@ -36,8 +36,7 @@ std::string loggerHelpText();
  * @brief Processes one logger control command line.
  *
  * Supported commands:
- *   sll <module> <level>   — set log level (Trace..Critical, Off)
- *   gll [module]           — get log level (all registered modules if omitted)
+ *   `sll <module> <level>`   — set log level (Trace..Critical, Off) *   gll [module]           — get log level (all registered modules if omitted)
  *   help                   — list commands
  *
  * @return Response text (may be multi-line); empty line yields a short prompt hint.
