@@ -111,10 +111,13 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
     out << "{\n";
     out << "    const std::vector<std::string> next(desired.begin(), desired.end());\n";
     out << "    std::size_t common = 0;\n";
-    out << "    while (common < _smActiveComposites.size() && common < next.size()\n";
-    out << "           && _smActiveComposites[common] == next.at(common))\n";
+    out << "    if (!next.empty())\n";
     out << "    {\n";
-    out << "        ++common;\n";
+    out << "        while (common < _smActiveComposites.size() && common < next.size()\n";
+    out << "               && _smActiveComposites[common] == next[common])\n";
+    out << "        {\n";
+    out << "            ++common;\n";
+    out << "        }\n";
     out << "    }\n";
 
     bool hasCompositeExit = false;
@@ -157,9 +160,11 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
 
     if (hasCompositeEntry)
     {
-        out << "    for (std::size_t i = common; i < next.size(); ++i)\n";
+        out << "    if (!next.empty())\n";
         out << "    {\n";
-        out << "        const std::string& composite = next.at(i);\n";
+        out << "        for (std::size_t i = common; i < next.size(); ++i)\n";
+        out << "        {\n";
+        out << "            const std::string& composite = next[i];\n";
         for (const auto& composite : doc.composites)
         {
             if (composite.hasEntry && !composite.onEntry.empty())
@@ -167,9 +172,10 @@ void emitSyncCompositesCall(std::ostringstream& out, const Document& doc, const 
                 out << "        if (composite == \"" << composite.name << "\")\n";
                 out << "        {\n";
                 out << "            " << composite.onEntry.front().handler << "();\n";
-                out << "        }\n";
+                out << "            }\n";
             }
         }
+        out << "        }\n";
         out << "    }\n";
     }
     out << "    _smActiveComposites = next;\n";
