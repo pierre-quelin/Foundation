@@ -173,25 +173,6 @@ void Thread::start()
         err = pthread_attr_setschedparam(&attr, &param);
     }
 
-    if (err == 0 && !_affinity.isAny())
-    {
-        cpu_set_t cpuset;
-        CPU_ZERO(&cpuset);
-        bool anyValid = false;
-        for (const unsigned int id : _affinity.coreIds())
-        {
-            if (id < CPU_SETSIZE)
-            {
-                CPU_SET(static_cast<int>(id), &cpuset);
-                anyValid = true;
-            }
-        }
-        if (anyValid)
-        {
-            err = pthread_attr_setaffinity_np(&attr, sizeof(cpu_set_t), &cpuset);
-        }
-    }
-
     if (err == 0)
     {
         err = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_JOINABLE);
@@ -201,7 +182,26 @@ void Thread::start()
     {
         err = pthread_create(&_thread, &attr, [](void* arg) -> void*
                              {
-            static_cast<Thread*>(arg)->runEntry();
+            auto* self = static_cast<Thread*>(arg);
+            if (!self->_affinity.isAny())
+            {
+                cpu_set_t cpuset;
+                CPU_ZERO(&cpuset);
+                bool anyValid = false;
+                for (const unsigned int id : self->_affinity.coreIds())
+                {
+                    if (id < CPU_SETSIZE)
+                    {
+                        CPU_SET(static_cast<int>(id), &cpuset);
+                        anyValid = true;
+                    }
+                }
+                if (anyValid)
+                {
+                    (void)sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
+                }
+            }
+            self->runEntry();
             return nullptr; },
                              this);
         if (err == 0)

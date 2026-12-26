@@ -149,7 +149,9 @@ target_link_libraries(foundation PRIVATE
 )
 
 set(FOUNDATION_HAS_OPENSSL OFF)
-if(UNIX AND NOT APPLE)
+if(ANDROID)
+    target_link_libraries(foundation PUBLIC log)
+elseif(UNIX AND NOT APPLE)
     target_link_libraries(foundation PUBLIC c rt pthread)
     find_package(PkgConfig QUIET)
     if(PkgConfig_FOUND)
