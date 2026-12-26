@@ -682,10 +682,10 @@ struct LanBridgeTransport::Impl
             if (ls == INVALID_SOCKET)
             {
                 setState(LinkState::Offline);
+                // Socket creation failed (INVALID_SOCKET); nothing to close.
+                // cppcheck-suppress resourceLeak
                 return;
             }
-            // Ownership tracked in listenSock under ioMutex; closed in stop() or at runWorker() exit.
-            // cppcheck-suppress resourceLeak
             {
                 std::lock_guard<std::mutex> lock(ioMutex);
                 listenSock = ls;
