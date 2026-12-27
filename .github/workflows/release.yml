@@ -5,6 +5,12 @@ on:
     tags:
       - 'v*.*.*'
   workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Run full release packaging without creating a GitHub Release'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
