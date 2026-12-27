@@ -82,12 +82,12 @@ class AndroidTlsBridgeHelper(
                     activeServerSocket.compareAndSet(server, null)
                 }
             } else {
-                (sslContext.socketFactory.createSocket() as SSLSocket).apply {
-                    sslParameters = sslParameters.apply {
-                        endpointIdentificationAlgorithm = "HTTPS"
-                    }
-                    connect(InetSocketAddress(host, port), connectTimeoutMs)
-                }
+                val clientSocket = sslContext.socketFactory.createSocket() as SSLSocket
+                val clientParams = clientSocket.getSSLParameters()
+                clientParams.setEndpointIdentificationAlgorithm("HTTPS")
+                clientSocket.setSSLParameters(clientParams)
+                clientSocket.connect(InetSocketAddress(host, port), connectTimeoutMs)
+                clientSocket
             }
 
             socket.tcpNoDelay = true
