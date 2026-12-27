@@ -60,6 +60,7 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
     - [`os/socket`](src/os/socket/) — TCP and UDP sockets
   - **Protocols**
     - [`protocol/i2c`](src/protocol/i2c/) — I2C protocol support
+      - [Documentation](src/protocol/i2c/_docs/README.md)
     - [`protocol/serial`](src/protocol/serial/) — serial protocol support
       - [`iso1745`](src/protocol/serial/iso1745/) — ISO 1745 serial framing protocol
         - [Documentation](src/protocol/serial/iso1745/_docs/README.md)
@@ -78,6 +79,14 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
       - [`EsploraBoard`](src/driver/board/_EsploraBoard/)
         - [Documentation](src/driver/board/_EsploraBoard/README.md)
     - [`driver/chip`](src/driver/chip/) — chip implementations
+      - [`MCP2221`](src/driver/chip/_MCP2221/)
+        - [Documentation](src/driver/chip/_MCP2221/_docs/README.md)
+      - [`PCA9539`](src/driver/chip/_PCA9539/)
+        - [Documentation](src/driver/chip/_PCA9539/_docs/README.md)
+      - [`PCA9633`](src/driver/chip/_PCA9633/)
+        - [Documentation](src/driver/chip/_PCA9633/_docs/README.md)
+      - [`PCA9635`](src/driver/chip/_PCA9635/)
+        - [Documentation](src/driver/chip/_PCA9635/_docs/README.md)
   - **Development tools**
     - [`tools/statemachine_gen`](src/tools/statemachine_gen/) — state-machine source generator
     - [`sample/statemachine`](src/sample/statemachine/) — state-machine example

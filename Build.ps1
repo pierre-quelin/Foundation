@@ -172,7 +172,12 @@ function Invoke-UTest {
 
     if (-not (Test-Path (Join-Path $binDir "CMakeCache.txt"))) {
         Invoke-Gen
-    } else {
+    }
+    if (-not (Test-Path (Join-Path $binDir "CTestTestfile.cmake"))) {
+        Write-Host "[INFO] No unit tests configured for Foundation — skipping ctest."
+        return
+    }
+    if (Test-Path (Join-Path $binDir "CMakeCache.txt")) {
         & $cmake --build --preset $presets.Build --target foundation_utests --parallel
         if ($LASTEXITCODE -ne 0) { throw "Building foundation_utests failed ($LASTEXITCODE)" }
     }
