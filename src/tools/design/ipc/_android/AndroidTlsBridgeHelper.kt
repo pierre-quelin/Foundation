@@ -20,7 +20,6 @@ import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
-import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 
@@ -54,9 +53,10 @@ class AndroidTlsBridgeHelper(
     @Volatile
     private var writer: BufferedWriter? = null
 
-    private val extraTrustManager: X509TrustManager? = extraTrustedPem
+    private val extraTrustedCerts: List<X509Certificate> = extraTrustedPem
         ?.takeIf { it.isNotBlank() }
-        ?.let { buildTrustManagerFromPem(it) }
+        ?.let { loadPemCertificates(it) }
+        .orEmpty()
 
     fun isReady(): Boolean = true
 
@@ -155,16 +155,33 @@ class AndroidTlsBridgeHelper(
     fun lastPeerFingerprint(): String = peerFingerprintRef.get()
 
     private fun buildSslContext(allowPinnedPeer: Boolean): SSLContext {
-        val systemTm = defaultSystemTrustManager()
-        val combinedTm = CombinedX509TrustManager(
-            systemTrustManager = systemTm,
-            extraTrustManager = extraTrustManager,
-            pinnedSha256 = if (allowPinnedPeer) normalizedPins else emptySet(),
-        )
+        val combinedKeyStore = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+            load(null, null)
+            var idx = 0
+            defaultSystemTrustManager().acceptedIssuers.forEach { cert ->
+                setCertificateEntry("sys-ca-${idx++}", cert)
+            }
+            extraTrustedCerts.forEach { cert ->
+                val matchesPin = normalizedPins.isEmpty() ||
+                    !allowPinnedPeer ||
+                    normalizedPins.any { pin ->
+                        MessageDigest.isEqual(
+                            sha256Hex(cert).toByteArray(StandardCharsets.US_ASCII),
+                            pin.toByteArray(StandardCharsets.US_ASCII),
+                        )
+                    }
+                if (matchesPin) {
+                    setCertificateEntry("app-ca-${idx++}", cert)
+                }
+            }
+        }
+        val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply {
+            init(combinedKeyStore)
+        }
         return SSLContext.getInstance("TLS").apply {
             init(
                 keyManagers.ifEmpty { null },
-                arrayOf<TrustManager>(combinedTm),
+                tmf.trustManagers,
                 SecureRandom(),
             )
         }
@@ -230,60 +247,3 @@ class AndroidTlsBridgeHelper(
     }
 }
 
-internal class CombinedX509TrustManager(
-    private val systemTrustManager: X509TrustManager,
-    private val extraTrustManager: X509TrustManager?,
-    private val pinnedSha256: Set<String>,
-) : X509TrustManager {
-    override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
-        verifyChain(chain, authType, isServer = false)
-    }
-
-    override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
-        verifyChain(chain, authType, isServer = true)
-    }
-
-    override fun getAcceptedIssuers(): Array<X509Certificate> {
-        val sys = systemTrustManager.acceptedIssuers
-        val extra = extraTrustManager?.acceptedIssuers ?: emptyArray()
-        return sys + extra
-    }
-
-    private fun verifyChain(chain: Array<X509Certificate>, authType: String, isServer: Boolean) {
-        var lastError: CertificateException? = null
-        if (extraTrustManager != null) {
-            try {
-                if (isServer) {
-                    extraTrustManager.checkServerTrusted(chain, authType)
-                } else {
-                    extraTrustManager.checkClientTrusted(chain, authType)
-                }
-                return
-            } catch (e: CertificateException) {
-                lastError = e
-            }
-        }
-        try {
-            if (isServer) {
-                systemTrustManager.checkServerTrusted(chain, authType)
-            } else {
-                systemTrustManager.checkClientTrusted(chain, authType)
-            }
-            return
-        } catch (e: CertificateException) {
-            lastError = e
-        }
-        if (pinnedSha256.isNotEmpty() && chain.isNotEmpty()) {
-            val leaf = chain[0]
-            leaf.checkValidity()
-            val actual = AndroidTlsBridgeHelper.sha256Hex(leaf).toByteArray(StandardCharsets.US_ASCII)
-            val matched = pinnedSha256.any { pin ->
-                MessageDigest.isEqual(actual, pin.toByteArray(StandardCharsets.US_ASCII))
-            }
-            if (matched) {
-                return
-            }
-        }
-        throw lastError ?: CertificateException("Untrusted certificate chain")
-    }
-}
