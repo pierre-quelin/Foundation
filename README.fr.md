@@ -60,6 +60,7 @@ marqués **Documentation** pointent vers une documentation propre au package.
     - [`os/socket`](src/os/socket/) — sockets TCP et UDP
   - **Protocoles**
     - [`protocol/i2c`](src/protocol/i2c/) — prise en charge du protocole I2C
+      - [Documentation](src/protocol/i2c/_docs/README.fr.md)
     - [`protocol/serial`](src/protocol/serial/) — prise en charge des protocoles série
       - [`iso1745`](src/protocol/serial/iso1745/) — protocole de trames série ISO 1745
         - [Documentation](src/protocol/serial/iso1745/_docs/README.fr.md)
@@ -78,6 +79,14 @@ marqués **Documentation** pointent vers une documentation propre au package.
       - [`EsploraBoard`](src/driver/board/_EsploraBoard/)
         - [Documentation](src/driver/board/_EsploraBoard/README.fr.md)
     - [`driver/chip`](src/driver/chip/) — implémentations des composants
+      - [`MCP2221`](src/driver/chip/_MCP2221/)
+        - [Documentation](src/driver/chip/_MCP2221/_docs/README.fr.md)
+      - [`PCA9539`](src/driver/chip/_PCA9539/)
+        - [Documentation](src/driver/chip/_PCA9539/_docs/README.fr.md)
+      - [`PCA9633`](src/driver/chip/_PCA9633/)
+        - [Documentation](src/driver/chip/_PCA9633/_docs/README.fr.md)
+      - [`PCA9635`](src/driver/chip/_PCA9635/)
+        - [Documentation](src/driver/chip/_PCA9635/_docs/README.fr.md)
   - **Outils de développement**
     - [`tools/statemachine_gen`](src/tools/statemachine_gen/) — générateur de code de machines à états
     - [`sample/statemachine`](src/sample/statemachine/) — exemple de machine à états
