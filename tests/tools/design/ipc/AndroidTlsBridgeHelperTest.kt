@@ -30,8 +30,11 @@ class AndroidTlsBridgeHelperTest {
         val tmpFile = kotlin.io.path.createTempFile(prefix = alias, suffix = ".p12").toFile()
         tmpFile.delete()
         val password = "changeit".toCharArray()
+        val javaHome = System.getProperty("java.home")
+        val exeName = if (System.getProperty("os.name").lowercase().contains("win")) "keytool.exe" else "keytool"
+        val keytoolPath = java.io.File(javaHome, "bin/$exeName").absolutePath
         val proc = ProcessBuilder(
-            "keytool",
+            keytoolPath,
             "-genkeypair",
             "-alias", alias,
             "-keyalg", "EC",

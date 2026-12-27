@@ -34,9 +34,15 @@ class AndroidTlsBridgeHelper(
     private val keyManagers: Array<KeyManager> = emptyArray(),
     private val localCertificate: X509Certificate? = null,
     extraTrustedPem: String? = null,
+    pinnedPeerSha256: Set<String> = emptySet(),
     private val connectTimeoutMs: Int = 5_000,
     private val handshakeTimeoutMs: Int = 5_000,
 ) {
+    private val normalizedPins: Set<String> = pinnedPeerSha256
+        .map { it.replace(":", "").trim().uppercase() }
+        .filter { it.length == 64 }
+        .toSet()
+
     private val activeServerSocket = AtomicReference<SSLServerSocket?>(null)
     private val activeSocket = AtomicReference<SSLSocket?>(null)
     private val peerFingerprintRef = AtomicReference("")
@@ -148,12 +154,12 @@ class AndroidTlsBridgeHelper(
 
     fun lastPeerFingerprint(): String = peerFingerprintRef.get()
 
-    private fun buildSslContext(allowTrustOnFirstUse: Boolean): SSLContext {
+    private fun buildSslContext(allowPinnedPeer: Boolean): SSLContext {
         val systemTm = defaultSystemTrustManager()
         val combinedTm = CombinedX509TrustManager(
             systemTrustManager = systemTm,
             extraTrustManager = extraTrustManager,
-            allowTrustOnFirstUse = allowTrustOnFirstUse,
+            pinnedSha256 = if (allowPinnedPeer) normalizedPins else emptySet(),
         )
         return SSLContext.getInstance("TLS").apply {
             init(
@@ -227,7 +233,7 @@ class AndroidTlsBridgeHelper(
 internal class CombinedX509TrustManager(
     private val systemTrustManager: X509TrustManager,
     private val extraTrustManager: X509TrustManager?,
-    private val allowTrustOnFirstUse: Boolean,
+    private val pinnedSha256: Set<String>,
 ) : X509TrustManager {
     override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
         verifyChain(chain, authType, isServer = false)
@@ -267,9 +273,16 @@ internal class CombinedX509TrustManager(
         } catch (e: CertificateException) {
             lastError = e
         }
-        if (allowTrustOnFirstUse && chain.isNotEmpty()) {
-            chain[0].checkValidity()
-            return
+        if (pinnedSha256.isNotEmpty() && chain.isNotEmpty()) {
+            val leaf = chain[0]
+            leaf.checkValidity()
+            val actual = AndroidTlsBridgeHelper.sha256Hex(leaf).toByteArray(StandardCharsets.US_ASCII)
+            val matched = pinnedSha256.any { pin ->
+                MessageDigest.isEqual(actual, pin.toByteArray(StandardCharsets.US_ASCII))
+            }
+            if (matched) {
+                return
+            }
         }
         throw lastError ?: CertificateException("Untrusted certificate chain")
     }
