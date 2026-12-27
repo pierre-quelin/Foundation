@@ -83,6 +83,9 @@ class AndroidTlsBridgeHelper(
                 }
             } else {
                 (sslContext.socketFactory.createSocket() as SSLSocket).apply {
+                    sslParameters = sslParameters.apply {
+                        endpointIdentificationAlgorithm = "HTTPS"
+                    }
                     connect(InetSocketAddress(host, port), connectTimeoutMs)
                 }
             }

@@ -41,6 +41,7 @@ class AndroidTlsBridgeHelperTest {
             "-groupname", "secp256r1",
             "-sigalg", "SHA256withECDSA",
             "-dname", "CN=$cn",
+            "-ext", "SAN=IP:127.0.0.1",
             "-validity", "7",
             "-storetype", "PKCS12",
             "-keystore", tmpFile.absolutePath,
