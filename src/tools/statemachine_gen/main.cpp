@@ -16,6 +16,8 @@
 #include "tools/design/statemachine/StateMachinePlantUmlExporter.hpp"
 
 #include <cstddef>
+#include <filesystem>
+#include <stdexcept>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -29,6 +31,23 @@ void usage(const char* argv0)
               << " --smd <path.smd> [--out <directory>] [--emit-plantuml <file|->]"
                  " [--diagram-mode logical|expanded] [--report-rows] [--force-mh]"
                  " [--include-prefix <path>]\n";
+}
+
+[[nodiscard]] std::string validateCliPath(const std::string& raw, const char* flagName)
+{
+    if (raw.find('\0') != std::string::npos)
+    {
+        throw std::runtime_error(std::string("statemachine_gen: invalid NUL byte in ") + flagName);
+    }
+    const std::filesystem::path parsed(raw);
+    for (const auto& part : parsed)
+    {
+        if (part == "..")
+        {
+            throw std::runtime_error(std::string("statemachine_gen: parent traversal '..' rejected in ") + flagName);
+        }
+    }
+    return parsed.lexically_normal().string();
 }
 
 [[nodiscard]] bool writeTextFile(const std::string& path, const std::string& content)
@@ -112,9 +131,10 @@ int main(const int argc, char* argv[])
 
     try
     {
-        auto doc = tools::design::statemachine::smd::SmdParser::loadFile(smdPath);
+        const std::string safeSmdPath = validateCliPath(smdPath, "--smd");
+        auto doc = tools::design::statemachine::smd::SmdParser::loadFile(safeSmdPath);
         tools::design::statemachine::smd::SmdParser::validate(doc);
-        tools::design::statemachine::smd::SmdPilotValidator::validateIfPresent(doc, smdPath);
+        tools::design::statemachine::smd::SmdPilotValidator::validateIfPresent(doc, safeSmdPath);
 
         const std::size_t rowCount =
             tools::design::statemachine::smd::StateMachineCppGenerator::countTransitionRows(doc);
@@ -151,7 +171,7 @@ int main(const int argc, char* argv[])
             {
                 std::cout << puml;
             }
-            else if (!writeTextFile(emitPlantUmlPath, puml))
+            else if (!writeTextFile(validateCliPath(emitPlantUmlPath, "--emit-plantuml"), puml))
             {
                 throw std::runtime_error("statemachine_gen: cannot write '" + emitPlantUmlPath + "'");
             }

@@ -18,3 +18,5 @@ jobs:
   security:
     uses: pierre-quelin/.github/.github/workflows/security.yml@main
     secrets: inherit
+    with:
+      enable-java-kotlin: true

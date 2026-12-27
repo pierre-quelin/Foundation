@@ -31,6 +31,7 @@ namespace os::sync
  * threads (see sync_test rtmutex_priority_inheritance_limits_inversion).
  *
  * **Non-RT targets:** On Windows, RTMutex is std::mutex (mutual exclusion only).
+ * On Android API < 28, priority inheritance is unavailable (mutual exclusion only; enabled on API 28+).
  * On Linux with SchedulingPolicy::Other (default) or without SCHED_FIFO privileges,
  * RTMutex remains a valid non-recursive mutex; priority inheritance has no
  * practical effect under SCHED_OTHER. Prefer SemM for general shared state.
@@ -42,7 +43,9 @@ public:
     {
         pthread_mutexattr_t attr{};
         pthread_mutexattr_init(&attr);
+#if !defined(__ANDROID__) || __ANDROID_API__ >= 28
         pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT);
+#endif
         pthread_mutex_init(&_mutex, &attr);
         pthread_mutexattr_destroy(&attr);
     }

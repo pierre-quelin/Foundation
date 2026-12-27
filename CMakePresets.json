@@ -170,6 +170,21 @@
       }
     },
     {
+      "name": "android-arm64",
+      "displayName": "Android ARM64 Release",
+      "description": "Android NDK aarch64-linux-android (API 24+) Release cross-build",
+      "inherits": "base-linux",
+      "toolchainFile": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
+      "environment": {
+        "BUILD_TARGET": "linux-android-arm64"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ANDROID_ABI": "arm64-v8a",
+        "ANDROID_PLATFORM": "android-24"
+      }
+    },
+    {
       "name": "msvc-x64",
       "displayName": "MSVC 2022 x64",
       "description": "Windows Visual Studio 17 2022 x64 (multi-config)",
@@ -257,120 +272,252 @@
     }
   ],
   "buildPresets": [
-    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc-debug" },
-    { "name": "linux-gcc-release", "configurePreset": "linux-gcc-release" },
-    { "name": "linux-gcc-coverage", "configurePreset": "linux-gcc-coverage", "targets": ["foundation_utests"] },
-    { "name": "linux-gcc-perf", "configurePreset": "linux-gcc-perf", "targets": ["foundation_bench"] },
-    { "name": "linux-gcc-asan", "configurePreset": "linux-gcc-asan", "targets": ["foundation_utests"] },
-    { "name": "linux-gcc-tsan", "configurePreset": "linux-gcc-tsan", "targets": ["foundation_utests"] },
-    { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug" },
-    { "name": "linux-clang-release", "configurePreset": "linux-clang-release" },
-    { "name": "linux-clang-coverage", "configurePreset": "linux-clang-coverage", "targets": ["foundation_utests"] },
-    { "name": "linux-clang-fuzz", "configurePreset": "linux-clang-fuzz", "targets": ["fuzz_json", "fuzz_config", "fuzz_smd_parser"] },
-    { "name": "linux-aarch64-release", "configurePreset": "linux-aarch64-release" },
-    { "name": "msvc-x64-debug", "configurePreset": "msvc-x64", "configuration": "Debug" },
-    { "name": "msvc-x64-release", "configurePreset": "msvc-x64", "configuration": "Release" },
-    { "name": "msvc2026-x64-debug", "configurePreset": "msvc2026-x64", "configuration": "Debug" },
-    { "name": "msvc2026-x64-release", "configurePreset": "msvc2026-x64", "configuration": "Release" },
-    { "name": "msvc-latest-x64-debug", "configurePreset": "msvc-latest-x64", "configuration": "Debug" },
-    { "name": "msvc-latest-x64-release", "configurePreset": "msvc-latest-x64", "configuration": "Release" },
-    { "name": "msvc-latest-x64-asan", "configurePreset": "msvc-latest-x64-asan", "configuration": "RelWithDebInfo", "targets": ["foundation_utests"] },
-    { "name": "msvc-latest-x64-analyze", "configurePreset": "msvc-latest-x64-analyze", "configuration": "Release" },
-    { "name": "mingw64-debug", "configurePreset": "mingw64-debug" },
-    { "name": "mingw64-release", "configurePreset": "mingw64-release" }
-  ],
-  "testPresets": [
     {
       "name": "linux-gcc-debug",
-      "configurePreset": "linux-gcc-debug",
-      "output": { "outputOnFailure": true }
+      "configurePreset": "linux-gcc-debug"
     },
     {
       "name": "linux-gcc-release",
-      "configurePreset": "linux-gcc-release",
-      "output": { "outputOnFailure": true }
+      "configurePreset": "linux-gcc-release"
     },
     {
       "name": "linux-gcc-coverage",
       "configurePreset": "linux-gcc-coverage",
-      "output": { "outputOnFailure": true }
+      "targets": [
+        "foundation_utests"
+      ]
+    },
+    {
+      "name": "linux-gcc-perf",
+      "configurePreset": "linux-gcc-perf",
+      "targets": [
+        "foundation_bench"
+      ]
     },
     {
       "name": "linux-gcc-asan",
       "configurePreset": "linux-gcc-asan",
-      "output": { "outputOnFailure": true }
+      "targets": [
+        "foundation_utests"
+      ]
     },
     {
       "name": "linux-gcc-tsan",
       "configurePreset": "linux-gcc-tsan",
-      "output": { "outputOnFailure": true }
+      "targets": [
+        "foundation_utests"
+      ]
     },
     {
       "name": "linux-clang-debug",
-      "configurePreset": "linux-clang-debug",
-      "output": { "outputOnFailure": true }
+      "configurePreset": "linux-clang-debug"
     },
     {
       "name": "linux-clang-release",
-      "configurePreset": "linux-clang-release",
-      "output": { "outputOnFailure": true }
+      "configurePreset": "linux-clang-release"
     },
     {
       "name": "linux-clang-coverage",
       "configurePreset": "linux-clang-coverage",
-      "output": { "outputOnFailure": true }
+      "targets": [
+        "foundation_utests"
+      ]
+    },
+    {
+      "name": "linux-clang-fuzz",
+      "configurePreset": "linux-clang-fuzz",
+      "targets": [
+        "fuzz_json",
+        "fuzz_config",
+        "fuzz_smd_parser"
+      ]
+    },
+    {
+      "name": "linux-aarch64-release",
+      "configurePreset": "linux-aarch64-release"
+    },
+    {
+      "name": "android-arm64",
+      "configurePreset": "android-arm64"
     },
     {
       "name": "msvc-x64-debug",
       "configurePreset": "msvc-x64",
-      "configuration": "Debug",
-      "output": { "outputOnFailure": true }
+      "configuration": "Debug"
     },
     {
       "name": "msvc-x64-release",
       "configurePreset": "msvc-x64",
-      "configuration": "Release",
-      "output": { "outputOnFailure": true }
+      "configuration": "Release"
     },
     {
       "name": "msvc2026-x64-debug",
       "configurePreset": "msvc2026-x64",
-      "configuration": "Debug",
-      "output": { "outputOnFailure": true }
+      "configuration": "Debug"
     },
     {
       "name": "msvc2026-x64-release",
       "configurePreset": "msvc2026-x64",
-      "configuration": "Release",
-      "output": { "outputOnFailure": true }
+      "configuration": "Release"
     },
     {
       "name": "msvc-latest-x64-debug",
       "configurePreset": "msvc-latest-x64",
-      "configuration": "Debug",
-      "output": { "outputOnFailure": true }
+      "configuration": "Debug"
     },
     {
       "name": "msvc-latest-x64-release",
       "configurePreset": "msvc-latest-x64",
-      "configuration": "Release",
-      "output": { "outputOnFailure": true }
+      "configuration": "Release"
     },
     {
       "name": "msvc-latest-x64-asan",
       "configurePreset": "msvc-latest-x64-asan",
       "configuration": "RelWithDebInfo",
-      "output": { "outputOnFailure": true }
+      "targets": [
+        "foundation_utests"
+      ]
+    },
+    {
+      "name": "msvc-latest-x64-analyze",
+      "configurePreset": "msvc-latest-x64-analyze",
+      "configuration": "Release"
+    },
+    {
+      "name": "mingw64-debug",
+      "configurePreset": "mingw64-debug"
+    },
+    {
+      "name": "mingw64-release",
+      "configurePreset": "mingw64-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-gcc-debug",
+      "configurePreset": "linux-gcc-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-release",
+      "configurePreset": "linux-gcc-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-coverage",
+      "configurePreset": "linux-gcc-coverage",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-asan",
+      "configurePreset": "linux-gcc-asan",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-tsan",
+      "configurePreset": "linux-gcc-tsan",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-debug",
+      "configurePreset": "linux-clang-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-release",
+      "configurePreset": "linux-clang-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-coverage",
+      "configurePreset": "linux-clang-coverage",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-debug",
+      "configurePreset": "msvc-x64",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-release",
+      "configurePreset": "msvc-x64",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc2026-x64-debug",
+      "configurePreset": "msvc2026-x64",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc2026-x64-release",
+      "configurePreset": "msvc2026-x64",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-latest-x64-debug",
+      "configurePreset": "msvc-latest-x64",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-latest-x64-release",
+      "configurePreset": "msvc-latest-x64",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-latest-x64-asan",
+      "configurePreset": "msvc-latest-x64-asan",
+      "configuration": "RelWithDebInfo",
+      "output": {
+        "outputOnFailure": true
+      }
     },
     {
       "name": "mingw64-debug",
       "configurePreset": "mingw64-debug",
-      "output": { "outputOnFailure": true }
+      "output": {
+        "outputOnFailure": true
+      }
     },
     {
       "name": "mingw64-release",
       "configurePreset": "mingw64-release",
-      "output": { "outputOnFailure": true }
+      "output": {
+        "outputOnFailure": true
+      }
     }
   ],
   "packagePresets": [
@@ -378,57 +525,99 @@
       "name": "linux-gcc-release",
       "displayName": "Package Linux GCC Release",
       "configurePreset": "linux-gcc-release",
-      "generators": ["TGZ", "DEB"]
+      "generators": [
+        "TGZ",
+        "DEB"
+      ]
     },
     {
       "name": "linux-clang-release",
       "displayName": "Package Linux Clang Release",
       "configurePreset": "linux-clang-release",
-      "generators": ["TGZ", "DEB"]
+      "generators": [
+        "TGZ",
+        "DEB"
+      ]
     },
     {
       "name": "linux-aarch64-release",
       "displayName": "Package Linux AArch64 Release",
       "configurePreset": "linux-aarch64-release",
-      "generators": ["TGZ", "DEB"]
+      "generators": [
+        "TGZ",
+        "DEB"
+      ]
     },
     {
       "name": "msvc-latest-x64-release",
       "displayName": "Package MSVC Latest x64 Release",
       "configurePreset": "msvc-latest-x64",
-      "configurations": ["Release"],
-      "generators": ["ZIP"]
+      "configurations": [
+        "Release"
+      ],
+      "generators": [
+        "ZIP"
+      ]
     },
     {
       "name": "mingw64-release",
       "displayName": "Package MinGW64 UCRT Clang Release",
       "configurePreset": "mingw64-release",
-      "generators": ["ZIP"]
+      "generators": [
+        "ZIP"
+      ]
     }
   ],
   "workflowPresets": [
     {
       "name": "ci-linux-clang-release",
       "steps": [
-        { "type": "configure", "name": "linux-clang-release" },
-        { "type": "build", "name": "linux-clang-release" },
-        { "type": "test", "name": "linux-clang-release" }
+        {
+          "type": "configure",
+          "name": "linux-clang-release"
+        },
+        {
+          "type": "build",
+          "name": "linux-clang-release"
+        },
+        {
+          "type": "test",
+          "name": "linux-clang-release"
+        }
       ]
     },
     {
       "name": "ci-msvc-x64-release",
       "steps": [
-        { "type": "configure", "name": "msvc-x64" },
-        { "type": "build", "name": "msvc-x64-release" },
-        { "type": "test", "name": "msvc-x64-release" }
+        {
+          "type": "configure",
+          "name": "msvc-x64"
+        },
+        {
+          "type": "build",
+          "name": "msvc-x64-release"
+        },
+        {
+          "type": "test",
+          "name": "msvc-x64-release"
+        }
       ]
     },
     {
       "name": "ci-mingw64-release",
       "steps": [
-        { "type": "configure", "name": "mingw64-release" },
-        { "type": "build", "name": "mingw64-release" },
-        { "type": "test", "name": "mingw64-release" }
+        {
+          "type": "configure",
+          "name": "mingw64-release"
+        },
+        {
+          "type": "build",
+          "name": "mingw64-release"
+        },
+        {
+          "type": "test",
+          "name": "mingw64-release"
+        }
       ]
     }
   ]

@@ -165,7 +165,9 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set_source_files_properties(main.cpp PROPERTIES COMPILE_OPTIONS "-Wno-cast-function-type")
 endif()
 
-if(UNIX AND NOT APPLE)
+if(ANDROID)
+    target_link_libraries(foundation_utests PRIVATE log)
+elseif(UNIX AND NOT APPLE)
     target_link_libraries(foundation_utests PRIVATE pthread)
     if(TARGET PkgConfig::LIBUSB)
         target_link_libraries(foundation_utests PRIVATE PkgConfig::LIBUSB)
@@ -206,6 +208,50 @@ if(ENABLE_BENCHMARK)
 endif()
 
 add_test(NAME foundation_utests COMMAND foundation_utests)
+
+# Common test sources for the Android JNI bridge seam
+set(FOUNDATION_ANDROID_BRIDGE_UTEST_SRCS
+    main.cpp
+    tools/design/ipc/android_jni_bridge_test.cpp
+    ${CMAKE_SOURCE_DIR}/src/tools/design/ipc/_android/JniBridgeTransport.cpp
+    ${CMAKE_SOURCE_DIR}/src/tools/design/ipc/BridgeProtocol.cpp
+    ${CMAKE_SOURCE_DIR}/src/tools/design/ipc/TlsPairing.cpp
+    ${CMAKE_SOURCE_DIR}/src/os/thread/CpuAffinity.cpp
+)
+set(FOUNDATION_ANDROID_BRIDGE_UTEST_LIBS
+    Boost::included_unit_test_framework
+    nlohmann_json::nlohmann_json
+)
+
+# Platform-specific sources and system libraries
+if(WIN32)
+    list(APPEND FOUNDATION_ANDROID_BRIDGE_UTEST_SRCS
+        ${CMAKE_SOURCE_DIR}/src/os/thread/_windows/Thread.cpp
+    )
+elseif(ANDROID)
+    list(APPEND FOUNDATION_ANDROID_BRIDGE_UTEST_SRCS
+        ${CMAKE_SOURCE_DIR}/src/os/thread/_linux/Thread.cpp
+    )
+    list(APPEND FOUNDATION_ANDROID_BRIDGE_UTEST_LIBS log)
+elseif(UNIX)
+    list(APPEND FOUNDATION_ANDROID_BRIDGE_UTEST_SRCS
+        ${CMAKE_SOURCE_DIR}/src/os/thread/_linux/Thread.cpp
+    )
+    list(APPEND FOUNDATION_ANDROID_BRIDGE_UTEST_LIBS pthread)
+endif()
+
+add_executable(foundation_android_bridge_utests
+    ${FOUNDATION_ANDROID_BRIDGE_UTEST_SRCS}
+)
+target_include_directories(foundation_android_bridge_utests PRIVATE
+    ${CMAKE_BINARY_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+target_link_libraries(foundation_android_bridge_utests PRIVATE
+    ${FOUNDATION_ANDROID_BRIDGE_UTEST_LIBS}
+)
+add_test(NAME foundation_android_bridge_utests COMMAND foundation_android_bridge_utests)
+add_dependencies(foundation_utests foundation_android_bridge_utests)
 
 # Runtime libusb: MSVC → DLL installée dans dist/ via Fetchlibusb (pas de copie locale).
 # Linux / mingw : lib système (pkg-config / toolchain PATH), rien à préfixer ici.
