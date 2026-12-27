@@ -70,43 +70,73 @@ class AndroidTlsBridgeHelper(
         close()
         return try {
             val sslContext = buildSslContext(allowTrustOnFirstUse)
-            val socket = if (role == ROLE_SERVER) {
-                val server = (sslContext.serverSocketFactory.createServerSocket() as SSLServerSocket).apply {
-                    reuseAddress = true
-                    bind(InetSocketAddress(host.ifBlank { "0.0.0.0" }, port))
-                    wantClientAuth = keyManagers.isNotEmpty()
-                }
-                activeServerSocket.set(server)
-                (server.accept() as SSLSocket).also {
-                    server.close()
-                    activeServerSocket.compareAndSet(server, null)
-                }
+            if (role == ROLE_SERVER) {
+                openServer(sslContext, host, port, serviceName)
             } else {
-                val clientSocket = sslContext.socketFactory.createSocket() as SSLSocket
-                val clientParams = clientSocket.getSSLParameters()
-                clientParams.setEndpointIdentificationAlgorithm("HTTPS")
-                clientSocket.setSSLParameters(clientParams)
-                clientSocket.connect(InetSocketAddress(host, port), connectTimeoutMs)
-                clientSocket
+                openClient(sslContext, host, port, serviceName)
             }
-
-            socket.tcpNoDelay = true
-            socket.soTimeout = handshakeTimeoutMs
-            socket.startHandshake()
-            socket.soTimeout = 0
-
-            val peerCert = socket.session.peerCertificates
-                .firstOrNull() as? X509Certificate
-            peerFingerprintRef.set(peerCert?.let(::sha256Hex).orEmpty())
-
-            reader = BufferedReader(InputStreamReader(socket.inputStream, StandardCharsets.UTF_8))
-            writer = BufferedWriter(OutputStreamWriter(socket.outputStream, StandardCharsets.UTF_8))
-            activeSocket.set(socket)
-            serviceName.length >= 0
         } catch (_: Exception) {
             close()
             false
         }
+    }
+
+    private fun openServer(
+        sslContext: SSLContext,
+        host: String,
+        port: Int,
+        serviceName: String,
+    ): Boolean {
+        val server = (sslContext.serverSocketFactory.createServerSocket() as SSLServerSocket).apply {
+            reuseAddress = true
+            bind(InetSocketAddress(host.ifBlank { "0.0.0.0" }, port))
+            wantClientAuth = keyManagers.isNotEmpty()
+        }
+        activeServerSocket.set(server)
+        val serverSocket = server.accept() as SSLSocket
+        server.close()
+        activeServerSocket.compareAndSet(server, null)
+
+        serverSocket.tcpNoDelay = true
+        serverSocket.soTimeout = handshakeTimeoutMs
+        serverSocket.startHandshake()
+        serverSocket.soTimeout = 0
+
+        val serverPeerCert = serverSocket.session.peerCertificates
+            .firstOrNull() as? X509Certificate
+        peerFingerprintRef.set(serverPeerCert?.let(::sha256Hex).orEmpty())
+
+        reader = BufferedReader(InputStreamReader(serverSocket.inputStream, StandardCharsets.UTF_8))
+        writer = BufferedWriter(OutputStreamWriter(serverSocket.outputStream, StandardCharsets.UTF_8))
+        activeSocket.set(serverSocket)
+        return serviceName.length >= 0
+    }
+
+    private fun openClient(
+        sslContext: SSLContext,
+        host: String,
+        port: Int,
+        serviceName: String,
+    ): Boolean {
+        val clientSocket = sslContext.socketFactory.createSocket() as SSLSocket
+        val clientParams = clientSocket.getSSLParameters()
+        clientParams.setEndpointIdentificationAlgorithm("HTTPS")
+        clientSocket.setSSLParameters(clientParams)
+        clientSocket.connect(InetSocketAddress(host, port), connectTimeoutMs)
+
+        clientSocket.tcpNoDelay = true
+        clientSocket.soTimeout = handshakeTimeoutMs
+        clientSocket.startHandshake()
+        clientSocket.soTimeout = 0
+
+        val clientPeerCert = clientSocket.session.peerCertificates
+            .firstOrNull() as? X509Certificate
+        peerFingerprintRef.set(clientPeerCert?.let(::sha256Hex).orEmpty())
+
+        reader = BufferedReader(InputStreamReader(clientSocket.inputStream, StandardCharsets.UTF_8))
+        writer = BufferedWriter(OutputStreamWriter(clientSocket.outputStream, StandardCharsets.UTF_8))
+        activeSocket.set(clientSocket)
+        return serviceName.length >= 0
     }
 
     fun close() {
