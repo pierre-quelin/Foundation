@@ -9,3 +9,5 @@ doc/html/
 /.cproject
 /.project
 __pycache__/
+.gradle/
+tools/android/build/
