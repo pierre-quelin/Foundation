@@ -55,6 +55,7 @@ set(FOUNDATION_UTEST_SRCS
     io/out/out_eventbus_test.cpp
     main.cpp
     tools/design/config/config_test.cpp
+    tools/design/config/schema_validator_test.cpp
     tools/design/db/database_factory_test.cpp
     tools/design/db/db_api_test.cpp
     tools/design/db/schema_migrator_test.cpp

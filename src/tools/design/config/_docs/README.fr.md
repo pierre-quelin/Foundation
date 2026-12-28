@@ -86,6 +86,14 @@ résolution à partir de `ApplicationServices::platformName`. La syntaxe des
 références d'objets et le câblage des dépendances sont documentés séparément dans
 le [guide de la fabrique](../../factory/_docs/README.fr.md).
 
+## Validation JSON Schema
+
+`SchemaValidator.{hpp,cpp}` valide les configurations JSON dont la racine est un objet avant toute instanciation par la fabrique, à partir du schéma Draft 2020-12 [`foundation-config.schema.json`](../_schemas/foundation-config.schema.json).
+
+- `createLocal` / `load` et `createLocalFromString` / `parse` (`Config.hpp`) valident automatiquement les racines objets et proposent des surcharges acceptant un schéma personnalisé ainsi qu'une liste blanche `allowedInstanceOf`.
+- `SchemaIssue::format()` produit `<fichier>:<pointeur-json>: <message>` (propriétés requises manquantes, erreurs de type, `LogLevel` hors énumération, `InstanceOf` / `Bridged` malformés ou non autorisés).
+- Les blocs de surcharge `Platform` ainsi que les sous-arbres `Objects` récursifs sont validés avec les entrées de premier niveau.
+
 ## Périmètre actuel
 
 `LocalConfigCenter` est le seul centre de configuration implémenté.

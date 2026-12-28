@@ -55,9 +55,11 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
     - [`os/thread`](src/os/thread/) — threads and CPU affinity
     - [`os/timer`](src/os/timer/) — timers and driven timing
     - [`os/serport`](src/os/serport/) — serial-port abstraction and EventBus bridge
+      - [Documentation](src/os/serport/_docs/README.md)
     - [`os/smartcard`](src/os/smartcard/) — smart-card reader abstraction (PC/SC) and CCID protocol
       - [Documentation](src/os/smartcard/_docs/README.md)
     - [`os/socket`](src/os/socket/) — TCP and UDP sockets
+      - [Documentation](src/os/socket/_docs/README.md)
   - **Protocols**
     - [`protocol/i2c`](src/protocol/i2c/) — I2C protocol support
       - [Documentation](src/protocol/i2c/_docs/README.md)

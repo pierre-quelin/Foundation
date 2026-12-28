@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foundation.local/schemas/foundation-config.schema.json",
+  "title": "Foundation Application Configuration",
+  "type": "object",
+  "properties": {
+    "GlobalObjects": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["Item"],
+            "properties": {
+              "Item": { "type": "string" },
+              "Comment": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "$ref": "#/$defs/componentNode"
+        }
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "qualifiedType": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.:]*$"
+    },
+    "logLevel": {
+      "type": "string",
+      "enum": ["TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "OFF"]
+    },
+    "componentNode": {
+      "type": "object",
+      "properties": {
+        "InstanceOf": { "$ref": "#/$defs/qualifiedType" },
+        "Bridged": { "$ref": "#/$defs/qualifiedType" },
+        "LogLevel": { "$ref": "#/$defs/logLevel" },
+        "Comment": { "type": "string" },
+        "Objects": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/componentNode" }
+        },
+        "Platform": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/platformOverlay" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "platformOverlay": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "InstanceOf": { "$ref": "#/$defs/qualifiedType" },
+            "Bridged": { "$ref": "#/$defs/qualifiedType" },
+            "LogLevel": { "$ref": "#/$defs/logLevel" },
+            "Comment": { "type": "string" },
+            "Objects": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/componentNode" }
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "array"
+        }
+      ]
+    }
+  }
+}
