@@ -87,15 +87,19 @@ EsploraBoard::EsploraBoard(ApplicationServices& app, Node node) :
         static constexpr string_view switches[] = {"switch1", "switch2", "switch3", "switch4"};
         for (const string_view name : switches)
         {
-            _inputs.emplace(string{name},
-                            createFixedIo<io::in::IIn, EsploraSwitch>(svc, cfg, name));
+            _items.emplace(string{name},
+                           std::dynamic_pointer_cast<IObject>(
+                               createFixedIo<io::in::IIn, EsploraSwitch>(svc, cfg, name)));
         }
 
-        _RGBWLeds.emplace(
-            "rgbLed", createFixedIo<io::led::IRGBWLed, EsploraRGBLed>(svc, cfg, "rgbLed"));
-        _ADCs.emplace(
+        _items.emplace(
+            "rgbLed",
+            std::dynamic_pointer_cast<IObject>(
+                createFixedIo<io::led::IRGBWLed, EsploraRGBLed>(svc, cfg, "rgbLed")));
+        _items.emplace(
             "lightSensor",
-            createFixedIo<io::adc::IADC, EsploraLightSensor>(svc, cfg, "lightSensor"));
+            std::dynamic_pointer_cast<IObject>(
+                createFixedIo<io::adc::IADC, EsploraLightSensor>(svc, cfg, "lightSensor")));
 
         wireRgbSink();
     }
@@ -118,12 +122,7 @@ EsploraBoard::~EsploraBoard()
 
 void EsploraBoard::wireRgbSink()
 {
-    const auto it = _RGBWLeds.find("rgbLed");
-    if (it == _RGBWLeds.end())
-    {
-        return;
-    }
-    auto* led = dynamic_cast<EsploraRGBLed*>(it->second.get());
+    auto led = item<EsploraRGBLed>("rgbLed");
     if (led == nullptr)
     {
         return;
@@ -138,12 +137,7 @@ void EsploraBoard::wireRgbSink()
 
 void EsploraBoard::clearRgbSink()
 {
-    const auto it = _RGBWLeds.find("rgbLed");
-    if (it == _RGBWLeds.end())
-    {
-        return;
-    }
-    if (auto* led = dynamic_cast<EsploraRGBLed*>(it->second.get()))
+    if (auto led = item<EsploraRGBLed>("rgbLed"))
     {
         led->setRgbSink({});
     }
@@ -194,12 +188,7 @@ void EsploraBoard::hidPumpLoop()
         {
             auto pushSwitch = [this](string_view name, bool pressed)
             {
-                const auto it = _inputs.find(string{name});
-                if (it == _inputs.end())
-                {
-                    return;
-                }
-                if (auto* sw = dynamic_cast<EsploraSwitch*>(it->second.get()))
+                if (auto sw = item<EsploraSwitch>(string{name}))
                 {
                     sw->push(pressed ? 1u : 0u);
                 }
@@ -209,13 +198,9 @@ void EsploraBoard::hidPumpLoop()
             pushSwitch("switch3", snap.switch3);
             pushSwitch("switch4", snap.switch4);
 
-            const auto adcIt = _ADCs.find("lightSensor");
-            if (adcIt != _ADCs.end())
+            if (auto light = item<EsploraLightSensor>("lightSensor"))
             {
-                if (auto* light = dynamic_cast<EsploraLightSensor*>(adcIt->second.get()))
-                {
-                    light->push(static_cast<double>(snap.lightSensor));
-                }
+                light->push(static_cast<double>(snap.lightSensor));
             }
             continue;
         }
@@ -253,17 +238,9 @@ void EsploraBoard::launch()
     {
         throw runtime_error("EsploraBoard::launch - init failed");
     }
-    for (const auto& [_, in] : _inputs)
+    for (const auto& [_, entry] : _items)
     {
-        launchChild(in);
-    }
-    for (const auto& [_, led] : _RGBWLeds)
-    {
-        launchChild(led);
-    }
-    for (const auto& [_, adc] : _ADCs)
-    {
-        launchChild(adc);
+        launchChild(entry);
     }
 }
 
@@ -272,77 +249,32 @@ io::board::IBoard::State EsploraBoard::state()
     return _state;
 }
 
-shared_ptr<io::in::IIn> EsploraBoard::getInput(const string& name) const
+shared_ptr<IObject> EsploraBoard::findItem(const string& name) const
 {
-    const auto it = _inputs.find(name);
-    if (it == _inputs.end())
-    {
-        logger().log(LogService::LogLevel::ERROR, "EsploraBoard::getInput - {} Not found", name);
-        return nullptr;
-    }
-    return it->second;
-}
-
-shared_ptr<io::out::IOut> EsploraBoard::getOutput(const string& /*name*/) const
-{
-    return nullptr;
-}
-
-shared_ptr<io::led::ILed> EsploraBoard::getLed(const string& /*name*/) const
-{
-    return nullptr;
-}
-
-shared_ptr<io::led::IRGBWLed> EsploraBoard::getRGBWLed(const string& name) const
-{
-    const auto it = _RGBWLeds.find(name);
-    if (it == _RGBWLeds.end())
-    {
-        logger().log(LogService::LogLevel::INFO, "EsploraBoard::getRGBWLed - {} Not found", name);
-        return nullptr;
-    }
-    return it->second;
-}
-
-shared_ptr<io::pwm::IPWM> EsploraBoard::getPWM(const string& /*name*/) const
-{
-    return nullptr;
-}
-
-shared_ptr<io::adc::IADC> EsploraBoard::getADC(const string& name) const
-{
-    const auto it = _ADCs.find(name);
-    if (it == _ADCs.end())
-    {
-        logger().log(LogService::LogLevel::INFO, "EsploraBoard::getADC - {} Not found", name);
-        return nullptr;
-    }
-    return it->second;
+    const auto it = _items.find(name);
+    return it != _items.end() ? it->second : nullptr;
 }
 
 io::IoError EsploraBoard::init()
 {
     logger().log(LogService::LogLevel::INFO, "EsploraBoard::init");
 
-    for (const auto& [name, in] : _inputs)
+    for (const auto& [name, entry] : _items)
     {
-        if (const auto err = in->init(); err != io::IoError::None)
+        io::IoError err = io::IoError::None;
+        if (auto in = std::dynamic_pointer_cast<io::in::IIn>(entry))
         {
-            logger().log(LogService::LogLevel::ERROR, "EsploraBoard::init - {} failed", name);
-            return err;
+            err = in->init();
         }
-    }
-    for (const auto& [name, led] : _RGBWLeds)
-    {
-        if (const auto err = led->init(); err != io::IoError::None)
+        else if (auto led = std::dynamic_pointer_cast<io::led::ILed>(entry))
         {
-            logger().log(LogService::LogLevel::ERROR, "EsploraBoard::init - {} failed", name);
-            return err;
+            err = led->init();
         }
-    }
-    for (const auto& [name, adc] : _ADCs)
-    {
-        if (const auto err = adc->init(); err != io::IoError::None)
+        else if (auto adc = std::dynamic_pointer_cast<io::adc::IADC>(entry))
+        {
+            err = adc->init();
+        }
+        if (err != io::IoError::None)
         {
             logger().log(LogService::LogLevel::ERROR, "EsploraBoard::init - {} failed", name);
             return err;
@@ -369,9 +301,9 @@ io::IoError EsploraBoard::init()
     {
         logger().log(LogService::LogLevel::INFO, "EsploraBoard::init - HID open ({} device(s))", n);
         // Drive LED off through IRGBWLed (OUT + event-driven IN sync kick).
-        if (const auto it = _RGBWLeds.find("rgbLed"); it != _RGBWLeds.end() && it->second)
+        if (auto rgb = item<io::led::IRGBWLed>("rgbLed"))
         {
-            (void)it->second->state(io::led::ILed::State::Off);
+            (void)rgb->state(io::led::ILed::State::Off);
         }
         else
         {
