@@ -79,7 +79,7 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
   - **Drivers**
     - [`driver/board`](src/driver/board/) — board implementations
       - [`EsploraBoard`](src/driver/board/_EsploraBoard/)
-        - [Documentation](src/driver/board/_EsploraBoard/README.md)
+        - [Documentation](src/driver/board/_EsploraBoard/_docs/README.md)
     - [`driver/chip`](src/driver/chip/) — chip implementations
       - [`MCP2221`](src/driver/chip/_MCP2221/)
         - [Documentation](src/driver/chip/_MCP2221/_docs/README.md)

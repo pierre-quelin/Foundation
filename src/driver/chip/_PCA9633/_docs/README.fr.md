@@ -6,5 +6,4 @@ Le PDF constructeur (`pca9633.pdf`) n'est **pas** archivé dans ce dépôt car N
 
 - **Fabricant** : NXP Semiconductors
 - **Document** : *PCA9633 — 4-bit Fm+ I2C-bus LED driver* (`PCA9633`, Rév. 6.0, 19 janvier 2023)
-- **PDF officiel** : https://nxp.com
-- **SHA-256 du fichier archivé** : `52d4d573ffbc06dcbf779c9d34a55bd86b6002fe1ad7f0ac77101a0de637d153`
+- **PDF officiel** : https://nxp.com/docs/en/data-sheet/PCA9633.pdf
