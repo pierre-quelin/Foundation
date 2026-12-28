@@ -31,7 +31,7 @@ using tools::design::ApplicationServices;
 using tools::design::config::createLocalFromString;
 using tools::design::factory::create;
 using os::serport::ISerport;
-using os::serport::Serport;
+using os::serport::FactorySerport;
 using namespace util::chrono::literals;
 
 } // namespace
@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(serport_linux_pty_roundtrip_and_controls)
 
     const std::string json = std::string(R"({
       "Port": {
-        "InstanceOf": "os::serport::Serport",
+        "InstanceOf": "os::serport::FactorySerport",
         "DeviceName": ")") +
                              slaveName + R"("
       }
@@ -59,7 +59,7 @@ BOOST_AUTO_TEST_CASE(serport_linux_pty_roundtrip_and_controls)
     ApplicationServices app;
     app.config = center;
 
-    auto port = create<Serport>(app, center->root()["Port"]);
+    auto port = create<FactorySerport>(app, center->root()["Port"]);
     BOOST_REQUIRE(port);
     BOOST_CHECK(port->isReady());
 

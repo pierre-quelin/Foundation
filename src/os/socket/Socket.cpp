@@ -74,7 +74,7 @@ native_socket_t toNative(Handle handle)
     return static_cast<native_socket_t>(handle);
 }
 
-bool sendNative(native_socket_t socket, const char* data, std::size_t size)
+bool sendNative(native_socket_t socket, const char* data, std::size_t size, util::logger::Logger* wireLog)
 {
     std::size_t remaining = size;
     const char* buffer    = data;
@@ -88,6 +88,10 @@ bool sendNative(native_socket_t socket, const char* data, std::size_t size)
         if (sent <= 0)
         {
             return false;
+        }
+        if (wireLog != nullptr)
+        {
+            wireLog->traceWire("TX", buffer, static_cast<std::size_t>(sent));
         }
         buffer += sent;
         remaining -= static_cast<std::size_t>(sent);
@@ -127,13 +131,15 @@ bool fillSockaddrIn(sockaddr_in& address, const char* host, std::uint16_t port)
 
 } // namespace
 
-Socket::Socket(Handle handle) :
-    _handle(handle)
+Socket::Socket(Handle handle, std::unique_ptr<util::logger::Logger> wireLogger) :
+    _handle(handle),
+    _wireLog(std::move(wireLogger))
 {
 }
 
 Socket::Socket(Socket&& other) noexcept :
-    _handle(other._handle.exchange(Invalid, std::memory_order_acq_rel))
+    _handle(other._handle.exchange(Invalid, std::memory_order_acq_rel)),
+    _wireLog(std::move(other._wireLog))
 {
 }
 
@@ -143,6 +149,7 @@ Socket& Socket::operator=(Socket&& other) noexcept
     {
         close();
         _handle.store(other._handle.exchange(Invalid, std::memory_order_acq_rel), std::memory_order_release);
+        _wireLog = std::move(other._wireLog);
     }
     return *this;
 }
@@ -173,7 +180,7 @@ bool Socket::sendAll(const char* data, std::size_t size) const
     {
         return false;
     }
-    return sendNative(toNative(rawHandle()), data, size);
+    return sendNative(toNative(rawHandle()), data, size, _wireLog.get());
 }
 
 int Socket::recv(void* buffer, std::size_t size) const
@@ -196,6 +203,10 @@ int Socket::recv(void* buffer, std::size_t size) const
     {
         return -1;
     }
+    if (_wireLog != nullptr)
+    {
+        _wireLog->traceWire("RX", buffer, static_cast<std::size_t>(received));
+    }
     return static_cast<int>(received);
 }
 
@@ -216,7 +227,7 @@ int Socket::lastError()
     return platformLastError();
 }
 
-TcpSocket TcpSocket::listen(std::uint16_t port, int backlog)
+TcpSocket TcpSocket::listen(std::uint16_t port, int backlog, std::unique_ptr<util::logger::Logger> wireLogger)
 {
     native_socket_t socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (socket == InvalidNative)
@@ -240,10 +251,10 @@ TcpSocket TcpSocket::listen(std::uint16_t port, int backlog)
         return TcpSocket{};
     }
 
-    return TcpSocket(fromNative(socket));
+    return TcpSocket(fromNative(socket), std::move(wireLogger));
 }
 
-TcpSocket TcpSocket::accept() const
+TcpSocket TcpSocket::accept(std::unique_ptr<util::logger::Logger> wireLogger) const
 {
     if (!valid())
     {
@@ -255,7 +266,7 @@ TcpSocket TcpSocket::accept() const
     {
         return TcpSocket{};
     }
-    return TcpSocket(fromNative(client));
+    return TcpSocket(fromNative(client), std::move(wireLogger));
 }
 
 void TcpSocket::shutdownBoth()
@@ -266,7 +277,7 @@ void TcpSocket::shutdownBoth()
     }
 }
 
-UdpSocket UdpSocket::bind(std::uint16_t port)
+UdpSocket UdpSocket::bind(std::uint16_t port, std::unique_ptr<util::logger::Logger> wireLogger)
 {
     native_socket_t socket = createUdpSocket();
     if (socket == InvalidNative)
@@ -284,17 +295,17 @@ UdpSocket UdpSocket::bind(std::uint16_t port)
         return UdpSocket{};
     }
 
-    return UdpSocket(fromNative(socket));
+    return UdpSocket(fromNative(socket), std::move(wireLogger));
 }
 
-UdpSocket UdpSocket::open()
+UdpSocket UdpSocket::open(std::unique_ptr<util::logger::Logger> wireLogger)
 {
     native_socket_t socket = createUdpSocket();
     if (socket == InvalidNative)
     {
         return UdpSocket{};
     }
-    return UdpSocket(fromNative(socket));
+    return UdpSocket(fromNative(socket), std::move(wireLogger));
 }
 
 int UdpSocket::sendTo(std::string_view data, const char* host, std::uint16_t port) const
@@ -323,6 +334,10 @@ int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std:
     if (sent < 0)
     {
         return -1;
+    }
+    if (_wireLog != nullptr && sent > 0)
+    {
+        _wireLog->traceWire("TX", data, static_cast<std::size_t>(sent));
     }
     return static_cast<int>(sent);
 }
@@ -361,6 +376,10 @@ int UdpSocket::recvFrom(void* buffer, std::size_t size, char* hostOut, std::size
     if (portOut != nullptr)
     {
         *portOut = ntohs(from.sin_port);
+    }
+    if (_wireLog != nullptr && received > 0)
+    {
+        _wireLog->traceWire("RX", buffer, static_cast<std::size_t>(received));
     }
 
     return static_cast<int>(received);

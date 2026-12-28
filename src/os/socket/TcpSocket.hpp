@@ -14,6 +14,7 @@
 #include "os/socket/Socket.hpp"
 
 #include <cstdint>
+#include <memory>
 
 namespace os
 {
@@ -25,10 +26,12 @@ class TcpSocket : public Socket
 {
 public:
     /** @return TCP listener on @p port, or invalid socket on failure. */
-    [[nodiscard]] static TcpSocket listen(std::uint16_t port, int backlog = 8);
+    [[nodiscard]] static TcpSocket listen(std::uint16_t port,
+                                          int backlog = 8,
+                                          std::unique_ptr<util::logger::Logger> wireLogger = nullptr);
 
     /** @return Accepted client, or invalid socket on failure. */
-    [[nodiscard]] TcpSocket accept() const;
+    [[nodiscard]] TcpSocket accept(std::unique_ptr<util::logger::Logger> wireLogger = nullptr) const;
 
     void shutdownBoth();
 

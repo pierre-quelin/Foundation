@@ -93,6 +93,7 @@ set(FOUNDATION_UTEST_SRCS
     util/chrono/local_test.cpp
     util/error/result_test.cpp
     util/logger/logger_commands_test.cpp
+    util/logger/wire_trace_test.cpp
     util/logger/tcp_logger_hub_test.cpp
 )
 

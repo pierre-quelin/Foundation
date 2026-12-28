@@ -26,10 +26,13 @@
 #endif
 
 #include "os/serport/ISerport.h"
-#include "tools/design/factory/IObject.hpp"
+#include "tools/design/objkit/ObjKit.hpp"
 // clang-format on
 
 #include <chrono>
+#include "util/logger/Logger.hpp"
+
+#include <memory>
 #include <mutex>
 #include <string>
 
@@ -46,11 +49,10 @@ class Node;
 namespace os::serport
 {
 
-class Serport final : public tools::design::factory::IObject, public ISerport
+class Serport : public ISerport
 {
 public:
     ~Serport() override;
-    Serport(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     Serport(const Serport&)            = delete;
     Serport& operator=(const Serport&) = delete;
     Serport(Serport&&)                 = delete;
@@ -73,6 +75,9 @@ public:
     [[nodiscard]] bool isReady() const override { return _bPortReady; }
     [[nodiscard]] SerialError reset() override;
 
+    explicit Serport(const std::string& deviceName,
+                     std::unique_ptr<util::logger::Logger> logger = nullptr);
+
 protected:
     [[nodiscard]] SerialError openPort(const std::string& portname);
     void closePort();
@@ -81,10 +86,10 @@ protected:
     [[nodiscard]] util::error::IoResult<SerialError> internalRead(char* buffer, unsigned int size, unsigned long tout);
     void changePortReady(bool ready);
 
-    explicit Serport(const std::string& deviceName);
 
 private:
-    std::string _portName;      ///< Device name
+    std::string _portName;                             ///< Device name
+    const std::unique_ptr<util::logger::Logger> _log;  ///< Optional wire trace logger
     bool _bPortReady;           ///< Port state
     HANDLE _hComm;              ///< Port handle
     DCB _dcb;                   ///< Port configuration
@@ -99,6 +104,17 @@ private:
     HANDLE _writeEvent;
     bool _canceledRead;
     bool _canceledWrite;
+};
+
+class FactorySerport final : public tools::design::objkit::ObjKit, public Serport
+{
+public:
+    FactorySerport(tools::design::ApplicationServices& app,
+                   const tools::design::config::Node& node);
+
+private:
+    [[nodiscard]] std::unique_ptr<util::logger::Logger> acquireLogger(
+        tools::design::ApplicationServices& app);
 };
 
 } // namespace os::serport
