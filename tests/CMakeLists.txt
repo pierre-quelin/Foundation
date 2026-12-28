@@ -16,13 +16,17 @@ add_package(driver/chip/_PCA9633)
 add_package(driver/chip/_PCA9635)
 add_package(io/in)
 add_package(io/in/_eventBus)
+add_package(io/in/_virtual)
 # Out interfaces only — skip OutByMCP2221 (chip dep) in utests.
 set(PKG_NAME io/out)
 set(INC_FILE IOut.h)
 configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/out/IOut.h)
 add_package(io/out/_eventBus)
+add_package(io/out/_virtual)
 add_package(io/pwm)
+add_package(io/pwm/_virtual)
 add_package(io/led)
+add_package(io/led/_virtual)
 # EsploraBoard stub (no chip deps) — interface headers only for board/adc
 set(PKG_NAME io/board)
 set(INC_FILE IBoard.h)
@@ -30,6 +34,8 @@ configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/b
 set(PKG_NAME io/adc)
 set(INC_FILE IADC.h)
 configure_file(${CMAKE_BINARY_DIR}/trampoline.h ${CMAKE_BINARY_DIR}/include/io/adc/IADC.h)
+add_package(io/adc/_virtual)
+add_package(io/board/_virtual)
 add_package(driver/board/_EsploraBoard)
 
 set(PKG_NAME tests/tools/design/statemachine)
@@ -51,6 +57,7 @@ set(FOUNDATION_UTEST_SRCS
     actsens/solenoid/solenoid_test.cpp
     driver/board/esplora_board_test.cpp
     driver/chip/pca_i2c_test.cpp
+    io/board/virtual_hardware_test.cpp
     io/in/in_eventbus_test.cpp
     io/out/out_eventbus_test.cpp
     main.cpp

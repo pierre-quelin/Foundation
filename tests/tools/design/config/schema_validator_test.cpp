@@ -107,8 +107,8 @@ BOOST_AUTO_TEST_CASE(schema_rejects_unauthorized_or_malformed_component_types)
     BOOST_CHECK_EXCEPTION(
         validateJsonSchemaOrThrow(doc, defaultConfigSchema(), opts),
         std::runtime_error,
-        [](const std::runtime_error& ex) {
-            const std::string msg = ex.what();
+        [](const std::runtime_error& err) {
+            const std::string msg = err.what();
             return msg.find("cfg/main.json:/Port/InstanceOf") != std::string::npos &&
                    msg.find("unauthorized component type 'evil::pkg::Backdoor'") != std::string::npos &&
                    msg.find("/BadSyntax/InstanceOf") != std::string::npos;

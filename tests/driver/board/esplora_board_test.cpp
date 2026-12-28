@@ -68,13 +68,13 @@ BOOST_AUTO_TEST_CASE(esplora_board_creates_fixed_io)
     esplora->launch();
 
     BOOST_CHECK_EQUAL(static_cast<int>(board->state()), static_cast<int>(io::board::IBoard::State::Ready));
-    BOOST_REQUIRE(board->getInput("switch1") != nullptr);
-    BOOST_REQUIRE(board->getInput("switch4") != nullptr);
-    BOOST_REQUIRE(board->getRGBWLed("rgbLed") != nullptr);
-    BOOST_REQUIRE(board->getADC("lightSensor") != nullptr);
-    BOOST_CHECK(board->getOutput("x") == nullptr);
+    BOOST_REQUIRE(board->item<io::in::IIn>("switch1") != nullptr);
+    BOOST_REQUIRE(board->item<io::in::IIn>("switch4") != nullptr);
+    BOOST_REQUIRE(board->item<io::led::IRGBWLed>("rgbLed") != nullptr);
+    BOOST_REQUIRE(board->item<io::adc::IADC>("lightSensor") != nullptr);
+    BOOST_CHECK(board->item<io::out::IOut>("x") == nullptr);
 
-    auto* sw = dynamic_cast<EsploraSwitch*>(board->getInput("switch1").get());
+    auto sw = board->item<EsploraSwitch>("switch1");
     BOOST_REQUIRE(sw != nullptr);
     sw->push(1);
     unsigned int v = 0;
@@ -104,9 +104,9 @@ BOOST_AUTO_TEST_CASE(esplora_board_push_io)
     BOOST_REQUIRE(esplora != nullptr);
     esplora->launch();
 
-    auto* sw2   = dynamic_cast<EsploraSwitch*>(board->getInput("switch2").get());
-    auto* sw4   = dynamic_cast<EsploraSwitch*>(board->getInput("switch4").get());
-    auto* light = dynamic_cast<EsploraLightSensor*>(board->getADC("lightSensor").get());
+    auto sw2   = board->item<EsploraSwitch>("switch2");
+    auto sw4   = board->item<EsploraSwitch>("switch4");
+    auto light = board->item<EsploraLightSensor>("lightSensor");
     BOOST_REQUIRE(sw2 != nullptr);
     BOOST_REQUIRE(sw4 != nullptr);
     BOOST_REQUIRE(light != nullptr);

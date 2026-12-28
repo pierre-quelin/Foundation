@@ -1,0 +1,38 @@
+/**
+ * Copyright (c) 2021-2026 - Pierre Quélin <pierre.quelin.1972@gmail.com>
+ *
+ * All rights reserved
+ *
+ * For the full license text, see:
+ * https://opensource.org/license/lgpl-3-0
+ *
+ * @file VirtualIn.hpp
+ * @brief Simulated digital input driver.
+ */
+#pragma once
+
+#include "io/in/IIn.h"
+#include "tools/design/objkit/ObjKit.hpp"
+
+#include <atomic>
+
+namespace io::in
+{
+
+class VirtualIn final : public tools::design::objkit::ObjKit, public IIn
+{
+public:
+    VirtualIn(tools::design::ApplicationServices& app,
+              tools::design::config::Node node);
+    ~VirtualIn() override = default;
+
+    [[nodiscard]] io::IoError init() override;
+    [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
+
+    void inject(unsigned int value);
+
+private:
+    std::atomic<unsigned int> _value{0U};
+};
+
+} // namespace io::in

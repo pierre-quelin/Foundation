@@ -229,10 +229,12 @@ BOOST_AUTO_TEST_CASE(factory_create_named_children_tree)
     auto parent = create<test::HelloParent>(app, center->root()["Parent"]);
     BOOST_REQUIRE(parent);
     BOOST_CHECK_EQUAL(parent->param(), 7);
-    BOOST_REQUIRE(parent->child("first"));
-    BOOST_CHECK_EQUAL(parent->child("first")->param(), 3);
-    BOOST_REQUIRE(parent->child("second"));
-    BOOST_CHECK_EQUAL(parent->child("second")->param(), 4);
+    const auto* first = parent->child("first");
+    BOOST_REQUIRE(first != nullptr);
+    BOOST_CHECK_EQUAL(first->param(), 3);
+    const auto* second = parent->child("second");
+    BOOST_REQUIRE(second != nullptr);
+    BOOST_CHECK_EQUAL(second->param(), 4);
 }
 
 BOOST_AUTO_TEST_CASE(factory_item_names)

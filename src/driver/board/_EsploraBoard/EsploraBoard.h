@@ -62,12 +62,10 @@ public:
 
     State state() override;
 
-    [[nodiscard]] std::shared_ptr<io::in::IIn> getInput(const std::string& name) const override;
-    [[nodiscard]] std::shared_ptr<io::out::IOut> getOutput(const std::string& name) const override;
-    [[nodiscard]] std::shared_ptr<io::led::ILed> getLed(const std::string& name) const override;
-    [[nodiscard]] std::shared_ptr<io::led::IRGBWLed> getRGBWLed(const std::string& name) const override;
-    [[nodiscard]] std::shared_ptr<io::pwm::IPWM> getPWM(const std::string& name) const override;
-    [[nodiscard]] std::shared_ptr<io::adc::IADC> getADC(const std::string& name) const override;
+
+protected:
+    [[nodiscard]] std::shared_ptr<tools::design::factory::IObject>
+    findItem(const std::string& name) const override;
 
 private:
     [[nodiscard]] io::IoError init() override;
@@ -77,9 +75,7 @@ private:
     void wireRgbSink();
     void clearRgbSink();
 
-    std::unordered_map<std::string, std::shared_ptr<io::in::IIn>> _inputs;
-    std::unordered_map<std::string, std::shared_ptr<io::led::IRGBWLed>> _RGBWLeds;
-    std::unordered_map<std::string, std::shared_ptr<io::adc::IADC>> _ADCs;
+    std::unordered_map<std::string, std::shared_ptr<tools::design::factory::IObject>> _items;
 
     std::unique_ptr<esplora::hid::Device> _hid;
     std::unique_ptr<os::thread::Thread> _hidPump;

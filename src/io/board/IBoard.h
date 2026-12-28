@@ -12,12 +12,7 @@
 #pragma once
 
 #include "io/IoError.hpp"
-#include "io/adc/IADC.h"
-#include "io/in/IIn.h"
-#include "io/led/ILed.h"
-#include "io/led/IRGBWLed.h"
-#include "io/out/IOut.h"
-#include "io/pwm/IPWM.h"
+#include "tools/design/factory/IObject.hpp"
 #include "tools/design/signal/Signal.hpp"
 
 #include <memory>
@@ -39,46 +34,13 @@ public:
     [[nodiscard]] virtual io::IoError init() = 0;
 
     /**
-     * @brief Returns the input with the specified name
-     *
-     * @param name The input name
-     * @return The input or nullptr
+     * @brief Returns a board item cast to @p T, or nullptr if absent or incompatible.
      */
-    [[nodiscard]] virtual std::shared_ptr<io::in::IIn> getInput(const std::string& name) const = 0;
-    /**
-     * @brief Returns the output with the specified name
-     *
-     * @return The output or nullptr
-     */
-    [[nodiscard]] virtual std::shared_ptr<io::out::IOut> getOutput(const std::string& name) const = 0;
-    /**
-     * @brief Returns the Led with the specified name
-     *
-     * @param name The Led name
-     * @return The Led or nullptr
-     */
-    [[nodiscard]] virtual std::shared_ptr<io::led::ILed> getLed(const std::string& name) const = 0;
-    /**
-     * @brief Returns the RGBWLed with the specified name
-     *
-     * @param name The RGBWLed name
-     * @return The RGBWLed or nullptr
-     */
-    [[nodiscard]] virtual std::shared_ptr<io::led::IRGBWLed> getRGBWLed(const std::string& name) const = 0;
-    /**
-     * @brief Returns the ADC with the specified name
-     *
-     * @param name The ADC name
-     * @return The ADC or nullptr
-     */
-    [[nodiscard]] virtual std::shared_ptr<io::adc::IADC> getADC(const std::string& name) const = 0;
-    /**
-     * @brief Returns the PWM with the specified name
-     *
-     * @param name The PWM name
-     * @return The PWM or nullptr
-     */
-    [[nodiscard]] virtual std::shared_ptr<io::pwm::IPWM> getPWM(const std::string& name) const = 0;
+    template <typename T>
+    [[nodiscard]] std::shared_ptr<T> item(const std::string& name) const
+    {
+        return std::dynamic_pointer_cast<T>(findItem(name));
+    }
 
     /**
      * @brief The IBoard state
@@ -95,6 +57,10 @@ public:
      * @note For RAII pattern see boost::signals2::scoped_connection
      */
     tools::design::signal::Signal<void(State)> stateChanged;
+
+protected:
+    [[nodiscard]] virtual std::shared_ptr<tools::design::factory::IObject>
+    findItem(const std::string& name) const = 0;
 };
 
 } // namespace io::board
