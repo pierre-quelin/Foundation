@@ -11,9 +11,13 @@
  */
 #pragma once
 
+#include "util/logger/Logger.hpp"
+
 #include <atomic>
 #include <cstdint>
+#include <memory>
 #include <string_view>
+#include <utility>
 
 namespace os
 {
@@ -62,7 +66,7 @@ protected:
     static constexpr Handle Invalid = -1;
 #endif
 
-    explicit Socket(Handle handle);
+    explicit Socket(Handle handle, std::unique_ptr<util::logger::Logger> wireLogger = nullptr);
 
     [[nodiscard]] Handle rawHandle() const noexcept
     {
@@ -70,6 +74,7 @@ protected:
     }
 
     std::atomic<Handle> _handle{Invalid};
+    std::unique_ptr<util::logger::Logger> _wireLog;
 };
 
 } // namespace socket

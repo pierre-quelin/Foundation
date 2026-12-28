@@ -13,9 +13,13 @@
 
 // TODO - No cpp in the first approach to simplify development.
 // To be reworked in order to remove the dependency on spdlog in the .hpp.
+#include <spdlog/fmt/bin_to_hex.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <memory> // for std::make_shared
 #include <stdexcept>
 #include <string>
@@ -328,6 +332,50 @@ public:
     [[nodiscard]] const std::string& name() const
     {
         return _impl->name();
+    }
+
+    /** @brief Fast atomic check returning true when TRACE logging is active on this channel. */
+    [[nodiscard]] bool isTraceEnabled() const noexcept
+    {
+        return _impl != nullptr && _impl->should_log(spdlog::level::trace);
+    }
+
+    /** @brief Invokes @p fn only when TRACE level is active (avoids argument evaluation otherwise). */
+    template <typename Fn>
+    void traceLazy(Fn&& fn)
+    {
+        if (isTraceEnabled())
+        {
+            _impl->trace("{}", std::forward<Fn>(fn)());
+        }
+    }
+
+    /**
+     * @brief Logs a bounded hexadecimal wire dump only when TRACE level is active.
+     *
+     * Performs zero buffer copy and zero formatting when TRACE is disabled.
+     */
+    void traceWire(const char* dir,
+                   const void* data,
+                   std::size_t size,
+                   std::size_t maxDumpBytes = 0)
+    {
+        if (data == nullptr || size == 0U || !isTraceEnabled())
+        {
+            return;
+        }
+        const auto* bytes       = static_cast<const std::uint8_t*>(data);
+        const std::size_t shown = (maxDumpBytes == 0U) ? size : std::min(size, maxDumpBytes);
+        if (shown < size)
+        {
+            _impl->trace("{} {}B (first {}B): {:Xn} ...",
+                         dir, size, shown, spdlog::to_hex(bytes, bytes + shown));
+        }
+        else
+        {
+            _impl->trace("{} {}B: {:Xn}",
+                         dir, size, spdlog::to_hex(bytes, bytes + shown));
+        }
     }
 
 private:

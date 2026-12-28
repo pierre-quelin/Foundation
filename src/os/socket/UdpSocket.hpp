@@ -15,6 +15,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string_view>
 
 namespace os
@@ -27,10 +28,11 @@ class UdpSocket : public Socket
 {
 public:
     /** @return UDP socket bound to @p port on all interfaces, or invalid on failure. */
-    [[nodiscard]] static UdpSocket bind(std::uint16_t port);
+    [[nodiscard]] static UdpSocket bind(std::uint16_t port,
+                                        std::unique_ptr<util::logger::Logger> wireLogger = nullptr);
 
     /** @return Unbound UDP socket (send-only until bound), or invalid on failure. */
-    [[nodiscard]] static UdpSocket open();
+    [[nodiscard]] static UdpSocket open(std::unique_ptr<util::logger::Logger> wireLogger = nullptr);
 
     /**
      * @brief Send a datagram to an IPv4 host.

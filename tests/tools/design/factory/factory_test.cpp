@@ -462,7 +462,7 @@ BOOST_AUTO_TEST_CASE(factory_serport_register)
     // Factory wiring only — port name need not exist (open failure is tolerated by Serport).
     constexpr const char* json = R"({
       "Port": {
-        "InstanceOf": "os::serport::Serport",
+        "InstanceOf": "os::serport::FactorySerport",
         "DeviceName": "__foundation_no_such_port__"
       }
     })";
@@ -470,7 +470,7 @@ BOOST_AUTO_TEST_CASE(factory_serport_register)
     ApplicationServices app;
     app.config = center;
 
-    auto port = create<os::serport::Serport>(app, center->root()["Port"]);
+    auto port = create<os::serport::FactorySerport>(app, center->root()["Port"]);
     BOOST_REQUIRE(port);
 }
 
@@ -494,7 +494,7 @@ BOOST_AUTO_TEST_CASE(factory_serport_hardware)
 
     const std::string json = std::string(R"({
       "Port": {
-        "InstanceOf": "os::serport::Serport",
+        "InstanceOf": "os::serport::FactorySerport",
         "DeviceName": ")") + *deviceName +
                              R"("
       }
@@ -503,7 +503,7 @@ BOOST_AUTO_TEST_CASE(factory_serport_hardware)
     ApplicationServices app;
     app.config = center;
 
-    auto port = create<os::serport::Serport>(app, center->root()["Port"]);
+    auto port = create<os::serport::FactorySerport>(app, center->root()["Port"]);
     BOOST_REQUIRE(port);
     if (!port->isReady())
     {

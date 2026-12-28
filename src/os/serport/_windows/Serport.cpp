@@ -19,15 +19,14 @@ using namespace tools::design::config;
 using namespace tools::design::factory;
 using namespace os::serport;
 
-// Prefixes for buffer traces
-static const std::string TxPrefix("S ");
-static const std::string RxPrefix("R ");
 
 /**
  * Constructor
  */
-Serport::Serport(const std::string& deviceName) :
+Serport::Serport(const std::string& deviceName,
+                 std::unique_ptr<util::logger::Logger> logger) :
     _portName(deviceName),
+    _log(std::move(logger)),
     _bPortReady(false),
     _hComm(NULL),
     _readEvent(NULL),
@@ -82,14 +81,12 @@ Serport::Serport(const std::string& deviceName) :
     {
         // We tolerate a start-up without being able to open the port
         // -> we leave ready to false and the user can use reset() to retry to open the port
-//        logErr( "os::Serport - open [%s] ERROR %08x ", _portName, errno );
     }
     else
     {
         // Read initial port parameters
         if (!GetCommState(_hComm, &_dcb))
         {
-//            logErr( "os::Serport - GetCommState Error." );
             return;
         }
 
@@ -97,14 +94,12 @@ Serport::Serport(const std::string& deviceName) :
         if ((SerialError::None != setParams(bitRate, dataBit, parity, stopBit)) &&
             (SerialError::None != setFlowCtrl(flowCtrl)))
         {
-//            logErr( "os::Serport - Configure device" );
             return;
         }
 
         // Configure timeouts
         if (!::SetCommTimeouts(_hComm, &_commTimeouts))
         {
-//            logErr( "os::Serport - SetCommTimeouts Error" );
             return;
         }
 
@@ -117,7 +112,6 @@ Serport::Serport(const std::string& deviceName) :
     _readEvent = ::CreateEvent(NULL, true, false, stmp.c_str());
     if (!_readEvent)
     {
-//        logErr( "os::Serport - create readEvent %08x", ::GetLastError() );
         return;
     }
     stmp = "write.";
@@ -125,7 +119,6 @@ Serport::Serport(const std::string& deviceName) :
     _writeEvent = ::CreateEvent(NULL, true, false, stmp.c_str());
     if (!_writeEvent)
     {
-//        logErr( "os::Serport - create writeEvent %08x", ::GetLastError() );
         return;
     }
 
@@ -377,7 +370,6 @@ util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned i
         if (_canceledWrite)
         {
             ::CancelIo(_hComm);
-//            logInfo( "Serport::write canceled" );
         }
         res = TRUE;
     }
@@ -404,9 +396,12 @@ util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned i
         err = SerialError::IoFailure;
         const std::lock_guard<std::recursive_mutex> rlock(_mutex);
         changePortReady(false);
-//        logErr( "Serport::write ERROR %08x (size: %d)", errno, size );
     }
 
+    if (_log != nullptr && err == SerialError::None && nbBytes > 0UL)
+    {
+        _log->traceWire("TX", buffer, static_cast<std::size_t>(nbBytes));
+    }
     return {static_cast<std::size_t>(nbBytes), err};
 }
 
@@ -445,7 +440,6 @@ SerialError Serport::reset()
 
     if (const auto err = openPort("\\\\.\\" + _portName); err != SerialError::None)
     {
-//        logInfo( "reset - openPort" );
         return err;
     }
 
@@ -458,7 +452,6 @@ SerialError Serport::reset()
     // Reconfiguring timeouts
     if (!::SetCommTimeouts(_hComm, &_commTimeouts))
     {
- //        logInfo( "reset - SetCommTimeouts Error" );
        return SerialError::IoFailure;
     }
 
@@ -556,7 +549,6 @@ SerialError Serport::openPort(const std::string& portname)
                         NULL);
     if (_hComm == INVALID_HANDLE_VALUE)
     {
-//        logInfo( "os::openPort - open [%s] ERROR %08x ", portname, ::GetLastError() );
         return SerialError::NotOpen;
     }
 
@@ -573,7 +565,6 @@ SerialError Serport::configurePort()
     // Assigns the config to the port
     if (!::SetCommState(_hComm, &_dcb))
     {
-//        logError( "os::ConfigurePort - SetCommState ERROR %08x", ::GetLastError() );
         return SerialError::IoFailure;
     }
 
@@ -625,7 +616,6 @@ util::error::IoResult<SerialError> Serport::internalRead(char* buffer, unsigned 
             if (!::SetCommTimeouts(_hComm, &_commTimeouts))
             {
                 changePortReady(false);
-                //                logError( "os::internalRead - SetCommTimeouts ERROR %08x", ::GetLastError() );
                 return {0U, SerialError::IoFailure};
             }
         }
@@ -642,7 +632,6 @@ util::error::IoResult<SerialError> Serport::internalRead(char* buffer, unsigned 
         if (_canceledRead)
         {
             ::CancelIo(_hComm);
-//            logInfo( "Serport::internalRead canceled" );
         }
         res = TRUE;
     }
@@ -675,6 +664,10 @@ util::error::IoResult<SerialError> Serport::internalRead(char* buffer, unsigned 
         changePortReady(false);
     }
 
+    if (_log != nullptr && err == SerialError::None && nbBytes > 0UL)
+    {
+        _log->traceWire("RX", buffer, static_cast<std::size_t>(nbBytes));
+    }
     return {static_cast<std::size_t>(nbBytes), err};
 }
 
@@ -720,10 +713,21 @@ LinePairMode parseLinePairMode(const std::string& s)
 }
 } // namespace
 
-Serport::Serport(ApplicationServices& app, const Node& node) :
-    Serport(node.at("DeviceName").value<std::string>())
+std::unique_ptr<util::logger::Logger> FactorySerport::acquireLogger(
+    ApplicationServices& app)
 {
-    (void)app;
+    if (app.logs == nullptr)
+    {
+        return nullptr;
+    }
+    needLogger("Serport");
+    return std::make_unique<util::logger::Logger>(logger());
+}
+
+FactorySerport::FactorySerport(ApplicationServices& app, const Node& node) :
+    tools::design::objkit::ObjKit(app, node),
+    Serport(node.at("DeviceName").value<std::string>(), acquireLogger(app))
+{
     ModemCtrl modem{};
     if (node.contains("Modem"))
     {
@@ -734,6 +738,6 @@ Serport::Serport(ApplicationServices& app, const Node& node) :
     (void)setModemCtrl(modem);
 }
 
-FOUNDATION_FACTORY_REGISTER(os::serport::Serport,
-                            "os::serport::Serport",
-                            os_serport_Serport)
+FOUNDATION_FACTORY_REGISTER(os::serport::FactorySerport,
+                            "os::serport::FactorySerport",
+                            os_serport_FactorySerport)
