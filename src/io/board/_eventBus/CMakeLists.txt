@@ -1,0 +1,6 @@
+set_inc_path(io/board)
+add_inc(BoardTopics.hpp)
+add_inc(BoardGhost.hpp)
+add_inc(BoardBridge.hpp)
+add_src(BoardGhost.cpp)
+add_src(BoardBridge.cpp)

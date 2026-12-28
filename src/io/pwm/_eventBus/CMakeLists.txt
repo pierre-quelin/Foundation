@@ -1,0 +1,6 @@
+set_inc_path(io/pwm)
+add_inc(PwmTopics.hpp)
+add_inc(PwmGhost.hpp)
+add_inc(PwmBridge.hpp)
+add_src(PwmGhost.cpp)
+add_src(PwmBridge.cpp)

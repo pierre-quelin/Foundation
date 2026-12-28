@@ -1,0 +1,40 @@
+/**
+ * Copyright (c) 2021-2026 - Pierre Quélin <pierre.quelin.1972@gmail.com>
+ *
+ * All rights reserved
+ *
+ * For the full license text, see:
+ * https://opensource.org/license/lgpl-3-0
+ *
+ * @file PwmTopics.hpp
+ */
+
+#pragma once
+
+#include "tools/design/ipc/TopicScheme.hpp"
+
+#include <string>
+#include <string_view>
+
+namespace io::pwm
+{
+
+class PwmTopics
+{
+public:
+    PwmTopics(tools::design::ipc::TopicScheme t, std::string obj, std::string dom = "pwm") :
+        _t(std::move(t)), _o(std::move(obj)), _d(std::move(dom)) {}
+    [[nodiscard]] const std::string& objectName() const noexcept { return _o; }
+    [[nodiscard]] std::string set() const { return ch("set"); }
+    [[nodiscard]] std::string value() const { return ch("value"); }
+    [[nodiscard]] std::string cmd() const { return ch("cmd"); }
+    [[nodiscard]] std::string rep() const { return ch("rep"); }
+    [[nodiscard]] std::string status() const { return ch("status"); }
+
+private:
+    [[nodiscard]] std::string ch(std::string_view n) const { return _t.appTopic({_d, _o, n}); }
+    tools::design::ipc::TopicScheme _t;
+    std::string _o, _d;
+};
+
+} // namespace io::pwm
