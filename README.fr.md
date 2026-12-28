@@ -55,9 +55,11 @@ marqués **Documentation** pointent vers une documentation propre au package.
     - [`os/thread`](src/os/thread/) — threads et affinité CPU
     - [`os/timer`](src/os/timer/) — temporisateurs et horloges pilotées
     - [`os/serport`](src/os/serport/) — abstraction du port série et pont EventBus
+      - [Documentation](src/os/serport/_docs/README.fr.md)
     - [`os/smartcard`](src/os/smartcard/) — abstraction des lecteurs de cartes à puce (PC/SC) et protocole CCID
       - [Documentation](src/os/smartcard/_docs/README.fr.md)
     - [`os/socket`](src/os/socket/) — sockets TCP et UDP
+      - [Documentation](src/os/socket/_docs/README.fr.md)
   - **Protocoles**
     - [`protocol/i2c`](src/protocol/i2c/) — prise en charge du protocole I2C
       - [Documentation](src/protocol/i2c/_docs/README.fr.md)

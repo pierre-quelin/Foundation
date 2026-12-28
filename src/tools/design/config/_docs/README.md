@@ -81,6 +81,14 @@ Factory and EventBus boot helpers apply this resolution using
 dependency wiring are documented separately in the
 [factory guide](../../factory/_docs/README.md).
 
+## JSON Schema validation
+
+`SchemaValidator.{hpp,cpp}` validates object-rooted JSON configurations prior to factory instantiation against the Draft 2020-12 schema [`foundation-config.schema.json`](../_schemas/foundation-config.schema.json).
+
+- `createLocal` / `load` and `createLocalFromString` / `parse` in `Config.hpp` validate object roots automatically and provide overloads accepting a custom schema and an `allowedInstanceOf` allowlist.
+- `SchemaIssue::format()` reports `<file>:<json-pointer>: <message>` (missing required properties, type mismatches, invalid `LogLevel` enums, malformed or unauthorized `InstanceOf` / `Bridged` types).
+- `Platform` overlay objects and recursive `Objects` subtrees are validated alongside top-level entries.
+
 ## Current scope
 
 `LocalConfigCenter` is the implemented configuration center. The

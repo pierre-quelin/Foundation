@@ -9,6 +9,8 @@
 
 #include "tools/design/config/LocalConfigCenter.hpp"
 
+#include "tools/design/config/SchemaValidator.hpp"
+
 #include <fstream>
 #include <iterator>
 #include <sstream>
@@ -85,12 +87,50 @@ namespace
 
 ConfigCenterPtr createLocal(const std::filesystem::path& path)
 {
-    return std::make_shared<LocalConfigCenter>(parseJson(readFile(path), path.string().c_str()));
+    util::json::Json doc = parseJson(readFile(path), path.string().c_str());
+    if (doc.is_object())
+    {
+        SchemaValidationOptions opts;
+        opts.filePath = path.string();
+        validateJsonSchemaOrThrow(doc, defaultConfigSchema(), opts);
+    }
+    return std::make_shared<LocalConfigCenter>(std::move(doc));
+}
+
+ConfigCenterPtr createLocal(const std::filesystem::path& path,
+                            const util::json::Json& schema,
+                            const std::unordered_set<std::string>& allowedInstanceOf)
+{
+    util::json::Json doc = parseJson(readFile(path), path.string().c_str());
+    SchemaValidationOptions opts;
+    opts.filePath          = path.string();
+    opts.allowedInstanceOf = allowedInstanceOf;
+    validateJsonSchemaOrThrow(doc, schema, opts);
+    return std::make_shared<LocalConfigCenter>(std::move(doc));
 }
 
 ConfigCenterPtr createLocalFromString(std::string_view json)
 {
-    return std::make_shared<LocalConfigCenter>(parseJson(json, "config::createLocalFromString"));
+    util::json::Json doc = parseJson(json, "config::createLocalFromString");
+    if (doc.is_object())
+    {
+        SchemaValidationOptions opts;
+        opts.filePath = "<string>";
+        validateJsonSchemaOrThrow(doc, defaultConfigSchema(), opts);
+    }
+    return std::make_shared<LocalConfigCenter>(std::move(doc));
+}
+
+ConfigCenterPtr createLocalFromString(std::string_view json,
+                                      const util::json::Json& schema,
+                                      const std::unordered_set<std::string>& allowedInstanceOf)
+{
+    util::json::Json doc = parseJson(json, "config::createLocalFromString");
+    SchemaValidationOptions opts;
+    opts.filePath          = "<string>";
+    opts.allowedInstanceOf = allowedInstanceOf;
+    validateJsonSchemaOrThrow(doc, schema, opts);
+    return std::make_shared<LocalConfigCenter>(std::move(doc));
 }
 
 } // namespace tools::design::config
