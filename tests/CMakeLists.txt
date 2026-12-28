@@ -14,9 +14,13 @@ add_package(actsens/solenoid)
 add_package(driver/chip/_PCA9539)
 add_package(driver/chip/_PCA9633)
 add_package(driver/chip/_PCA9635)
+add_package(io/adc/_eventBus)
+add_package(io/board/_eventBus)
 add_package(io/in)
 add_package(io/in/_eventBus)
 add_package(io/in/_virtual)
+add_package(io/led/_eventBus)
+add_package(io/pwm/_eventBus)
 # Out interfaces only — skip OutByMCP2221 (chip dep) in utests.
 set(PKG_NAME io/out)
 set(INC_FILE IOut.h)
@@ -59,6 +63,7 @@ set(FOUNDATION_UTEST_SRCS
     driver/chip/pca_i2c_test.cpp
     io/board/virtual_hardware_test.cpp
     io/in/in_eventbus_test.cpp
+    io/io_eventbus_extra_test.cpp
     io/out/out_eventbus_test.cpp
     main.cpp
     tools/design/config/config_test.cpp

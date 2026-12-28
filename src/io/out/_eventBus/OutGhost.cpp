@@ -22,6 +22,7 @@
 
 namespace io::out
 {
+
 namespace
 {
 
@@ -36,7 +37,8 @@ namespace
 
 } // namespace
 
-OutGhost::OutGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node) : _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), tools::design::config::instancePath(node.path()))
+OutGhost::OutGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node) :
+    _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), tools::design::config::instancePath(node.path()))
 {
 }
 

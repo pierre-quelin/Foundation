@@ -1,0 +1,6 @@
+set_inc_path(io/adc)
+add_inc(AdcTopics.hpp)
+add_inc(AdcGhost.hpp)
+add_inc(AdcBridge.hpp)
+add_src(AdcGhost.cpp)
+add_src(AdcBridge.cpp)

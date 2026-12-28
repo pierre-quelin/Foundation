@@ -22,7 +22,8 @@ namespace io::out
 class OutTopics
 {
 public:
-    OutTopics(tools::design::ipc::TopicScheme topics, std::string objectName) : _topics(std::move(topics)), _object(std::move(objectName))
+    OutTopics(tools::design::ipc::TopicScheme topics, std::string objectName) :
+        _topics(std::move(topics)), _object(std::move(objectName))
     {
     }
 

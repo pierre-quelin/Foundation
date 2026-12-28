@@ -23,6 +23,7 @@
 
 namespace io::in
 {
+
 namespace
 {
 
@@ -39,7 +40,8 @@ using util::chrono::literals::operator""_ms;
 
 } // namespace
 
-InGhost::InGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node) : _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), tools::design::config::instancePath(node.path()))
+InGhost::InGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node) :
+    _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), tools::design::config::instancePath(node.path()))
 {
 }
 
