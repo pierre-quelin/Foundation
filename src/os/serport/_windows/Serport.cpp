@@ -17,7 +17,9 @@ using namespace std;
 using namespace tools::design;
 using namespace tools::design::config;
 using namespace tools::design::factory;
-using namespace os::serport;
+
+namespace os::serport
+{
 
 /**
  * Constructor
@@ -696,8 +698,5 @@ void Serport::changePortReady(bool ready)
     //    m_listenerManager.unlock();
 }
 
-namespace
-{
-} // namespace
 
 } // namespace os::serport
