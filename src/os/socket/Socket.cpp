@@ -18,17 +18,17 @@
 #endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
-using native_socket_t                   = SOCKET;
-constexpr native_socket_t InvalidNative = INVALID_SOCKET;
+using NativeSocket                   = SOCKET;
+constexpr NativeSocket InvalidNative = INVALID_SOCKET;
 inline int platformLastError()
 {
     return WSAGetLastError();
 }
-inline void platformClose(native_socket_t socket)
+inline void platformClose(NativeSocket socket)
 {
     closesocket(socket);
 }
-inline void platformShutdown(native_socket_t socket)
+inline void platformShutdown(NativeSocket socket)
 {
     shutdown(socket, SD_BOTH);
 }
@@ -38,17 +38,17 @@ inline void platformShutdown(native_socket_t socket)
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
-using native_socket_t                   = int;
-constexpr native_socket_t InvalidNative = -1;
+using NativeSocket                   = int;
+constexpr NativeSocket InvalidNative = -1;
 inline int platformLastError()
 {
     return errno;
 }
-inline void platformClose(native_socket_t socket)
+inline void platformClose(NativeSocket socket)
 {
     close(socket);
 }
-inline void platformShutdown(native_socket_t socket)
+inline void platformShutdown(NativeSocket socket)
 {
     shutdown(socket, SHUT_RDWR);
 }
@@ -64,17 +64,17 @@ namespace
 
 using Handle = Socket::Handle;
 
-Handle fromNative(native_socket_t socket)
+Handle fromNative(NativeSocket socket)
 {
     return static_cast<Handle>(socket);
 }
 
-native_socket_t toNative(Handle handle)
+NativeSocket toNative(Handle handle)
 {
-    return static_cast<native_socket_t>(handle);
+    return static_cast<NativeSocket>(handle);
 }
 
-bool sendNative(native_socket_t socket, const char* data, std::size_t size, util::logger::Logger* wireLog)
+bool sendNative(NativeSocket socket, const char* data, std::size_t size, util::logger::Logger* wireLog)
 {
     std::size_t remaining = size;
     const char* buffer    = data;
@@ -99,12 +99,12 @@ bool sendNative(native_socket_t socket, const char* data, std::size_t size, util
     return true;
 }
 
-native_socket_t createUdpSocket()
+NativeSocket createUdpSocket()
 {
     return ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 }
 
-bool setReuseAddr(native_socket_t socket)
+bool setReuseAddr(NativeSocket socket)
 {
     int reuse = 1;
     return setsockopt(socket, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse)) == 0;
@@ -243,7 +243,7 @@ int Socket::lastError()
 
 TcpSocket TcpSocket::listen(std::uint16_t port, int backlog, std::unique_ptr<util::logger::Logger> wireLogger)
 {
-    native_socket_t socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    NativeSocket socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (socket == InvalidNative)
     {
         // Socket creation failed (InvalidNative); nothing to close.
@@ -275,7 +275,7 @@ TcpSocket TcpSocket::accept(std::unique_ptr<util::logger::Logger> wireLogger) co
         return TcpSocket{};
     }
 
-    const native_socket_t client = ::accept(toNative(rawHandle()), nullptr, nullptr);
+    const NativeSocket client = ::accept(toNative(rawHandle()), nullptr, nullptr);
     if (client == InvalidNative)
     {
         return TcpSocket{};
@@ -293,7 +293,7 @@ void TcpSocket::shutdownBoth()
 
 UdpSocket UdpSocket::bind(std::uint16_t port, std::unique_ptr<util::logger::Logger> wireLogger)
 {
-    native_socket_t socket = createUdpSocket();
+    NativeSocket socket = createUdpSocket();
     if (socket == InvalidNative)
     {
         return UdpSocket{};
@@ -314,7 +314,7 @@ UdpSocket UdpSocket::bind(std::uint16_t port, std::unique_ptr<util::logger::Logg
 
 UdpSocket UdpSocket::open(std::unique_ptr<util::logger::Logger> wireLogger)
 {
-    native_socket_t socket = createUdpSocket();
+    NativeSocket socket = createUdpSocket();
     if (socket == InvalidNative)
     {
         return UdpSocket{};

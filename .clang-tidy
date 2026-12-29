@@ -19,17 +19,31 @@
 #   - Private / protected members: _camelBack
 #   - File-scope / static constexpr named constants: CamelCase (KindReq, SramSyncRetries)
 # Debt / case by case (do not bulk-rename without review):
-#   - some local constexpr values remain camelBack (maxDepth, prefix, switches)
+#   - some local constexpr values remain camelBack (maxDepth)
 #   - files whose include order diverges (e.g. ObjKit.cpp, Delay.hpp after STL)
 
 Checks: >
-  -readability-identifier-naming,
+  readability-identifier-naming,
+  readability-named-parameter,
+  readability-simplify-boolean-expr,
+  bugprone-virtual-near-miss,
+  modernize-use-override,
+  bugprone-use-after-move,
+  misc-unused-parameters,
+  performance-unnecessary-value-param,
   -readability-magic-numbers,
-  -readability-named-parameter,
-  -modernize-use-trailing-return-type,
-  -llvm-*,
-  -google-*,
-  -misc-non-private-member-variables-in-classes
+  -modernize-pass-by-value,
+  -bugprone-narrowing-conversions,
+  -performance-avoid-endl
+
+WarningsAsErrors: >
+  readability-identifier-naming,
+  readability-named-parameter,
+  readability-simplify-boolean-expr,
+  bugprone-virtual-near-miss,
+  modernize-use-override,
+  bugprone-use-after-move,
+  misc-unused-parameters
 
 CheckOptions:
   - key: readability-identifier-naming.ConstantCase
@@ -63,6 +77,8 @@ CheckOptions:
   - key: readability-identifier-naming.ProtectedFieldCase
     value: camelBack
   - key: readability-identifier-naming.ParameterCase
+    value: camelBack
+  - key: readability-identifier-naming.ConstantParameterCase
     value: camelBack
   - key: readability-identifier-naming.FunctionCase
     value: camelBack

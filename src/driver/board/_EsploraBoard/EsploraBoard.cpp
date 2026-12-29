@@ -84,8 +84,8 @@ EsploraBoard::EsploraBoard(const ApplicationServices& app, Node node) :
         const auto& svc = services();
         const Node cfg  = config();
 
-        static constexpr string_view switches[] = {"switch1", "switch2", "switch3", "switch4"};
-        for (const string_view name : switches)
+        static constexpr string_view Switches[] = {"switch1", "switch2", "switch3", "switch4"};
+        for (const string_view name : Switches)
         {
             _items.emplace(string{name},
                            std::dynamic_pointer_cast<IObject>(

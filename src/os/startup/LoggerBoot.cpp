@@ -24,12 +24,12 @@ namespace
 
 [[nodiscard]] std::uint16_t parseTcpPort(std::string_view token)
 {
-    constexpr std::string_view prefix = "tcp:";
-    if (token.size() <= prefix.size() || token.compare(0, prefix.size(), prefix) != 0)
+    constexpr std::string_view Prefix = "tcp:";
+    if (token.size() <= Prefix.size() || token.compare(0, Prefix.size(), Prefix) != 0)
     {
         throw std::runtime_error("invalid tcp token \"" + std::string{token} + "\"");
     }
-    const auto portStr = token.substr(prefix.size());
+    const auto portStr = token.substr(Prefix.size());
     try
     {
         const int port = std::stoi(std::string{portStr});
