@@ -26,7 +26,7 @@
 #endif
 
 #include "os/serport/ISerport.h"
-#include "tools/design/objkit/ObjKit.hpp"
+#include "tools/design/resilience/Resilience.hpp"
 // clang-format on
 
 #include <chrono>
@@ -35,16 +35,6 @@
 #include <memory>
 #include <mutex>
 #include <string>
-
-namespace tools::design
-{
-struct ApplicationServices;
-}
-
-namespace tools::design::config
-{
-class Node;
-}
 
 namespace os::serport
 {
@@ -73,6 +63,14 @@ public:
     [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
     [[nodiscard]] ModemStatus getModemStatus() const override;
     [[nodiscard]] bool isReady() const override { return _bPortReady; }
+    [[nodiscard]] tools::design::resilience::ResilienceMonitor& resilience() noexcept
+    {
+        return _resilience;
+    }
+    [[nodiscard]] const tools::design::resilience::ResilienceMonitor& resilience() const noexcept
+    {
+        return _resilience;
+    }
     [[nodiscard]] SerialError reset() override;
 
     explicit Serport(const std::string& deviceName,
@@ -90,6 +88,7 @@ protected:
 private:
     std::string _portName;                             ///< Device name
     const std::unique_ptr<util::logger::Logger> _log;  ///< Optional wire trace logger
+    tools::design::resilience::ResilienceMonitor _resilience;
     bool _bPortReady;           ///< Port state
     HANDLE _hComm;              ///< Port handle
     DCB _dcb;                   ///< Port configuration
@@ -106,15 +105,5 @@ private:
     bool _canceledWrite;
 };
 
-class FactorySerport final : public tools::design::objkit::ObjKit, public Serport
-{
-public:
-    FactorySerport(tools::design::ApplicationServices& app,
-                   const tools::design::config::Node& node);
-
-private:
-    [[nodiscard]] std::unique_ptr<util::logger::Logger> acquireLogger(
-        tools::design::ApplicationServices& app);
-};
 
 } // namespace os::serport

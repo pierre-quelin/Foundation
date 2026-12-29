@@ -187,12 +187,12 @@ namespace literals
 {
 
 /** @brief Preferred Foundation duration literals — use @c 10_s, @c 10_ms in new code. */
-constexpr Delay operator"" _ms(unsigned long long v)
+constexpr Delay operator""_ms(unsigned long long v)
 {
     return Delay{std::chrono::milliseconds{v}};
 }
 
-constexpr Delay operator"" _s(unsigned long long v)
+constexpr Delay operator""_s(unsigned long long v)
 {
     return Delay{std::chrono::seconds{v}};
 }

@@ -16,6 +16,7 @@
 #include "tools/design/factory/IObject.hpp"
 #include "tools/design/ipc/ITransport.hpp"
 #include "tools/design/ipc/MqttTransportOptions.hpp"
+#include "tools/design/resilience/Resilience.hpp"
 
 #include <memory>
 #include <mutex>
@@ -50,6 +51,16 @@ public:
                                            TransportHandler handler) override;
     void unsubscribe(SubscriptionId id) override;
 
+    [[nodiscard]] tools::design::resilience::ResilienceMonitor& resilience() noexcept
+    {
+        return _resilience;
+    }
+
+    [[nodiscard]] const tools::design::resilience::ResilienceMonitor& resilience() const noexcept
+    {
+        return _resilience;
+    }
+
 private:
     struct Subscription
     {
@@ -64,7 +75,7 @@ private:
                    const std::string& payload,
                    bool retained);
     void onConnected();
-    static void onConnectionLost();
+    void onConnectionLost();
 
     MqttTransportOptions _options;
     mutable std::mutex _mutex;
@@ -72,6 +83,8 @@ private:
     bool _userConnected    = false;
     SubscriptionId _nextId = 1;
     std::unordered_map<SubscriptionId, Subscription> _subs;
+
+    tools::design::resilience::ResilienceMonitor _resilience;
 
     static constexpr int Qos = 1;
 };

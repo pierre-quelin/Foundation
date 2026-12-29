@@ -10,6 +10,7 @@
 #include "tools/design/config/Config.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Factory.hpp"
+#include "os/serport/FactorySerport.hpp"
 #include "os/serport/Serport.h"
 #include "util/chrono/Delay.hpp"
 

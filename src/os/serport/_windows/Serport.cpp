@@ -17,8 +17,9 @@ using namespace std;
 using namespace tools::design;
 using namespace tools::design::config;
 using namespace tools::design::factory;
-using namespace os::serport;
 
+namespace os::serport
+{
 
 /**
  * Constructor
@@ -697,47 +698,5 @@ void Serport::changePortReady(bool ready)
     //    m_listenerManager.unlock();
 }
 
-namespace
-{
-LinePairMode parseLinePairMode(const std::string& s)
-{
-    if (s == "Assert" || s == "assert" || s == "Enable" || s == "On")
-    {
-        return LinePairMode::Assert;
-    }
-    if (s == "FlowControl" || s == "Flow" || s == "HW" || s == "Handshake")
-    {
-        return LinePairMode::FlowControl;
-    }
-    return LinePairMode::Off;
-}
-} // namespace
 
-std::unique_ptr<util::logger::Logger> FactorySerport::acquireLogger(
-    ApplicationServices& app)
-{
-    if (app.logs == nullptr)
-    {
-        return nullptr;
-    }
-    needLogger("Serport");
-    return std::make_unique<util::logger::Logger>(logger());
-}
-
-FactorySerport::FactorySerport(ApplicationServices& app, const Node& node) :
-    tools::design::objkit::ObjKit(app, node),
-    Serport(node.at("DeviceName").value<std::string>(), acquireLogger(app))
-{
-    ModemCtrl modem{};
-    if (node.contains("Modem"))
-    {
-        const Node m = node["Modem"];
-        modem.rtsCts = parseLinePairMode(m.value_or("RtsCts", std::string{"Off"}));
-        modem.dtrDsr = parseLinePairMode(m.value_or("DtrDsr", std::string{"Off"}));
-    }
-    (void)setModemCtrl(modem);
-}
-
-FOUNDATION_FACTORY_REGISTER(os::serport::FactorySerport,
-                            "os::serport::FactorySerport",
-                            os_serport_FactorySerport)
+} // namespace os::serport

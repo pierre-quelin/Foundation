@@ -9,6 +9,8 @@
 
 #include "os/serport/Serport.h"
 
+#include <cstring>
+
 #include "tools/design/config/Node.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Register.hpp"
@@ -23,8 +25,9 @@ using namespace std;
 using namespace tools::design;
 using namespace tools::design::config;
 using namespace tools::design::factory;
-using namespace os::serport;
 
+namespace os::serport
+{
 
 /**
  * Constructor
@@ -69,17 +72,18 @@ Serport::Serport(const std::string& deviceName,
         return;
     }
 
-    if ((SerialError::None != setParams(bitRate, dataBit, parity, stopBit)) ||
-        (SerialError::None != setFlowCtrl(flowCtrl)) ||
+    if ((SerialError::None != Serport::setParams(bitRate, dataBit, parity, stopBit)) ||
+        (SerialError::None != Serport::setFlowCtrl(flowCtrl)) ||
         (SerialError::None != applyModemCtrlToPort()))
     {
         return;
     }
 
     // Flush read and write buffers
-    (void)flush();
+    (void)Serport::flush();
 
     _bPortReady = true;
+    _resilience.markConnected();
 }
 
 /**
@@ -351,7 +355,13 @@ util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned i
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
+        _resilience.markDisconnected();
+        (void)_resilience.beginReconnectAttempt();
         return {0U, SerialError::IoFailure};
+    }
+    if (nbBytes > 0)
+    {
+        _resilience.recordActivity();
     }
 
     if (_log != nullptr && nbBytes > 0)
@@ -370,7 +380,9 @@ util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned i
  */
 util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size)
 {
-    const std::lock_guard<std::mutex> lock(_mutexRead);
+    int fd = -1;
+    {
+        const std::lock_guard<std::mutex> lock(_mutexRead);
 
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
@@ -392,17 +404,27 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
             if (err != SerialError::None)
             {
                 _bPortReady = false;
+                _resilience.markDisconnected();
+                (void)_resilience.beginReconnectAttempt();
                 return {0U, err};
             }
         }
     }
 
-    const ssize_t nbBytes = ::read(_fd, buffer, static_cast<size_t>(size));
+        fd = _fd;
+    }
+    const ssize_t nbBytes = ::read(fd, buffer, static_cast<size_t>(size));
     if (nbBytes < 0)
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
+        _resilience.markDisconnected();
+        (void)_resilience.beginReconnectAttempt();
         return {0U, SerialError::IoFailure};
+    }
+    if (nbBytes > 0)
+    {
+        _resilience.recordActivity();
     }
 
     if (_log != nullptr && nbBytes > 0)
@@ -423,7 +445,9 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
  */
 util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size, util::chrono::Delay delay)
 {
-    const std::lock_guard<std::mutex> lock(_mutexRead);
+    int fd = -1;
+    {
+        const std::lock_guard<std::mutex> lock(_mutexRead);
 
     const auto delayMs =
         std::chrono::duration_cast<std::chrono::milliseconds>(delay.toNanoseconds());
@@ -449,17 +473,27 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
             if (err != SerialError::None)
             {
                 _bPortReady = false;
+                _resilience.markDisconnected();
+                (void)_resilience.beginReconnectAttempt();
                 return {0U, err};
             }
         }
     }
 
-    const ssize_t nbBytes = ::read(_fd, buffer, static_cast<size_t>(size));
+        fd = _fd;
+    }
+    const ssize_t nbBytes = ::read(fd, buffer, static_cast<size_t>(size));
     if (nbBytes < 0)
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
+        _resilience.markDisconnected();
+        (void)_resilience.beginReconnectAttempt();
         return {0U, SerialError::IoFailure};
+    }
+    if (nbBytes > 0)
+    {
+        _resilience.recordActivity();
     }
     if (nbBytes == 0 && size > 0U)
     {
@@ -493,6 +527,7 @@ SerialError Serport::reset()
     }
 
     _bPortReady = true;
+    _resilience.markConnected();
     return SerialError::None;
 }
 
@@ -567,7 +602,7 @@ SerialError Serport::openPort()
     tcgetattr(_fd, &_oldTio);
 
     // Clear current port settings
-    bzero(&_tio, sizeof(_tio));
+    std::memset(&_tio, 0, sizeof(_tio));
 
     return SerialError::None;
 }
@@ -591,47 +626,4 @@ void Serport::closePort()
     }
 }
 
-namespace
-{
-LinePairMode parseLinePairMode(const std::string& s)
-{
-    if (s == "Assert" || s == "assert" || s == "Enable" || s == "On")
-    {
-        return LinePairMode::Assert;
-    }
-    if (s == "FlowControl" || s == "Flow" || s == "HW" || s == "Handshake")
-    {
-        return LinePairMode::FlowControl;
-    }
-    return LinePairMode::Off;
-}
-} // namespace
-
-std::unique_ptr<util::logger::Logger> FactorySerport::acquireLogger(
-    ApplicationServices& app)
-{
-    if (app.logs == nullptr)
-    {
-        return nullptr;
-    }
-    needLogger("Serport");
-    return std::make_unique<util::logger::Logger>(logger());
-}
-
-FactorySerport::FactorySerport(ApplicationServices& app, const Node& node) :
-    tools::design::objkit::ObjKit(app, node),
-    Serport(node.at("DeviceName").value<std::string>(), acquireLogger(app))
-{
-    ModemCtrl modem{};
-    if (node.contains("Modem"))
-    {
-        const Node m = node["Modem"];
-        modem.rtsCts = parseLinePairMode(m.value_or("RtsCts", std::string{"Off"}));
-        modem.dtrDsr = parseLinePairMode(m.value_or("DtrDsr", std::string{"Off"}));
-    }
-    (void)setModemCtrl(modem);
-}
-
-FOUNDATION_FACTORY_REGISTER(os::serport::FactorySerport,
-                            "os::serport::FactorySerport",
-                            os_serport_FactorySerport)
+} // namespace os::serport

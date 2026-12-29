@@ -27,7 +27,7 @@ namespace io::board
 
 namespace
 {
-tools::design::ipc::IEventBus& requireEventBus(tools::design::ApplicationServices& app)
+tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationServices& app)
 {
     if (!app.eventBus)
         throw std::logic_error("Board: eventBus not wired");
@@ -107,10 +107,6 @@ void BoardGhost::stop()
         _transport.unsubscribe(r);
     if (s)
         _transport.unsubscribe(s);
-    for (const auto& [_, it] : _items)
-    {
-        it.get();
-    }
 }
 
 void BoardGhost::onStatus(const tools::design::ipc::Envelope& env)

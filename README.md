@@ -41,6 +41,8 @@ Foundation is organized as a tree of configuration-oriented packages. Links mark
     - [`tools/design/ipc`](src/tools/design/ipc/) — event bus, communication transports, and TLS LAN bridges
     - [`tools/design/objkit`](src/tools/design/objkit/) — shared object services
       - [Documentation](src/tools/design/objkit/_docs/README.md)
+    - [`tools/design/resilience`](src/tools/design/resilience/) — exponential backoff reconnection, timeouts, heartbeats, and watchdog
+      - [Documentation](src/tools/design/resilience/_docs/README.md)
     - [`tools/design/scheduler`](src/tools/design/scheduler/) — scheduling and delayed events
     - [`tools/design/signal`](src/tools/design/signal/) — signal and slot support
     - [`tools/design/statemachine`](src/tools/design/statemachine/) — state-machine parsing and C++ generation

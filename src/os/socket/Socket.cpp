@@ -178,9 +178,19 @@ bool Socket::sendAll(const char* data, std::size_t size) const
 {
     if (!valid())
     {
+        _resilience.markDisconnected();
         return false;
     }
-    return sendNative(toNative(rawHandle()), data, size, _wireLog.get());
+    const bool ok = sendNative(toNative(rawHandle()), data, size, _wireLog.get());
+    if (ok)
+    {
+        _resilience.recordActivity();
+    }
+    else
+    {
+        _resilience.markDisconnected();
+    }
+    return ok;
 }
 
 int Socket::recv(void* buffer, std::size_t size) const
@@ -197,12 +207,15 @@ int Socket::recv(void* buffer, std::size_t size) const
 #endif
     if (received == 0)
     {
+        _resilience.markDisconnected();
         return 0;
     }
     if (received < 0)
     {
+        _resilience.markDisconnected();
         return -1;
     }
+    _resilience.recordActivity();
     if (_wireLog != nullptr)
     {
         _wireLog->traceWire("RX", buffer, static_cast<std::size_t>(received));
@@ -212,6 +225,7 @@ int Socket::recv(void* buffer, std::size_t size) const
 
 void Socket::close()
 {
+    _resilience.markDisconnected();
     const Handle h = _handle.exchange(Invalid, std::memory_order_acq_rel);
 #if defined(_WIN32)
     if (h != Invalid)
@@ -315,7 +329,12 @@ int UdpSocket::sendTo(std::string_view data, const char* host, std::uint16_t por
 
 int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std::uint16_t port) const
 {
-    if (!valid() || data == nullptr)
+    if (!valid())
+    {
+        _resilience.markDisconnected();
+        return -1;
+    }
+    if (data == nullptr)
     {
         return -1;
     }
@@ -333,7 +352,12 @@ int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std:
 #endif
     if (sent < 0)
     {
+        _resilience.markDisconnected();
         return -1;
+    }
+    if (sent > 0)
+    {
+        _resilience.recordActivity();
     }
     if (_wireLog != nullptr && sent > 0)
     {
@@ -344,7 +368,12 @@ int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std:
 
 int UdpSocket::recvFrom(void* buffer, std::size_t size, char* hostOut, std::size_t hostOutSize, std::uint16_t* portOut) const
 {
-    if (!valid() || buffer == nullptr)
+    if (!valid())
+    {
+        _resilience.markDisconnected();
+        return -1;
+    }
+    if (buffer == nullptr)
     {
         return -1;
     }
@@ -361,7 +390,12 @@ int UdpSocket::recvFrom(void* buffer, std::size_t size, char* hostOut, std::size
 #endif
     if (received < 0)
     {
+        _resilience.markDisconnected();
         return -1;
+    }
+    if (received > 0)
+    {
+        _resilience.recordActivity();
     }
 
     if (hostOut != nullptr && hostOutSize > 0)

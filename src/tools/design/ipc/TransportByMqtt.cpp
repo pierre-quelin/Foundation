@@ -29,14 +29,21 @@ namespace
 {
 
 mqtt::connect_options buildConnectOptions(const MqttTransportOptions& options,
-                                          const std::string& password)
+                                          const std::string& password,
+                                          const resilience::ResilienceConfig& resCfg)
 {
+    const auto minRetry = std::chrono::duration_cast<std::chrono::seconds>(
+        resCfg.reconnectInitial.toNanoseconds());
+    const auto maxRetry = std::chrono::duration_cast<std::chrono::seconds>(
+        resCfg.reconnectMax.toNanoseconds());
+    const auto timeout = std::chrono::duration_cast<std::chrono::seconds>(
+        resCfg.ioTimeout.toNanoseconds());
     auto builder = mqtt::connect_options_builder()
                        .clean_session(true)
                        .keep_alive_interval(std::chrono::seconds(options.keepAliveSec))
-                       .connect_timeout(options.connectTimeout)
-                       .automatic_reconnect(std::chrono::seconds(1),
-                                            std::chrono::seconds(30));
+                       .connect_timeout(timeout.count() > 0 ? timeout : options.connectTimeout)
+                       .automatic_reconnect(minRetry.count() > 0 ? minRetry : std::chrono::seconds(1),
+                                            maxRetry.count() > 0 ? maxRetry : std::chrono::seconds(30));
 
     if (!options.username.empty())
     {
@@ -127,6 +134,8 @@ TransportByMqtt::TransportByMqtt(MqttTransportOptions options) : _options(std::m
 
 TransportByMqtt::TransportByMqtt(ApplicationServices& app, const config::Node& node) : TransportByMqtt(optionsFromNode(node))
 {
+    _resilience = tools::design::resilience::ResilienceMonitor{
+        tools::design::resilience::loadResilienceConfig(node)};
     (void)app;
 }
 
@@ -158,7 +167,7 @@ void TransportByMqtt::installHandlers()
 {
     _client->set_connected_handler([this](const std::string& /*cause*/)
                                    { onConnected(); });
-    _client->set_connection_lost_handler([](const std::string& /*cause*/)
+    _client->set_connection_lost_handler([this](const std::string& /*cause*/)
                                          { onConnectionLost(); });
     _client->set_message_callback([this](mqtt::const_message_ptr msg)
                                   {
@@ -214,6 +223,7 @@ bool TransportByMqtt::topicMatches(std::string_view filter, std::string_view top
 
 void TransportByMqtt::onConnected()
 {
+    _resilience.markConnected();
     std::vector<std::string> filters;
     {
         std::lock_guard<std::mutex> lock(_mutex);
@@ -241,6 +251,8 @@ void TransportByMqtt::onConnected()
 
 void TransportByMqtt::onConnectionLost()
 {
+    _resilience.markDisconnected();
+    (void)_resilience.beginReconnectAttempt();
     // Auto-reconnect is enabled on connect_options; subscriptions restored in onConnected.
 }
 
@@ -248,6 +260,7 @@ void TransportByMqtt::onMessage(const std::string& topic,
                                 const std::string& payload,
                                 bool retained)
 {
+    _resilience.recordActivity();
     std::vector<TransportHandler> handlers;
     {
         std::lock_guard<std::mutex> lock(_mutex);
@@ -289,7 +302,7 @@ void TransportByMqtt::connect()
     _client                    = std::make_unique<mqtt::async_client>(_options.brokerUri, _options.clientId);
     installHandlers();
 
-    const auto connOpts = buildConnectOptions(_options, password);
+    const auto connOpts = buildConnectOptions(_options, password, _resilience.config());
     lock.unlock();
 
     try
@@ -302,6 +315,7 @@ void TransportByMqtt::connect()
         std::lock_guard<std::mutex> resetLock(_mutex);
         _client.reset();
         _userConnected = false;
+        _resilience.markDisconnected();
         throw IpcException(std::string("TransportByMqtt connect failed: ") + ex.what());
     }
 
@@ -311,6 +325,7 @@ void TransportByMqtt::connect()
 
 void TransportByMqtt::disconnect()
 {
+    _resilience.markDisconnected();
     std::unique_ptr<mqtt::async_client> client;
     {
         std::lock_guard<std::mutex> lock(_mutex);

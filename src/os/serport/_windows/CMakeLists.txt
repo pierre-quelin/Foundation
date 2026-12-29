@@ -1,3 +1,5 @@
 set_inc_path(os/serport)
 add_inc(Serport.h)
 add_src(Serport.cpp)
+add_inc(FactorySerport.hpp)
+add_src(FactorySerport.cpp)

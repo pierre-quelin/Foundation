@@ -11,6 +11,7 @@
 #include "io/board/VirtualBoard.hpp"
 #include "io/in/VirtualIn.hpp"
 #include "io/led/VirtualLed.hpp"
+#include "io/led/VirtualRGBWLed.hpp"
 #include "io/out/VirtualOut.hpp"
 #include "io/pwm/VirtualPWM.hpp"
 #include "tools/design/config/Config.hpp"

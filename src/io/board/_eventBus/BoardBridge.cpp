@@ -27,7 +27,7 @@ namespace io::board
 
 namespace
 {
-tools::design::ipc::IEventBus& requireEventBus(tools::design::ApplicationServices& app)
+tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationServices& app)
 {
     if (!app.eventBus)
         throw std::logic_error("Board: eventBus not wired");

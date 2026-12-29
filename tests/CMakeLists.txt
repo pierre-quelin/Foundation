@@ -68,6 +68,7 @@ set(FOUNDATION_UTEST_SRCS
     main.cpp
     tools/design/config/config_test.cpp
     tools/design/config/schema_validator_test.cpp
+    tools/design/resilience/resilience_test.cpp
     tools/design/db/database_factory_test.cpp
     tools/design/db/db_api_test.cpp
     tools/design/db/schema_migrator_test.cpp
