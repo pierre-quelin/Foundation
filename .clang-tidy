@@ -25,20 +25,21 @@
 Checks: >
   readability-identifier-naming,
   readability-named-parameter,
+  readability-simplify-boolean-expr,
   bugprone-virtual-near-miss,
   modernize-use-override,
   bugprone-use-after-move,
   misc-unused-parameters,
   performance-unnecessary-value-param,
   -readability-magic-numbers,
-  -modernize-use-trailing-return-type,
-  -llvm-*,
-  -google-*,
-  -misc-non-private-member-variables-in-classes
+  -modernize-pass-by-value,
+  -bugprone-narrowing-conversions,
+  -performance-avoid-endl
 
 WarningsAsErrors: >
   readability-identifier-naming,
   readability-named-parameter,
+  readability-simplify-boolean-expr,
   bugprone-virtual-near-miss,
   modernize-use-override,
   bugprone-use-after-move,
