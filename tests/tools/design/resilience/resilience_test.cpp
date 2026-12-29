@@ -21,10 +21,16 @@
 
 #include <boost/test/unit_test.hpp>
 
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#else
 #include <fcntl.h>
-#include <stdlib.h>
 #include <netinet/in.h>
+#include <stdlib.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
@@ -240,7 +246,6 @@ BOOST_AUTO_TEST_CASE(tcp_loopback_updates_resilience_activity_and_disconnect)
 }
 #endif
 
-
 BOOST_AUTO_TEST_CASE(udp_loopback_updates_resilience_activity_and_disconnect)
 {
     struct ExposedUdpSocket final : os::socket::UdpSocket
@@ -262,8 +267,13 @@ BOOST_AUTO_TEST_CASE(udp_loopback_updates_resilience_activity_and_disconnect)
 #else
     socklen_t addrLen = sizeof(addr);
 #endif
+#if defined(_WIN32)
+    const SOCKET nativeReceiver = static_cast<SOCKET>(receiver.rawHandle());
+#else
+    const int nativeReceiver = static_cast<int>(receiver.rawHandle());
+#endif
     BOOST_REQUIRE_EQUAL(
-        ::getsockname(static_cast<decltype(addrLen)>(receiver.rawHandle()),
+        ::getsockname(nativeReceiver,
                       reinterpret_cast<sockaddr*>(&addr),
                       &addrLen),
         0);
@@ -303,7 +313,6 @@ BOOST_AUTO_TEST_CASE(udp_loopback_updates_resilience_activity_and_disconnect)
     BOOST_CHECK_EQUAL(receiver.recvFrom(rxBuf, sizeof(rxBuf)), -1);
     BOOST_CHECK(receiver.resilience().state() == ConnectionState::Disconnected);
 }
-
 
 BOOST_AUTO_TEST_CASE(edge_cases_clamping_zero_periods_and_failed_mqtt_connect)
 {
@@ -363,7 +372,6 @@ BOOST_AUTO_TEST_CASE(edge_cases_clamping_zero_periods_and_failed_mqtt_connect)
 
     (void)conn;
 }
-
 
 BOOST_AUTO_TEST_CASE(serport_and_socket_stress_recovery_and_error_paths)
 {
