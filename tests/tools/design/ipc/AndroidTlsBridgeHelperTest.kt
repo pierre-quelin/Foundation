@@ -115,16 +115,19 @@ class AndroidTlsBridgeHelperTest {
                     allowTrustOnFirstUse = false,
                 )
             }
-            Thread.sleep(150)
-            assertTrue(
-                client.open(
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            var connected = false
+            while (!connected && System.nanoTime() < deadline) {
+                connected = client.open(
                     role = AndroidTlsBridgeHelper.ROLE_CLIENT,
                     host = "127.0.0.1",
                     port = freePort,
                     serviceName = "FoundationLoopback",
                     allowTrustOnFirstUse = false,
-                ),
-            )
+                )
+                if (!connected) Thread.sleep(25)
+            }
+            assertTrue(connected)
             assertTrue(serverReady.get(5, TimeUnit.SECONDS))
 
             assertEquals(server.localSha256Fingerprint(), client.lastPeerFingerprint())

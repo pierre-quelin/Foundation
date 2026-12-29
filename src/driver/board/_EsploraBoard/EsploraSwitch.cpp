@@ -14,8 +14,8 @@
 
 using namespace driver::board;
 
-EsploraSwitch::EsploraSwitch(const tools::design::ApplicationServices& /*app*/,
-                             tools::design::config::Node /*node*/)
+EsploraSwitch::EsploraSwitch([[maybe_unused]] const tools::design::ApplicationServices& app,
+                             [[maybe_unused]] tools::design::config::Node node)
 {
 }
 

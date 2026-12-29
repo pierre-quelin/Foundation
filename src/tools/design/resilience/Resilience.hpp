@@ -47,7 +47,7 @@ struct ResilienceConfig
 class ReconnectPolicy
 {
 public:
-    explicit ReconnectPolicy(ResilienceConfig config = {});
+    explicit ReconnectPolicy(const ResilienceConfig& config = {});
 
     [[nodiscard]] const ResilienceConfig& config() const noexcept;
     [[nodiscard]] bool shouldRetry(std::uint32_t failedAttempts) const noexcept;
@@ -60,7 +60,7 @@ private:
 class ResilienceMonitor
 {
 public:
-    explicit ResilienceMonitor(ResilienceConfig config = {},
+    explicit ResilienceMonitor(const ResilienceConfig& config = {},
                                util::chrono::Date now  = util::chrono::Date::now());
 
     [[nodiscard]] ConnectionState state() const noexcept;

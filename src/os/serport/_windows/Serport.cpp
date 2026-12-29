@@ -133,7 +133,7 @@ Serport::Serport(const std::string& deviceName,
 Serport::~Serport()
 {
     // Completes reading and writing tasks
-    (void)cancel();
+    (void)Serport::cancel();
 
     closePort();
 

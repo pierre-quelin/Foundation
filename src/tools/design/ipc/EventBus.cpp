@@ -236,16 +236,13 @@ std::string EventBus::makeCorrId()
 
 void EventBus::setLinkState(LinkState state)
 {
-    LinkState previous = LinkState::Offline;
     {
         std::lock_guard<std::mutex> lock(_mutex);
         if (_linkState == state)
         {
             return;
         }
-        previous   = _linkState;
         _linkState = state;
-        (void)previous;
     }
     linkStateChanged(state);
 }

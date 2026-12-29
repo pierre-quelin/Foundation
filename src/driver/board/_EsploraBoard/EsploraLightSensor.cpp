@@ -13,8 +13,8 @@
 
 using namespace driver::board;
 
-EsploraLightSensor::EsploraLightSensor(const tools::design::ApplicationServices& /*app*/,
-                                       tools::design::config::Node /*node*/)
+EsploraLightSensor::EsploraLightSensor([[maybe_unused]] const tools::design::ApplicationServices& app,
+                                       [[maybe_unused]] tools::design::config::Node node)
 {
 }
 

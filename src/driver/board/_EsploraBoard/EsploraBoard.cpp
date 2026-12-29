@@ -81,8 +81,8 @@ EsploraBoard::EsploraBoard(const ApplicationServices& app, Node node) :
 
     try
     {
-        auto& svc      = services();
-        const Node cfg = config();
+        const auto& svc = services();
+        const Node cfg  = config();
 
         static constexpr string_view switches[] = {"switch1", "switch2", "switch3", "switch4"};
         for (const string_view name : switches)

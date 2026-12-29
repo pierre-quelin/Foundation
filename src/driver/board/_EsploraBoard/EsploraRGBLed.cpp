@@ -28,8 +28,8 @@ namespace
 
 } // namespace
 
-EsploraRGBLed::EsploraRGBLed(const tools::design::ApplicationServices& /*app*/,
-                             tools::design::config::Node /*node*/)
+EsploraRGBLed::EsploraRGBLed([[maybe_unused]] const tools::design::ApplicationServices& app,
+                             [[maybe_unused]] tools::design::config::Node node)
 {
 }
 
@@ -72,13 +72,13 @@ ILed::State EsploraRGBLed::state() const
     return _state;
 }
 
-io::IoError EsploraRGBLed::state(const State& state)
+io::IoError EsploraRGBLed::state(const State& newState)
 {
     if (!_inited)
     {
         return io::IoError::NotInitialized;
     }
-    _state = state;
+    _state = newState;
     emitRgb();
     return io::IoError::None;
 }
@@ -88,13 +88,13 @@ ILed::BlinkCtrl EsploraRGBLed::blinkCtrl() const
     return _blinkCtrl;
 }
 
-io::IoError EsploraRGBLed::blinkCtrl(const BlinkCtrl& blinkCtrl)
+io::IoError EsploraRGBLed::blinkCtrl(const BlinkCtrl& newBlinkCtrl)
 {
     if (!_inited)
     {
         return io::IoError::NotInitialized;
     }
-    _blinkCtrl = blinkCtrl;
+    _blinkCtrl = newBlinkCtrl;
     return io::IoError::None;
 }
 
