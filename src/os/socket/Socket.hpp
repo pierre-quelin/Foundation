@@ -86,7 +86,7 @@ protected:
 
     std::atomic<Handle> _handle{Invalid};
     std::unique_ptr<util::logger::Logger> _wireLog;
-    tools::design::resilience::ResilienceMonitor _resilience;
+    mutable tools::design::resilience::ResilienceMonitor _resilience;
 };
 
 } // namespace socket

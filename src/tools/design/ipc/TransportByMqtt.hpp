@@ -75,7 +75,7 @@ private:
                    const std::string& payload,
                    bool retained);
     void onConnected();
-    static void onConnectionLost();
+    void onConnectionLost();
 
     MqttTransportOptions _options;
     mutable std::mutex _mutex;

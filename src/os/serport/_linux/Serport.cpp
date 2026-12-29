@@ -83,6 +83,7 @@ Serport::Serport(const std::string& deviceName,
     (void)Serport::flush();
 
     _bPortReady = true;
+    _resilience.markConnected();
 }
 
 /**
@@ -354,7 +355,13 @@ util::error::IoResult<SerialError> Serport::write(const char* buffer, unsigned i
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
+        _resilience.markDisconnected();
+        (void)_resilience.beginReconnectAttempt();
         return {0U, SerialError::IoFailure};
+    }
+    if (nbBytes > 0)
+    {
+        _resilience.recordActivity();
     }
 
     if (_log != nullptr && nbBytes > 0)
@@ -409,7 +416,13 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
+        _resilience.markDisconnected();
+        (void)_resilience.beginReconnectAttempt();
         return {0U, SerialError::IoFailure};
+    }
+    if (nbBytes > 0)
+    {
+        _resilience.recordActivity();
     }
 
     if (_log != nullptr && nbBytes > 0)
@@ -470,7 +483,13 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
     {
         const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
         _bPortReady = false;
+        _resilience.markDisconnected();
+        (void)_resilience.beginReconnectAttempt();
         return {0U, SerialError::IoFailure};
+    }
+    if (nbBytes > 0)
+    {
+        _resilience.recordActivity();
     }
     if (nbBytes == 0 && size > 0U)
     {
@@ -504,6 +523,7 @@ SerialError Serport::reset()
     }
 
     _bPortReady = true;
+    _resilience.markConnected();
     return SerialError::None;
 }
 

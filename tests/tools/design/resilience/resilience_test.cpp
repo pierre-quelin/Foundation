@@ -10,10 +10,24 @@
  */
 
 #include "tools/design/config/Config.hpp"
+#if !defined(_WIN32)
+#include "os/serport/FactorySerport.hpp"
+#include "os/serport/Serport.h"
+#endif
+#include "tools/design/ipc/TransportByMqtt.hpp"
+#include "os/socket/TcpSocket.hpp"
+#include "os/socket/UdpSocket.hpp"
 #include "tools/design/resilience/Resilience.hpp"
 
 #include <boost/test/unit_test.hpp>
 
+#if !defined(_WIN32)
+#include <fcntl.h>
+#include <stdlib.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
+#include <string_view>
 #include <vector>
 
 namespace
@@ -108,5 +122,121 @@ BOOST_AUTO_TEST_CASE(monitor_tracks_transitions_heartbeats_and_watchdog)
 
     (void)conn;
 }
+
+BOOST_AUTO_TEST_CASE(runtime_transports_update_resilience_monitor)
+{
+    auto udp = os::socket::UdpSocket::open();
+    BOOST_REQUIRE(udp.valid());
+    udp.close();
+    BOOST_CHECK(udp.resilience().state() == ConnectionState::Disconnected);
+
+    char dummy[4]{};
+    BOOST_CHECK_EQUAL(udp.recv(dummy, sizeof(dummy)), -1);
+    BOOST_CHECK(udp.resilience().state() == ConnectionState::Disconnected);
+
+    auto mqttCfg = createLocalFromString(R"({
+      "Mqtt": {
+        "Broker": "tcp://127.0.0.1:1883",
+        "ClientId": "resilience-test",
+        "Resilience": {
+          "ReconnectInitial": "2s",
+          "ReconnectMax": "12s",
+          "IoTimeout": "3s"
+        }
+      }
+    })");
+    tools::design::ApplicationServices app;
+    tools::design::ipc::TransportByMqtt mqtt(app, mqttCfg->root()["Mqtt"]);
+    BOOST_CHECK(mqtt.resilience().config().reconnectInitial == 2_s);
+    BOOST_CHECK(mqtt.resilience().config().reconnectMax == 12_s);
+    BOOST_CHECK(mqtt.resilience().config().ioTimeout == 3_s);
+
+#if !defined(_WIN32)
+    os::serport::Serport missing("/dev/nonexistent_foundation_tty");
+    BOOST_CHECK(!missing.isReady());
+    BOOST_CHECK(missing.resilience().state() == ConnectionState::Disconnected);
+
+    int master = ::posix_openpt(O_RDWR | O_NOCTTY);
+    BOOST_REQUIRE_GE(master, 0);
+    BOOST_REQUIRE_EQUAL(::grantpt(master), 0);
+    BOOST_REQUIRE_EQUAL(::unlockpt(master), 0);
+    const char* slaveName = ::ptsname(master);
+    BOOST_REQUIRE(slaveName != nullptr);
+
+    auto serCfg = createLocalFromString(std::string(R"({
+      "Port": {
+        "DeviceName": ")") + slaveName + R"(",
+        "Resilience": {
+          "ReconnectInitial": "150ms",
+          "MaxRetries": 4
+        }
+      }
+    })");
+    os::serport::FactorySerport port(app, serCfg->root()["Port"]);
+    BOOST_REQUIRE(port.isReady());
+    BOOST_CHECK(port.resilience().state() == ConnectionState::Connected);
+    BOOST_CHECK(port.resilience().config().reconnectInitial == 150_ms);
+    BOOST_CHECK_EQUAL(port.resilience().config().maxRetries, 4U);
+
+    const char tx[] = "OK";
+    const auto wres = port.write(tx, 2U);
+    BOOST_CHECK(wres.ok());
+    BOOST_CHECK_EQUAL(wres.value, 2U);
+
+    ::close(master);
+    const auto failRead = port.read(dummy, sizeof(dummy), 100_ms);
+    if (!failRead.ok() && failRead.error == os::serport::SerialError::IoFailure)
+    {
+        BOOST_CHECK(port.resilience().state() == ConnectionState::Reconnecting);
+        BOOST_CHECK_EQUAL(port.resilience().failedAttempts(), 1U);
+    }
+#endif
+}
+
+#if !defined(_WIN32)
+BOOST_AUTO_TEST_CASE(tcp_loopback_updates_resilience_activity_and_disconnect)
+{
+    struct ExposedTcpSocket final : os::socket::TcpSocket
+    {
+        explicit ExposedTcpSocket(Handle handle) :
+            os::socket::TcpSocket(handle)
+        {
+        }
+    };
+
+    int fds[2]{-1, -1};
+    BOOST_REQUIRE_EQUAL(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds), 0);
+
+    ExposedTcpSocket sock(fds[0]);
+    const int peerFd = fds[1];
+
+    ResilienceConfig cfg;
+    cfg.watchdogTimeout = 100_ms;
+    const Date past     = Date::now() - 1_s;
+    sock.resilience()   = ResilienceMonitor{cfg, past};
+    sock.resilience().markConnected(past);
+    BOOST_REQUIRE(sock.resilience().watchdogExpired());
+
+    BOOST_REQUIRE(sock.sendAll("PING"));
+    BOOST_CHECK(!sock.resilience().watchdogExpired());
+
+    char rxFromSock[4]{};
+    BOOST_CHECK_EQUAL(::recv(peerFd, rxFromSock, sizeof(rxFromSock), 0), 4);
+    BOOST_CHECK(std::string_view(rxFromSock, 4) == "PING");
+
+    sock.resilience().recordActivity(past);
+    BOOST_REQUIRE(sock.resilience().watchdogExpired());
+
+    BOOST_REQUIRE_EQUAL(::send(peerFd, "PONG", 4, 0), 4);
+    char rxBuf[4]{};
+    BOOST_CHECK_EQUAL(sock.recv(rxBuf, sizeof(rxBuf)), 4);
+    BOOST_CHECK(std::string_view(rxBuf, 4) == "PONG");
+    BOOST_CHECK(!sock.resilience().watchdogExpired());
+
+    ::close(peerFd);
+    BOOST_CHECK_EQUAL(sock.recv(rxBuf, sizeof(rxBuf)), 0);
+    BOOST_CHECK(sock.resilience().state() == ConnectionState::Disconnected);
+}
+#endif
 
 BOOST_AUTO_TEST_SUITE_END()
