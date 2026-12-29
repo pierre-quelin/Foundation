@@ -24,6 +24,7 @@
 #if !defined(_WIN32)
 #include <fcntl.h>
 #include <stdlib.h>
+#include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
@@ -238,5 +239,196 @@ BOOST_AUTO_TEST_CASE(tcp_loopback_updates_resilience_activity_and_disconnect)
     BOOST_CHECK(sock.resilience().state() == ConnectionState::Disconnected);
 }
 #endif
+
+
+BOOST_AUTO_TEST_CASE(udp_loopback_updates_resilience_activity_and_disconnect)
+{
+    struct ExposedUdpSocket final : os::socket::UdpSocket
+    {
+        explicit ExposedUdpSocket(os::socket::UdpSocket&& base) noexcept :
+            os::socket::UdpSocket(std::move(base))
+        {
+        }
+        using os::socket::Socket::rawHandle;
+    };
+    ExposedUdpSocket receiver(os::socket::UdpSocket::bind(0));
+    auto sender = os::socket::UdpSocket::open();
+    BOOST_REQUIRE(receiver.valid());
+    BOOST_REQUIRE(sender.valid());
+
+    sockaddr_in addr{};
+#if defined(_WIN32)
+    int addrLen = static_cast<int>(sizeof(addr));
+#else
+    socklen_t addrLen = sizeof(addr);
+#endif
+    BOOST_REQUIRE_EQUAL(
+        ::getsockname(static_cast<decltype(addrLen)>(receiver.rawHandle()),
+                      reinterpret_cast<sockaddr*>(&addr),
+                      &addrLen),
+        0);
+    const std::uint16_t port = ntohs(addr.sin_port);
+    BOOST_REQUIRE_GT(port, 0U);
+
+    ResilienceConfig cfg;
+    cfg.watchdogTimeout = 100_ms;
+    const Date past     = Date::now() - 1_s;
+
+    sender.resilience() = ResilienceMonitor{cfg, past};
+    sender.resilience().markConnected(past);
+    BOOST_REQUIRE(sender.resilience().watchdogExpired());
+
+    BOOST_CHECK_EQUAL(sender.sendTo("PING", "127.0.0.1", port), 4);
+    BOOST_CHECK(!sender.resilience().watchdogExpired());
+
+    receiver.resilience() = ResilienceMonitor{cfg, past};
+    receiver.resilience().markConnected(past);
+    BOOST_REQUIRE(receiver.resilience().watchdogExpired());
+
+    char rxBuf[8]{};
+    char hostOut[32]{};
+    std::uint16_t fromPort = 0;
+    BOOST_CHECK_EQUAL(receiver.recvFrom(rxBuf, sizeof(rxBuf), hostOut, sizeof(hostOut), &fromPort), 4);
+    BOOST_CHECK(std::string_view(rxBuf, 4) == "PING");
+    BOOST_CHECK(std::string_view(hostOut) == "127.0.0.1");
+    BOOST_CHECK_GT(fromPort, 0U);
+    BOOST_CHECK(!receiver.resilience().watchdogExpired());
+
+    sender.close();
+    BOOST_CHECK(sender.resilience().state() == ConnectionState::Disconnected);
+    BOOST_CHECK_EQUAL(sender.sendTo("PING", "127.0.0.1", port), -1);
+    BOOST_CHECK(sender.resilience().state() == ConnectionState::Disconnected);
+
+    receiver.close();
+    BOOST_CHECK_EQUAL(receiver.recvFrom(rxBuf, sizeof(rxBuf)), -1);
+    BOOST_CHECK(receiver.resilience().state() == ConnectionState::Disconnected);
+}
+
+
+BOOST_AUTO_TEST_CASE(edge_cases_clamping_zero_periods_and_failed_mqtt_connect)
+{
+    auto emptyNode = createLocalFromString(R"({ "Plain": {} })");
+    const auto def = loadResilienceConfig(emptyNode->root()["Plain"]);
+    BOOST_CHECK(def.reconnectInitial == 200_ms);
+    BOOST_CHECK(def.reconnectMax == 5_s);
+    BOOST_CHECK_EQUAL(def.maxRetries, 0U);
+
+    auto oddNode = createLocalFromString(R"({
+      "Odd": {
+        "Resilience": {
+          "ReconnectInitial": "500ms",
+          "ReconnectMax": "100ms",
+          "ReconnectBackoff": 0.25,
+          "MaxRetries": -3,
+          "Heartbeat": "0ms",
+          "WatchdogTimeout": "0ms"
+        }
+      }
+    })");
+    const auto odd = loadResilienceConfig(oddNode->root()["Odd"]);
+    BOOST_CHECK(odd.reconnectInitial == 500_ms);
+    BOOST_CHECK(odd.reconnectMax == 500_ms);
+    BOOST_CHECK_CLOSE(odd.reconnectBackoff, 1.0, 1e-6);
+    BOOST_CHECK_EQUAL(odd.maxRetries, 0U);
+
+    ReconnectPolicy unlimited(odd);
+    BOOST_CHECK(unlimited.shouldRetry(1000U));
+    BOOST_CHECK(unlimited.nextDelay(5U) == 500_ms);
+
+    const Date t0 = Date::now();
+    ResilienceMonitor mon(odd, t0);
+    int transitions = 0;
+    auto conn = mon.stateChanged.connect([&](ConnectionState) { ++transitions; });
+    BOOST_CHECK(!mon.heartbeatDue(t0 + 100_s));
+    BOOST_CHECK(!mon.watchdogExpired(t0 + 100_s));
+
+    mon.markConnected(t0);
+    mon.markConnected(t0 + 1_s);
+    BOOST_CHECK_EQUAL(transitions, 1);
+    BOOST_CHECK(!mon.heartbeatDue(t0 + 100_s));
+    BOOST_CHECK(!mon.watchdogExpired(t0 + 100_s));
+
+    BOOST_CHECK(mon.beginReconnectAttempt(t0 + 2_s));
+    BOOST_CHECK_EQUAL(mon.failedAttempts(), 1U);
+    mon.markConnected(t0 + 3_s);
+    BOOST_CHECK_EQUAL(mon.failedAttempts(), 0U);
+    BOOST_CHECK(mon.retryDelay() == 500_ms);
+
+    tools::design::ipc::MqttTransportOptions opts;
+    opts.brokerUri      = "tcp://127.0.0.1:1";
+    opts.clientId       = "resilience-unreachable";
+    opts.connectTimeout = std::chrono::seconds(1);
+    tools::design::ipc::TransportByMqtt unreachable(opts);
+    BOOST_CHECK_THROW(unreachable.connect(), std::exception);
+    BOOST_CHECK(unreachable.resilience().state() == ConnectionState::Disconnected);
+
+    (void)conn;
+}
+
+
+BOOST_AUTO_TEST_CASE(serport_and_socket_stress_recovery_and_error_paths)
+{
+    auto listener = os::socket::TcpSocket::listen(0);
+    BOOST_REQUIRE(listener.valid());
+    listener.shutdownBoth();
+    listener.close();
+    BOOST_CHECK(listener.resilience().state() == ConnectionState::Disconnected);
+    auto invalidAccepted = listener.accept();
+    BOOST_CHECK(!invalidAccepted.valid());
+
+    auto udp = os::socket::UdpSocket::open();
+    BOOST_REQUIRE(udp.valid());
+    udp.resilience().markConnected();
+    BOOST_CHECK_EQUAL(udp.sendTo(nullptr, 4U, "127.0.0.1", 12345U), -1);
+    BOOST_CHECK_EQUAL(udp.recvFrom(nullptr, 4U), -1);
+    BOOST_CHECK(udp.resilience().state() == ConnectionState::Connected);
+    udp.close();
+    BOOST_CHECK(udp.resilience().state() == ConnectionState::Disconnected);
+
+#if !defined(_WIN32)
+    const int master = ::posix_openpt(O_RDWR | O_NOCTTY);
+    BOOST_REQUIRE_GE(master, 0);
+    BOOST_REQUIRE_EQUAL(::grantpt(master), 0);
+    BOOST_REQUIRE_EQUAL(::unlockpt(master), 0);
+    const char* slaveName = ::ptsname(master);
+    BOOST_REQUIRE(slaveName != nullptr);
+
+    os::serport::Serport port(slaveName);
+    BOOST_REQUIRE(port.isReady());
+    BOOST_CHECK(port.resilience().state() == ConnectionState::Connected);
+
+    ResilienceConfig cfg;
+    cfg.watchdogTimeout = 100_ms;
+    const Date past     = Date::now() - 1_s;
+    port.resilience()   = ResilienceMonitor{cfg, past};
+    port.resilience().markConnected(past);
+    BOOST_REQUIRE(port.resilience().watchdogExpired());
+
+    char rx[16]{};
+    const auto timeoutRes = port.read(rx, sizeof(rx), 100_ms);
+    BOOST_CHECK(!timeoutRes.ok());
+    BOOST_CHECK(timeoutRes.error == os::serport::SerialError::Timeout);
+    BOOST_CHECK(port.isReady());
+    BOOST_CHECK(port.resilience().state() == ConnectionState::Connected);
+    BOOST_CHECK(port.resilience().watchdogExpired());
+
+    BOOST_REQUIRE_EQUAL(::write(master, "SYNC", 4U), 4);
+    const auto dataRes = port.read(rx, 4U, 200_ms);
+    BOOST_CHECK(dataRes.ok());
+    BOOST_CHECK_EQUAL(dataRes.value, 4U);
+    BOOST_CHECK(std::string_view(rx, 4U) == "SYNC");
+    BOOST_CHECK(!port.resilience().watchdogExpired());
+
+    ::close(master);
+    const auto wFail = port.write("AB", 2U);
+    BOOST_CHECK(!wFail.ok());
+    BOOST_CHECK(port.resilience().state() == ConnectionState::Reconnecting);
+    BOOST_CHECK_GE(port.resilience().failedAttempts(), 1U);
+
+    const auto rFail = port.read(rx, sizeof(rx), 100_ms);
+    BOOST_CHECK(!rFail.ok());
+    BOOST_CHECK(port.resilience().state() == ConnectionState::Reconnecting);
+#endif
+}
 
 BOOST_AUTO_TEST_SUITE_END()

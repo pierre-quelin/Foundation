@@ -329,7 +329,12 @@ int UdpSocket::sendTo(std::string_view data, const char* host, std::uint16_t por
 
 int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std::uint16_t port) const
 {
-    if (!valid() || data == nullptr)
+    if (!valid())
+    {
+        _resilience.markDisconnected();
+        return -1;
+    }
+    if (data == nullptr)
     {
         return -1;
     }
@@ -347,7 +352,12 @@ int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std:
 #endif
     if (sent < 0)
     {
+        _resilience.markDisconnected();
         return -1;
+    }
+    if (sent > 0)
+    {
+        _resilience.recordActivity();
     }
     if (_wireLog != nullptr && sent > 0)
     {
@@ -358,7 +368,12 @@ int UdpSocket::sendTo(const char* data, std::size_t size, const char* host, std:
 
 int UdpSocket::recvFrom(void* buffer, std::size_t size, char* hostOut, std::size_t hostOutSize, std::uint16_t* portOut) const
 {
-    if (!valid() || buffer == nullptr)
+    if (!valid())
+    {
+        _resilience.markDisconnected();
+        return -1;
+    }
+    if (buffer == nullptr)
     {
         return -1;
     }
@@ -375,7 +390,12 @@ int UdpSocket::recvFrom(void* buffer, std::size_t size, char* hostOut, std::size
 #endif
     if (received < 0)
     {
+        _resilience.markDisconnected();
         return -1;
+    }
+    if (received > 0)
+    {
+        _resilience.recordActivity();
     }
 
     if (hostOut != nullptr && hostOutSize > 0)

@@ -404,6 +404,8 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
             if (err != SerialError::None)
             {
                 _bPortReady = false;
+                _resilience.markDisconnected();
+                (void)_resilience.beginReconnectAttempt();
                 return {0U, err};
             }
         }
@@ -471,6 +473,8 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
             if (err != SerialError::None)
             {
                 _bPortReady = false;
+                _resilience.markDisconnected();
+                (void)_resilience.beginReconnectAttempt();
                 return {0U, err};
             }
         }

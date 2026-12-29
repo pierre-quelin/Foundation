@@ -61,6 +61,10 @@ FactorySerport::FactorySerport(ApplicationServices& app, const Node& node) :
 {
     resilience() = tools::design::resilience::ResilienceMonitor{
         tools::design::resilience::loadResilienceConfig(node)};
+    if (isReady())
+    {
+        resilience().markConnected();
+    }
     ModemCtrl modem{};
     if (node.contains("Modem"))
     {
