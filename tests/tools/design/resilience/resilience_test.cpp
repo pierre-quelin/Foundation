@@ -133,7 +133,8 @@ BOOST_AUTO_TEST_CASE(monitor_tracks_transitions_heartbeats_and_watchdog)
 
 BOOST_AUTO_TEST_CASE(runtime_transports_update_resilience_monitor)
 {
-    os::socket::ensureInitialized();
+    const os::socket::Runtime socketRuntime;
+    BOOST_REQUIRE(socketRuntime.isInitialized());
     auto udp = os::socket::UdpSocket::open();
     BOOST_REQUIRE(udp.valid());
     udp.close();
@@ -250,7 +251,8 @@ BOOST_AUTO_TEST_CASE(tcp_loopback_updates_resilience_activity_and_disconnect)
 
 BOOST_AUTO_TEST_CASE(udp_loopback_updates_resilience_activity_and_disconnect)
 {
-    os::socket::ensureInitialized();
+    const os::socket::Runtime socketRuntime;
+    BOOST_REQUIRE(socketRuntime.isInitialized());
     struct ExposedUdpSocket final : os::socket::UdpSocket
     {
         explicit ExposedUdpSocket(os::socket::UdpSocket&& base) noexcept :
@@ -378,7 +380,8 @@ BOOST_AUTO_TEST_CASE(edge_cases_clamping_zero_periods_and_failed_mqtt_connect)
 
 BOOST_AUTO_TEST_CASE(serport_and_socket_stress_recovery_and_error_paths)
 {
-    os::socket::ensureInitialized();
+    const os::socket::Runtime socketRuntime;
+    BOOST_REQUIRE(socketRuntime.isInitialized());
     auto listener = os::socket::TcpSocket::listen(0);
     BOOST_REQUIRE(listener.valid());
     listener.shutdownBoth();
