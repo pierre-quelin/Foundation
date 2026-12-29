@@ -1,3 +1,5 @@
 set_inc_path(io/led)
 add_inc(VirtualLed.hpp)
+add_inc(VirtualRGBWLed.hpp)
 add_src(VirtualLed.cpp)
+add_src(VirtualRGBWLed.cpp)

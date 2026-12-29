@@ -127,6 +127,8 @@ TransportByMqtt::TransportByMqtt(MqttTransportOptions options) : _options(std::m
 
 TransportByMqtt::TransportByMqtt(ApplicationServices& app, const config::Node& node) : TransportByMqtt(optionsFromNode(node))
 {
+    _resilience = tools::design::resilience::ResilienceMonitor{
+        tools::design::resilience::loadResilienceConfig(node)};
     (void)app;
 }
 

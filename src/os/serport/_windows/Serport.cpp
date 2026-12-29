@@ -7,6 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  */
 
+#include "os/serport/FactorySerport.hpp"
 #include "os/serport/Serport.h"
 
 #include "tools/design/config/Node.hpp"

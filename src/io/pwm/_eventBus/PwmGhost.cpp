@@ -28,7 +28,7 @@ namespace io::pwm
 namespace
 {
 
-tools::design::ipc::IEventBus& requireEventBus(tools::design::ApplicationServices& app)
+tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationServices& app)
 {
     if (!app.eventBus)
         throw std::logic_error("Pwm: eventBus not wired");

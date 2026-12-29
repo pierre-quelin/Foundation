@@ -20,6 +20,7 @@
 #include "io/led/RGBWLedBridge.hpp"
 #include "io/led/RGBWLedGhost.hpp"
 #include "io/led/VirtualLed.hpp"
+#include "io/led/VirtualRGBWLed.hpp"
 #include "io/pwm/PwmBridge.hpp"
 #include "io/pwm/PwmGhost.hpp"
 #include "io/pwm/VirtualPWM.hpp"

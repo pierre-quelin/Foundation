@@ -11,6 +11,7 @@
  */
 #pragma once
 
+#include "tools/design/resilience/Resilience.hpp"
 #include "util/logger/Logger.hpp"
 
 #include <atomic>
@@ -57,6 +58,16 @@ public:
 
     void close();
 
+    [[nodiscard]] tools::design::resilience::ResilienceMonitor& resilience() noexcept
+    {
+        return _resilience;
+    }
+
+    [[nodiscard]] const tools::design::resilience::ResilienceMonitor& resilience() const noexcept
+    {
+        return _resilience;
+    }
+
     [[nodiscard]] static int lastError();
 
 protected:
@@ -75,6 +86,7 @@ protected:
 
     std::atomic<Handle> _handle{Invalid};
     std::unique_ptr<util::logger::Logger> _wireLog;
+    tools::design::resilience::ResilienceMonitor _resilience;
 };
 
 } // namespace socket

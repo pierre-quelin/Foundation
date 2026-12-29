@@ -11,8 +11,8 @@
  */
 #pragma once
 
-#include "tools/design/objkit/ObjKit.hpp"
 #include "os/serport/ISerport.h"
+#include "tools/design/resilience/Resilience.hpp"
 
 #include <chrono>
 #include "util/logger/Logger.hpp"
@@ -21,16 +21,6 @@
 #include <mutex>
 #include <string>
 #include <termios.h>
-
-namespace tools::design
-{
-struct ApplicationServices;
-}
-
-namespace tools::design::config
-{
-class Node;
-}
 
 namespace os::serport
 {
@@ -61,6 +51,14 @@ public:
     [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
     [[nodiscard]] ModemStatus getModemStatus() const override;
     [[nodiscard]] bool isReady() const override { return _bPortReady; }
+    [[nodiscard]] tools::design::resilience::ResilienceMonitor& resilience() noexcept
+    {
+        return _resilience;
+    }
+    [[nodiscard]] const tools::design::resilience::ResilienceMonitor& resilience() const noexcept
+    {
+        return _resilience;
+    }
     [[nodiscard]] SerialError reset() override;
 
     explicit Serport(const std::string& deviceName,
@@ -84,17 +82,8 @@ private:
 
     struct termios _tio;    ///< Current port settings
     struct termios _oldTio; ///< Previous port settings
+    tools::design::resilience::ResilienceMonitor _resilience;
 };
 
-class FactorySerport final : public tools::design::objkit::ObjKit, public Serport
-{
-public:
-    FactorySerport(tools::design::ApplicationServices& app,
-                   const tools::design::config::Node& node);
-
-private:
-    [[nodiscard]] std::unique_ptr<util::logger::Logger> acquireLogger(
-        tools::design::ApplicationServices& app);
-};
 
 } // namespace os::serport

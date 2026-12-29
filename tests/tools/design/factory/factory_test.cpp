@@ -18,6 +18,7 @@
 #include "tools/design/factory/Registry.hpp"
 #include "tools/design/factory/Tree.hpp"
 #include "os/env/Env.hpp"
+#include "os/serport/FactorySerport.hpp"
 #include "os/serport/Serport.h"
 #include "util/logger/Logger.hpp"
 
