@@ -14,7 +14,7 @@
 namespace io::out
 {
 
-VirtualOut::VirtualOut(tools::design::ApplicationServices& app,
+VirtualOut::VirtualOut(const tools::design::ApplicationServices& app,
                        tools::design::config::Node node) :
     ObjKit(app, std::move(node)),
     _value(config().value_or("InitialValue", 0U))

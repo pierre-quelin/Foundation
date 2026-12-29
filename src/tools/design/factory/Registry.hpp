@@ -83,7 +83,7 @@ template <typename T>
     return owned;
 }
 
-using Creator = std::function<CreatedObject(ApplicationServices&, config::Node&)>;
+using Creator = std::function<CreatedObject(const ApplicationServices&, config::Node&)>;
 
 /**
  * @brief Singleton registry of factory creators keyed by InstanceOf name.

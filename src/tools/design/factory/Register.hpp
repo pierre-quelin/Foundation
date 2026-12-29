@@ -41,7 +41,7 @@ public:
 
         Registry::instance().add(
             _name,
-            [](ApplicationServices& app, config::Node& node) -> CreatedObject
+            [](const ApplicationServices& app, config::Node& node) -> CreatedObject
             {
                 auto typed              = std::shared_ptr<T>(new T(app, node));
                 IObject* const asObject = static_cast<IObject*>(typed.get());
@@ -70,7 +70,7 @@ const Registrar<T>& registrarFor(std::string_view name)
 } // namespace tools::design::factory
 
 /**
- * @param Type   Concrete class — **public** constructor: `(ApplicationServices&, config::Node)` only.
+ * @param Type   Concrete class — **public** constructor: `(const ApplicationServices&, config::Node)` only.
  *               Implementation constructors (injection, USB id, …) stay **private** in the `.cpp` header.
  *               Must derive from @c tools::design::factory::IObject.
  * @param Name   InstanceOf string in JSON (e.g. "os::serport::FactorySerport").

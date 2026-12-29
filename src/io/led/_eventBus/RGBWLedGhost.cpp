@@ -36,7 +36,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
 
 } // namespace
 
-RGBWLedGhost::RGBWLedGhost(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+RGBWLedGhost::RGBWLedGhost(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),
     _topics(_bus.topicScheme(), tools::design::config::instancePath(n.path()), "rgbwled")
 {

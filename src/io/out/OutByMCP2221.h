@@ -36,7 +36,7 @@ class OutByMCP2221 final : public tools::design::factory::IObject, public IOut
 {
 public:
     ~OutByMCP2221() override;
-    OutByMCP2221(tools::design::ApplicationServices& app,
+    OutByMCP2221(const tools::design::ApplicationServices& app,
                  const tools::design::config::Node& node);
     OutByMCP2221(const OutByMCP2221&)            = delete;
     OutByMCP2221& operator=(const OutByMCP2221&) = delete;

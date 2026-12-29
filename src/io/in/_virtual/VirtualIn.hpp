@@ -22,7 +22,7 @@ namespace io::in
 class VirtualIn final : public tools::design::objkit::ObjKit, public IIn
 {
 public:
-    VirtualIn(tools::design::ApplicationServices& app,
+    VirtualIn(const tools::design::ApplicationServices& app,
               tools::design::config::Node node);
     ~VirtualIn() override = default;
 

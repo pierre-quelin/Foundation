@@ -57,7 +57,7 @@ namespace tools::design::factory
 
 /** @brief Fill @p out with `createShared<T>(app, parent, name)` for each `Item` in @p listKey. */
 template <typename T, typename Map>
-void createSharedFromItemList(ApplicationServices& app,
+void createSharedFromItemList(const ApplicationServices& app,
                               const config::Node& parent,
                               std::string_view listKey,
                               Map& out)
@@ -74,7 +74,7 @@ void createSharedFromItemList(ApplicationServices& app,
 
 /** @brief Fill @p out with `obtain<T>(app, parent, name)` for each `Item` in @p listKey. */
 template <typename T, typename Map>
-void obtainFromItemList(ApplicationServices& app,
+void obtainFromItemList(const ApplicationServices& app,
                         const config::Node& parent,
                         std::string_view listKey,
                         Map& out,
@@ -92,7 +92,7 @@ void obtainFromItemList(ApplicationServices& app,
 
 /** @brief Fill @p out with `create<T>(app, parent, name)` for each `Item` in @p listKey. */
 template <typename T, typename Map>
-void createUniqueFromItemList(ApplicationServices& app,
+void createUniqueFromItemList(const ApplicationServices& app,
                               const config::Node& parent,
                               std::string_view listKey,
                               Map& out)

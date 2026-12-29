@@ -31,7 +31,7 @@ class EsploraLightSensor : public tools::design::factory::IObject, public io::ad
 {
 public:
     ~EsploraLightSensor() override = default;
-    EsploraLightSensor(tools::design::ApplicationServices& app,
+    EsploraLightSensor(const tools::design::ApplicationServices& app,
                        tools::design::config::Node node);
     EsploraLightSensor(const EsploraLightSensor&)            = delete;
     EsploraLightSensor& operator=(const EsploraLightSensor&) = delete;

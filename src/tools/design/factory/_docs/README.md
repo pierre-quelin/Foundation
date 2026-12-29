@@ -3,18 +3,18 @@
 # Factory (`tools::design::factory`)
 
 Configuration-driven instantiation: `InstanceOf` in the JSON → constructor
-`(ApplicationServices&, config::Node)`.
+`(const ApplicationServices&, config::Node)`.
 
 **Foundation objectives:** simplify, standardize, make more reliable — **no type-specific or board-specific handling**
 when a generic mechanism is sufficient.
 
-**Conventions:** `ApplicationServices& app` first; the configuration node is named `node`.
+**Conventions:** `const ApplicationServices& app` first; the configuration node is named `node`.
 
 **Rules:**
 
 | Rule | Detail |
 |------|--------|
-| Single factory | `FOUNDATION_FACTORY_REGISTER` → `(ApplicationServices&, config::Node)` only |
+| Single factory | `FOUNDATION_FACTORY_REGISTER` → `(const ApplicationServices&, config::Node)` only |
 | `IObject` | Every registered concrete derives from `factory::IObject` (directly or via `ObjKit`); `create` / `createShared` / `InstanceRegistry` re-type via `dynamic_cast` from that root |
 | Local registry | `Objects { … }` is always **last** in the composite — instantiable definitions |
 | Creation | `"Child": "first"` → `createShared<T>` (owner) / `obtain<T>` (consumer) |

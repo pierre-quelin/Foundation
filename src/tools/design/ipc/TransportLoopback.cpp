@@ -158,7 +158,7 @@ void TransportLoopback::unsubscribe(SubscriptionId id)
     _subs.erase(id);
 }
 
-TransportLoopback::TransportLoopback(ApplicationServices& app, config::Node node)
+TransportLoopback::TransportLoopback(const ApplicationServices& app, config::Node node)
 {
     (void)app;
     (void)node;

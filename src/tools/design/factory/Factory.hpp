@@ -31,7 +31,7 @@ namespace tools::design::factory
     return node["InstanceOf"].value<std::string>();
 }
 
-[[nodiscard]] inline CreatedObject createUntyped(ApplicationServices& app,
+[[nodiscard]] inline CreatedObject createUntyped(const ApplicationServices& app,
                                                  config::Node node,
                                                  std::string_view name)
 {
@@ -39,7 +39,7 @@ namespace tools::design::factory
     return creator(app, node);
 }
 
-[[nodiscard]] inline CreatedObject createFromNode(ApplicationServices& app, const config::Node& node)
+[[nodiscard]] inline CreatedObject createFromNode(const ApplicationServices& app, const config::Node& node)
 {
     config::PlatformResolvedNode resolved(node, app.platformName);
     config::Node effective = resolved.get();
@@ -48,13 +48,13 @@ namespace tools::design::factory
 }
 
 template <typename T>
-[[nodiscard]] OwnedPtr<T> create(ApplicationServices& app, config::Node node)
+[[nodiscard]] OwnedPtr<T> create(const ApplicationServices& app, config::Node node)
 {
     return adoptAs<T>(createFromNode(app, std::move(node)));
 }
 
 template <typename T>
-[[nodiscard]] OwnedPtr<T> createAs(ApplicationServices& app,
+[[nodiscard]] OwnedPtr<T> createAs(const ApplicationServices& app,
                                    config::Node node,
                                    std::string_view name)
 {

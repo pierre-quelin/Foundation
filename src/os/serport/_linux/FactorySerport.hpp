@@ -38,12 +38,12 @@ namespace os::serport
 class FactorySerport final : public tools::design::objkit::ObjKit, public Serport
 {
 public:
-    FactorySerport(tools::design::ApplicationServices& app,
+    FactorySerport(const tools::design::ApplicationServices& app,
                    const tools::design::config::Node& node);
 
 private:
     [[nodiscard]] std::unique_ptr<util::logger::Logger> acquireLogger(
-        tools::design::ApplicationServices& app);
+        const tools::design::ApplicationServices& app);
 };
 
 } // namespace os::serport

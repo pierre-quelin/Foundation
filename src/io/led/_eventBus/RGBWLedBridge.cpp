@@ -34,7 +34,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
     return *app.eventBus;
 }
 
-std::shared_ptr<IRGBWLed> requireBridgedInstance(tools::design::ApplicationServices& app,
+std::shared_ptr<IRGBWLed> requireBridgedInstance(const tools::design::ApplicationServices& app,
                                   const tools::design::config::Node& node)
 {
     if (!app.instances)
@@ -47,10 +47,10 @@ std::shared_ptr<IRGBWLed> requireBridgedInstance(tools::design::ApplicationServi
 
 } // namespace
 
-RGBWLedBridge::RGBWLedBridge(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+RGBWLedBridge::RGBWLedBridge(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     RGBWLedBridge(a, n, requireBridgedInstance(a, n)) {}
 
-RGBWLedBridge::RGBWLedBridge(tools::design::ApplicationServices& a,
+RGBWLedBridge::RGBWLedBridge(const tools::design::ApplicationServices& a,
                              const tools::design::config::Node& n,
                              std::shared_ptr<IRGBWLed> inst) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),

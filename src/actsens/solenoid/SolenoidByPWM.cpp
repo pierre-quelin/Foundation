@@ -26,7 +26,7 @@ using namespace tools::design::factory;
 using namespace util::chrono::literals;
 using namespace util::logger;
 
-SolenoidByPWM::SolenoidByPWM(ApplicationServices& app, Node node) : ObjKit(app, node), _powerReductionTimeout(config().value_or("PowerReductionDelay", 2_s),
+SolenoidByPWM::SolenoidByPWM(const ApplicationServices& app, Node node) : ObjKit(app, node), _powerReductionTimeout(config().value_or("PowerReductionDelay", 2_s),
                                                                                                               false,
                                                                                                               "SolenoidByPWMPowerReduction"),
                                                                     _holdDutyPercent(static_cast<float>(config().value_or("HoldDutyPercent", 50.0)))

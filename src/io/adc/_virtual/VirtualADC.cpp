@@ -14,7 +14,7 @@
 namespace io::adc
 {
 
-VirtualADC::VirtualADC(tools::design::ApplicationServices& app,
+VirtualADC::VirtualADC(const tools::design::ApplicationServices& app,
                        tools::design::config::Node node) :
     ObjKit(app, std::move(node)),
     _value(config().value_or("InitialValue", 0.0))

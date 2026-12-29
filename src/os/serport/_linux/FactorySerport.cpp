@@ -45,7 +45,7 @@ LinePairMode parseLinePairMode(const std::string& s)
 } // namespace
 
 std::unique_ptr<util::logger::Logger> FactorySerport::acquireLogger(
-    ApplicationServices& app)
+    const ApplicationServices& app)
 {
     if (app.logs == nullptr)
     {
@@ -55,7 +55,7 @@ std::unique_ptr<util::logger::Logger> FactorySerport::acquireLogger(
     return std::make_unique<util::logger::Logger>(logger());
 }
 
-FactorySerport::FactorySerport(ApplicationServices& app, const Node& node) :
+FactorySerport::FactorySerport(const ApplicationServices& app, const Node& node) :
     tools::design::objkit::ObjKit(app, node),
     Serport(node.at("DeviceName").value<std::string>(), acquireLogger(app))
 {

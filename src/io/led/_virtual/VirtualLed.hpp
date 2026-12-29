@@ -22,7 +22,7 @@ namespace io::led
 class VirtualLed final : public tools::design::objkit::ObjKit, public ILed
 {
 public:
-    VirtualLed(tools::design::ApplicationServices& app,
+    VirtualLed(const tools::design::ApplicationServices& app,
                tools::design::config::Node node);
     ~VirtualLed() override = default;
 

@@ -36,7 +36,7 @@ namespace tools::design::test
 class KitComponent : public ObjKit
 {
 public:
-    KitComponent(ApplicationServices& app, const Node& node) : ObjKit(app, node)
+    KitComponent(const ApplicationServices& app, const Node& node) : ObjKit(app, node)
     {
         needLogger();
         needScheduler();

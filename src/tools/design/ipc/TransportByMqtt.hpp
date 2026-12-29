@@ -35,7 +35,7 @@ class TransportByMqtt final : public tools::design::factory::IObject, public ITr
 {
 public:
     explicit TransportByMqtt(MqttTransportOptions options);
-    TransportByMqtt(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    TransportByMqtt(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~TransportByMqtt() override;
 
     TransportByMqtt(const TransportByMqtt&)            = delete;

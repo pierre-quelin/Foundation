@@ -41,7 +41,7 @@ namespace sample::statemachine::test
 class MockIn : public factory::IObject, public io::in::IIn
 {
 public:
-    MockIn(ApplicationServices& app, const Node& node)
+    MockIn(const ApplicationServices& app, const Node& node)
     {
         (void)app;
         (void)node;
@@ -67,7 +67,7 @@ private:
 class MockOut : public factory::IObject, public io::out::IOut
 {
 public:
-    MockOut(ApplicationServices& app, const Node& node)
+    MockOut(const ApplicationServices& app, const Node& node)
     {
         (void)app;
         (void)node;

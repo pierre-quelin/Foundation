@@ -30,8 +30,8 @@ class RGBWLedBridge : public tools::design::factory::IObject,
                       public tools::design::factory::ILaunchable
 {
 public:
-    RGBWLedBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
-    RGBWLedBridge(tools::design::ApplicationServices& app,
+    RGBWLedBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    RGBWLedBridge(const tools::design::ApplicationServices& app,
                   const tools::design::config::Node& node,
                   std::shared_ptr<IRGBWLed> instance);
     ~RGBWLedBridge() override;

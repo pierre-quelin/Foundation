@@ -27,7 +27,7 @@
 namespace tools::design::factory
 {
 
-inline void ensureInstances(ApplicationServices& app)
+inline void ensureInstances(const ApplicationServices& app)
 {
     if (app.instances == nullptr)
     {
@@ -52,7 +52,7 @@ inline void ensureInstances(ApplicationServices& app)
     return key;
 }
 
-inline void maybeAttachBridge(ApplicationServices& app, const config::Node& node)
+inline void maybeAttachBridge(const ApplicationServices& app, const config::Node& node)
 {
     config::PlatformResolvedNode resolved(node, app.platformName);
     config::Node effective       = resolved.get();
@@ -88,7 +88,7 @@ inline void maybeAttachBridge(ApplicationServices& app, const config::Node& node
  * Throws if an instance is already registered at that path.
  */
 template <typename T>
-[[nodiscard]] std::shared_ptr<T> createShared(ApplicationServices& app, const config::Node& node)
+[[nodiscard]] std::shared_ptr<T> createShared(const ApplicationServices& app, const config::Node& node)
 {
     ensureInstances(app);
     const std::string key = config::instancePath(node.path());
@@ -104,7 +104,7 @@ template <typename T>
 }
 
 template <typename T>
-[[nodiscard]] std::shared_ptr<T> createShared(ApplicationServices& app,
+[[nodiscard]] std::shared_ptr<T> createShared(const ApplicationServices& app,
                                               const config::Node& node,
                                               std::string_view name)
 {
@@ -119,7 +119,7 @@ template <typename T>
  * @p props are the fields the constructor reads (Address, I2CMaster, …); they are not persisted.
  */
 template <typename T>
-[[nodiscard]] std::shared_ptr<T> createSharedNamed(ApplicationServices& app,
+[[nodiscard]] std::shared_ptr<T> createSharedNamed(const ApplicationServices& app,
                                                    const config::Node& parent,
                                                    std::string_view name,
                                                    util::json::Json props = {})
@@ -161,7 +161,7 @@ template <typename T>
  * @brief New unique instance from @p name (field key or Objects entry) — not registered.
  */
 template <typename T>
-[[nodiscard]] OwnedPtr<T> create(ApplicationServices& app,
+[[nodiscard]] OwnedPtr<T> create(const ApplicationServices& app,
                                  const config::Node& node,
                                  std::string_view name)
 {
@@ -183,7 +183,7 @@ namespace detail
 }
 
 template <typename T>
-[[nodiscard]] std::shared_ptr<T> obtainFromRegistry(ApplicationServices& app,
+[[nodiscard]] std::shared_ptr<T> obtainFromRegistry(const ApplicationServices& app,
                                                     const config::Node& node,
                                                     std::string_view name)
 {
@@ -235,7 +235,7 @@ template <typename T>
  * If @p createIfMissing is true and a config node resolves, falls back to @c createShared.
  */
 template <typename T>
-[[nodiscard]] std::shared_ptr<T> obtain(ApplicationServices& app,
+[[nodiscard]] std::shared_ptr<T> obtain(const ApplicationServices& app,
                                         const config::Node& node,
                                         std::string_view name,
                                         const bool createIfMissing = false)

@@ -48,7 +48,7 @@ using EventBusPtr         = std::shared_ptr<ipc::IEventBus>;
 /**
  * @brief Services installed at boot and passed to factory::create.
  *
- * Factory constructors: `(ApplicationServices&, config::Node)`.
+ * Factory constructors: `(const ApplicationServices&, config::Node)`.
  *
  * Boot: set `logs`, `timer`, `timeManager`, `config`, then `install(app)` — also
  * registers config via `config::install` internally.
@@ -68,9 +68,9 @@ struct ApplicationServices
     // Declared before instances so destruction order stops Bridges (in instances)
     // while EventBus / scheduler are still alive.
     EventBusPtr eventBus;
-    SchedulerServicePtr schedulerService;
+    mutable SchedulerServicePtr schedulerService;
     DatabasePtr db;
-    InstanceRegistryPtr instances;
+    mutable InstanceRegistryPtr instances;
 
     /**
      * @brief Active deployment platform (from main.ini @c platformName).
@@ -111,7 +111,7 @@ struct ApplicationServices
      * @brief Shared/exclusive EventScheduler pool.
      * Creates a default @c SchedulerService on first use if unset.
      */
-    [[nodiscard]] scheduler::SchedulerService& schedulerServiceRef();
+    [[nodiscard]] scheduler::SchedulerService& schedulerServiceRef() const;
 
     [[nodiscard]] config::Node root() const;
 

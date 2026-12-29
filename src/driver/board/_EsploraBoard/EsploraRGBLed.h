@@ -38,7 +38,7 @@ public:
     using RgbSink = std::function<void(std::uint8_t red, std::uint8_t green, std::uint8_t blue)>;
 
     ~EsploraRGBLed() override = default;
-    EsploraRGBLed(tools::design::ApplicationServices& app,
+    EsploraRGBLed(const tools::design::ApplicationServices& app,
                   tools::design::config::Node node);
     EsploraRGBLed(const EsploraRGBLed&)            = delete;
     EsploraRGBLed& operator=(const EsploraRGBLed&) = delete;

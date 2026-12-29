@@ -34,7 +34,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
     return *app.eventBus;
 }
 
-std::shared_ptr<IBoard> requireBridgedInstance(tools::design::ApplicationServices& app,
+std::shared_ptr<IBoard> requireBridgedInstance(const tools::design::ApplicationServices& app,
                                 const tools::design::config::Node& node)
 {
     if (!app.instances)
@@ -47,10 +47,10 @@ std::shared_ptr<IBoard> requireBridgedInstance(tools::design::ApplicationService
 
 } // namespace
 
-BoardBridge::BoardBridge(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+BoardBridge::BoardBridge(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     BoardBridge(a, n, requireBridgedInstance(a, n)) {}
 
-BoardBridge::BoardBridge(tools::design::ApplicationServices& a,
+BoardBridge::BoardBridge(const tools::design::ApplicationServices& a,
                          const tools::design::config::Node& n,
                          std::shared_ptr<IBoard> inst) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),

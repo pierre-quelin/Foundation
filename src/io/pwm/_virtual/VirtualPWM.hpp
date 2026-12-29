@@ -22,7 +22,7 @@ namespace io::pwm
 class VirtualPWM final : public tools::design::objkit::ObjKit, public IPWM
 {
 public:
-    VirtualPWM(tools::design::ApplicationServices& app,
+    VirtualPWM(const tools::design::ApplicationServices& app,
                tools::design::config::Node node);
     ~VirtualPWM() override = default;
 

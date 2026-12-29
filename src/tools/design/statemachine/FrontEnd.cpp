@@ -14,7 +14,7 @@
 namespace tools::design::statemachine
 {
 
-FrontEnd::FrontEnd(ApplicationServices& app, scheduler::EventScheduler& evt) : _app(app), _evt(evt)
+FrontEnd::FrontEnd(const ApplicationServices& app, scheduler::EventScheduler& evt) : _app(app), _evt(evt)
 {
 }
 

@@ -43,7 +43,7 @@ namespace os::serport::test
 class FakeSerport : public factory::IObject, public ISerport
 {
 public:
-    FakeSerport(ApplicationServices& /*app*/, Node /*node*/) {}
+    FakeSerport(const ApplicationServices& /*app*/, Node /*node*/) {}
 
     [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size) override
     {

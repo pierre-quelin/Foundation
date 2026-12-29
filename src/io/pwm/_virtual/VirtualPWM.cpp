@@ -16,7 +16,7 @@
 namespace io::pwm
 {
 
-VirtualPWM::VirtualPWM(tools::design::ApplicationServices& app,
+VirtualPWM::VirtualPWM(const tools::design::ApplicationServices& app,
                        tools::design::config::Node node) :
     ObjKit(app, std::move(node))
 {

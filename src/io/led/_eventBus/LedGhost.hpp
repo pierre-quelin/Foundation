@@ -37,7 +37,7 @@ class LedGhost : public tools::design::factory::IObject,
                  public tools::design::factory::ILaunchable
 {
 public:
-    LedGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    LedGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~LedGhost() override;
     LedGhost(const LedGhost&)            = delete;
     LedGhost& operator=(const LedGhost&) = delete;

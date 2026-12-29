@@ -31,8 +31,8 @@ class BoardBridge : public tools::design::factory::IObject,
                     public tools::design::factory::ILaunchable
 {
 public:
-    BoardBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
-    BoardBridge(tools::design::ApplicationServices& app,
+    BoardBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    BoardBridge(const tools::design::ApplicationServices& app,
                 const tools::design::config::Node& node,
                 std::shared_ptr<IBoard> instance);
     ~BoardBridge() override;

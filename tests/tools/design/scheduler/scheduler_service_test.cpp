@@ -39,7 +39,7 @@ namespace
 class SharedKit : public ObjKit
 {
 public:
-    SharedKit(ApplicationServices& app, Node node) : ObjKit(app, std::move(node))
+    SharedKit(const ApplicationServices& app, Node node) : ObjKit(app, std::move(node))
     {
         needScheduler();
     }
@@ -57,7 +57,7 @@ public:
 class ExclusiveKit : public ObjKit
 {
 public:
-    ExclusiveKit(ApplicationServices& app, Node node) : ObjKit(app, std::move(node))
+    ExclusiveKit(const ApplicationServices& app, Node node) : ObjKit(app, std::move(node))
     {
         needScheduler(ThreadPriority::Normal, SchedulerShare::Exclusive);
     }

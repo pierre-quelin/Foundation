@@ -148,7 +148,7 @@ os::timer::ITimer& ApplicationServices::timerService() const
     return *timer;
 }
 
-scheduler::SchedulerService& ApplicationServices::schedulerServiceRef()
+scheduler::SchedulerService& ApplicationServices::schedulerServiceRef() const
 {
     if (schedulerService == nullptr)
     {

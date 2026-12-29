@@ -37,7 +37,7 @@ class AdcGhost : public tools::design::factory::IObject,
                  public tools::design::factory::ILaunchable
 {
 public:
-    AdcGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    AdcGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~AdcGhost() override;
     AdcGhost(const AdcGhost&)            = delete;
     AdcGhost& operator=(const AdcGhost&) = delete;

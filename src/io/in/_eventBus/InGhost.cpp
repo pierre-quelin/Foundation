@@ -29,7 +29,7 @@ namespace
 
 using util::chrono::literals::operator""_ms;
 
-[[nodiscard]] tools::design::ipc::IEventBus& requireEventBus(tools::design::ApplicationServices& app)
+[[nodiscard]] tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationServices& app)
 {
     if (app.eventBus == nullptr)
     {
@@ -40,7 +40,7 @@ using util::chrono::literals::operator""_ms;
 
 } // namespace
 
-InGhost::InGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node) :
+InGhost::InGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node) :
     _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), tools::design::config::instancePath(node.path()))
 {
 }

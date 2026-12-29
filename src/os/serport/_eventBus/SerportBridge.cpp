@@ -30,7 +30,7 @@ namespace
 
 using util::chrono::literals::operator""_ms;
 
-[[nodiscard]] tools::design::ipc::IEventBus& requireEventBus(tools::design::ApplicationServices& app)
+[[nodiscard]] tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationServices& app)
 {
     if (app.eventBus == nullptr)
     {
@@ -44,7 +44,7 @@ using util::chrono::literals::operator""_ms;
     return tools::design::config::instancePath(node.path());
 }
 
-[[nodiscard]] std::shared_ptr<ISerport> requireBridgedInstance(tools::design::ApplicationServices& app,
+[[nodiscard]] std::shared_ptr<ISerport> requireBridgedInstance(const tools::design::ApplicationServices& app,
                                                                const tools::design::config::Node& node)
 {
     if (app.instances == nullptr)
@@ -63,11 +63,11 @@ using util::chrono::literals::operator""_ms;
 
 } // namespace
 
-SerportBridge::SerportBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node) : SerportBridge(app, node, requireBridgedInstance(app, node))
+SerportBridge::SerportBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node) : SerportBridge(app, node, requireBridgedInstance(app, node))
 {
 }
 
-SerportBridge::SerportBridge(tools::design::ApplicationServices& app,
+SerportBridge::SerportBridge(const tools::design::ApplicationServices& app,
                              const tools::design::config::Node& node,
                              std::shared_ptr<ISerport> instance) : _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), bridgeObjectName(node)), _ownedInstance(std::move(instance)), _instance(*_ownedInstance)
 {

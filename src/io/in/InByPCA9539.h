@@ -37,7 +37,7 @@ class InByPCA9539 : public tools::design::factory::IObject, public IIn
 {
 public:
     ~InByPCA9539() override = default;
-    InByPCA9539(tools::design::ApplicationServices& app,
+    InByPCA9539(const tools::design::ApplicationServices& app,
                 const tools::design::config::Node& node);
     InByPCA9539(const InByPCA9539&)            = delete;
     InByPCA9539& operator=(const InByPCA9539&) = delete;

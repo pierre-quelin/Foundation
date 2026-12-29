@@ -51,7 +51,7 @@ class MockI2CMaster final : public I2CMaster, public IObject
 {
 public:
     MockI2CMaster() = default;
-    MockI2CMaster(ApplicationServices&, const Node&) {}
+    MockI2CMaster(const ApplicationServices&, const Node&) {}
 
     [[nodiscard]] I2cError init() override { return failNext ? (failNext = false, I2cError::IoFailure) : I2cError::None; }
     [[nodiscard]] I2cError setSpeed(Speed) override { return failNext ? (failNext = false, I2cError::IoFailure) : I2cError::None; }

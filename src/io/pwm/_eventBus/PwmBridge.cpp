@@ -35,7 +35,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
     return *app.eventBus;
 }
 
-std::shared_ptr<IPWM> requireBridgedInstance(tools::design::ApplicationServices& app,
+std::shared_ptr<IPWM> requireBridgedInstance(const tools::design::ApplicationServices& app,
                               const tools::design::config::Node& node)
 {
     if (!app.instances)
@@ -48,10 +48,10 @@ std::shared_ptr<IPWM> requireBridgedInstance(tools::design::ApplicationServices&
 
 } // namespace
 
-PwmBridge::PwmBridge(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+PwmBridge::PwmBridge(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     PwmBridge(a, n, requireBridgedInstance(a, n)) {}
 
-PwmBridge::PwmBridge(tools::design::ApplicationServices& a,
+PwmBridge::PwmBridge(const tools::design::ApplicationServices& a,
                      const tools::design::config::Node& n,
                      std::shared_ptr<IPWM> inst) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),

@@ -16,7 +16,7 @@ services de l'application et son nœud de configuration au constructeur de base 
 class MyComponent : public tools::design::objkit::ObjKit
 {
 public:
-    MyComponent(tools::design::ApplicationServices& app,
+    MyComponent(const tools::design::ApplicationServices& app,
                 tools::design::config::Node node)
         : ObjKit(app, node)
     {

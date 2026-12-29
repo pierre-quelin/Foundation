@@ -31,8 +31,8 @@ class OutBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
-    OutBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
-    OutBridge(tools::design::ApplicationServices& app,
+    OutBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    OutBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<IOut> instance);
 

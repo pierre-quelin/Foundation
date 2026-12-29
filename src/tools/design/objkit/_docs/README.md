@@ -16,7 +16,7 @@ services and its configuration node to the base constructor:
 class MyComponent : public tools::design::objkit::ObjKit
 {
 public:
-    MyComponent(tools::design::ApplicationServices& app,
+    MyComponent(const tools::design::ApplicationServices& app,
                 tools::design::config::Node node)
         : ObjKit(app, node)
     {
