@@ -48,10 +48,10 @@ public:
     [[nodiscard]] io::IoError init() override;
 
     [[nodiscard]] State state() const override;
-    [[nodiscard]] io::IoError state(const State& state) override;
+    [[nodiscard]] io::IoError state(const State& newState) override;
 
     [[nodiscard]] BlinkCtrl blinkCtrl() const override;
-    [[nodiscard]] io::IoError blinkCtrl(const BlinkCtrl& blinkCtrl) override;
+    [[nodiscard]] io::IoError blinkCtrl(const BlinkCtrl& newBlinkCtrl) override;
 
     [[nodiscard]] Color brightness() const override;
     [[nodiscard]] io::IoError brightness(const Color& color) override;

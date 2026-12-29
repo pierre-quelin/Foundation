@@ -41,7 +41,7 @@ public:
 
         Registry::instance().add(
             _name,
-            [](const ApplicationServices& app, config::Node& node) -> CreatedObject
+            [](const ApplicationServices& app, const config::Node& node) -> CreatedObject
             {
                 auto typed              = std::shared_ptr<T>(new T(app, node));
                 IObject* const asObject = static_cast<IObject*>(typed.get());

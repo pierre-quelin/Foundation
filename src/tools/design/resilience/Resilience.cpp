@@ -60,7 +60,7 @@ ResilienceConfig loadResilienceConfig(const tools::design::config::Node& node)
     return cfg;
 }
 
-ReconnectPolicy::ReconnectPolicy(ResilienceConfig config) :
+ReconnectPolicy::ReconnectPolicy(const ResilienceConfig& config) :
     _config(config)
 {
     _config.reconnectInitial = clampNonNegative(_config.reconnectInitial);
@@ -97,7 +97,7 @@ util::chrono::Delay ReconnectPolicy::nextDelay(std::uint32_t failedAttempts) con
     return util::chrono::Delay{std::chrono::nanoseconds{static_cast<std::int64_t>(std::llround(scaled))}};
 }
 
-ResilienceMonitor::ResilienceMonitor(ResilienceConfig config, util::chrono::Date now) :
+ResilienceMonitor::ResilienceMonitor(const ResilienceConfig& config, util::chrono::Date now) :
     _config(config),
     _policy(config),
     _lastActivity(now),
@@ -143,12 +143,12 @@ void ResilienceMonitor::markConnected(util::chrono::Date now)
     transitionTo(ConnectionState::Connected);
 }
 
-void ResilienceMonitor::markDisconnected(util::chrono::Date /*now*/)
+void ResilienceMonitor::markDisconnected([[maybe_unused]] util::chrono::Date now)
 {
     transitionTo(ConnectionState::Disconnected);
 }
 
-bool ResilienceMonitor::beginReconnectAttempt(util::chrono::Date /*now*/)
+bool ResilienceMonitor::beginReconnectAttempt([[maybe_unused]] util::chrono::Date now)
 {
     if (!_policy.shouldRetry(_failedAttempts))
     {
