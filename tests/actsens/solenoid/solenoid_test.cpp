@@ -43,7 +43,7 @@ namespace
 class FakePwm final : public factory::IObject, public IPWM
 {
 public:
-    FakePwm(tools::design::ApplicationServices& /*app*/, tools::design::config::Node /*node*/) {}
+    FakePwm(const tools::design::ApplicationServices& /*app*/, tools::design::config::Node /*node*/) {}
 
     [[nodiscard]] io::IoError init() override { return io::IoError::None; }
 

@@ -9,7 +9,7 @@
  * @file IDatabase.hpp
  * @brief Database access interface (engine-independent).
  *
- * Factory constructors (when registered): `(ApplicationServices&, config::Node)`.
+ * Factory constructors (when registered): `(const ApplicationServices&, config::Node)`.
  *
  * Config JSON (convention):
  * @code

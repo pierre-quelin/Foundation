@@ -34,7 +34,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
     return *app.eventBus;
 }
 
-std::shared_ptr<ILed> requireBridgedInstance(tools::design::ApplicationServices& app,
+std::shared_ptr<ILed> requireBridgedInstance(const tools::design::ApplicationServices& app,
                               const tools::design::config::Node& node)
 {
     if (!app.instances)
@@ -47,10 +47,10 @@ std::shared_ptr<ILed> requireBridgedInstance(tools::design::ApplicationServices&
 
 } // namespace
 
-LedBridge::LedBridge(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+LedBridge::LedBridge(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     LedBridge(a, n, requireBridgedInstance(a, n)) {}
 
-LedBridge::LedBridge(tools::design::ApplicationServices& a,
+LedBridge::LedBridge(const tools::design::ApplicationServices& a,
                      const tools::design::config::Node& n,
                      std::shared_ptr<ILed> inst) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),

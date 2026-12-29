@@ -70,7 +70,7 @@ public:
 
     tools::design::signal::Signal<void(State::Id)> state;
 
-    MyDevice(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    MyDevice(const tools::design::ApplicationServices& app, tools::design::config::Node node);
 
     ~MyDevice() override;
 

@@ -26,7 +26,7 @@ namespace tools::design::db
 class SqliteDatabase final : public tools::design::factory::IObject, public IDatabase
 {
 public:
-    SqliteDatabase(tools::design::ApplicationServices& app, tools::design::config::Node node);
+    SqliteDatabase(const tools::design::ApplicationServices& app, tools::design::config::Node node);
     ~SqliteDatabase() override;
 
     SqliteDatabase(const SqliteDatabase&)            = delete;

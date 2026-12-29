@@ -22,7 +22,7 @@ namespace io::led
 class VirtualRGBWLed final : public tools::design::objkit::ObjKit, public IRGBWLed
 {
 public:
-    VirtualRGBWLed(tools::design::ApplicationServices& app,
+    VirtualRGBWLed(const tools::design::ApplicationServices& app,
                    tools::design::config::Node node);
     ~VirtualRGBWLed() override = default;
 

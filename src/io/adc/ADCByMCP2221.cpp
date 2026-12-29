@@ -33,7 +33,7 @@ ADCByMCP2221::ADCByMCP2221(const std::shared_ptr<MCP2221> device,
                                    { (void)refreshValues(adcDatas); });
 }
 
-ADCByMCP2221::ADCByMCP2221(ApplicationServices& app, const Node& node) :
+ADCByMCP2221::ADCByMCP2221(const ApplicationServices& app, const Node& node) :
     ADCByMCP2221(obtain<MCP2221>(app, node, "MCP2221"), node.at("GPPin").as<MCP2221::GPPin>())
 {
 }

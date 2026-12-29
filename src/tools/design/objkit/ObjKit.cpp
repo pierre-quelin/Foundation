@@ -40,7 +40,7 @@ void requireMinPending(const scheduler::EventScheduler& evt, std::size_t minMaxP
 
 } // namespace
 
-ObjKit::ObjKit(ApplicationServices& app, config::Node node) : _app(app), _config(std::move(node))
+ObjKit::ObjKit(const ApplicationServices& app, config::Node node) : _app(app), _config(std::move(node))
 {
 }
 

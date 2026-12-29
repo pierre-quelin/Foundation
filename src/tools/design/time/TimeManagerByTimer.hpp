@@ -39,7 +39,7 @@ class TimeManagerByTimer : public TimeManagerBase<util::chrono::Date>,
 {
 public:
     explicit TimeManagerByTimer(os::timer::ITimer& timer, std::size_t maxArmed = 256);
-    TimeManagerByTimer(ApplicationServices& app, config::Node node);
+    TimeManagerByTimer(const ApplicationServices& app, config::Node node);
 
     ~TimeManagerByTimer() override;
 

@@ -40,7 +40,7 @@ namespace tools::design::objkit
 class ObjKit : public factory::IObject
 {
 public:
-    ObjKit(ApplicationServices& app, config::Node node);
+    ObjKit(const ApplicationServices& app, config::Node node);
     ~ObjKit() override;
 
     ObjKit(const ObjKit&)            = delete;
@@ -48,7 +48,7 @@ public:
     ObjKit(ObjKit&&)                 = delete;
     ObjKit& operator=(ObjKit&&)      = delete;
 
-    [[nodiscard]] ApplicationServices& services() const noexcept { return _app; }
+    [[nodiscard]] const ApplicationServices& services() const noexcept { return _app; }
 
     [[nodiscard]] const config::Node& config() const noexcept { return _config; }
 
@@ -170,7 +170,7 @@ public:
     }
 
 protected:
-    ApplicationServices& _app;
+    const ApplicationServices& _app;
     config::Node _config;
 
 private:

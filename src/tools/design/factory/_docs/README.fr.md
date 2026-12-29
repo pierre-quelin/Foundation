@@ -3,18 +3,18 @@
 # Fabrique (`tools::design::factory`)
 
 Instanciation pilotée par la configuration : `InstanceOf` dans le JSON → constructeur
-`(ApplicationServices&, config::Node)`.
+`(const ApplicationServices&, config::Node)`.
 
 **Objectifs de Foundation :** simplifier, normaliser, fiabiliser — **sans gestion spécifique à un type ou à une carte**
 lorsqu'un mécanisme générique suffit.
 
-**Conventions :** `ApplicationServices& app` en premier ; le nœud de configuration est nommé `node`.
+**Conventions :** `const ApplicationServices& app` en premier ; le nœud de configuration est nommé `node`.
 
 **Règles :**
 
 | Règle | Détail |
 |------|--------|
-| Fabrique unique | `FOUNDATION_FACTORY_REGISTER` → `(ApplicationServices&, config::Node)` uniquement |
+| Fabrique unique | `FOUNDATION_FACTORY_REGISTER` → `(const ApplicationServices&, config::Node)` uniquement |
 | `IObject` | Chaque classe concrète enregistrée dérive de `factory::IObject` (directement ou via `ObjKit`) ; `create` / `createShared` / `InstanceRegistry` effectuent le recast via `dynamic_cast` depuis cette racine |
 | Registre local | `Objects { … }` est toujours **en dernier** dans le composite — définitions instanciables |
 | Création | `"Child": "first"` → `createShared<T>` (propriétaire) / `obtain<T>` (consommateur) |

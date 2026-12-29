@@ -24,7 +24,7 @@ namespace io::board
 class VirtualBoard final : public tools::design::objkit::ObjKit, public IBoard
 {
 public:
-    VirtualBoard(tools::design::ApplicationServices& app,
+    VirtualBoard(const tools::design::ApplicationServices& app,
                  tools::design::config::Node node);
     ~VirtualBoard() override = default;
 

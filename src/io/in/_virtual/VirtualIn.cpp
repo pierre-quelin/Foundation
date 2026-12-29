@@ -14,7 +14,7 @@
 namespace io::in
 {
 
-VirtualIn::VirtualIn(tools::design::ApplicationServices& app,
+VirtualIn::VirtualIn(const tools::design::ApplicationServices& app,
                      tools::design::config::Node node) :
     ObjKit(app, std::move(node)),
     _value(config().value_or("InitialValue", 0U))

@@ -37,7 +37,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
 
 } // namespace
 
-PwmGhost::PwmGhost(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+PwmGhost::PwmGhost(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),
     _topics(_bus.topicScheme(), tools::design::config::instancePath(n.path()), "pwm")
 {

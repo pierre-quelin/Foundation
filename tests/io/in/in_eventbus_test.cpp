@@ -39,7 +39,7 @@ namespace io::in::test
 class FakeIn : public factory::IObject, public IIn
 {
 public:
-    FakeIn(ApplicationServices& /*app*/, Node /*node*/) {}
+    FakeIn(const ApplicationServices& /*app*/, Node /*node*/) {}
 
     [[nodiscard]] io::IoError init() override
     {

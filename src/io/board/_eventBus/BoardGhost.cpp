@@ -36,7 +36,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
 
 } // namespace
 
-BoardGhost::BoardGhost(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+BoardGhost::BoardGhost(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),
     _topics(_bus.topicScheme(), tools::design::config::instancePath(n.path()), "board")
 {

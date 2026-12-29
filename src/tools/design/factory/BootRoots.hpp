@@ -40,7 +40,7 @@ struct GlobalRoot
 /**
  * @brief Instantiate @p node, register it, and return type-erased ownership.
  */
-[[nodiscard]] inline GlobalRoot createSharedErased(ApplicationServices& app, const config::Node& node)
+[[nodiscard]] inline GlobalRoot createSharedErased(const ApplicationServices& app, const config::Node& node)
 {
     ensureInstances(app);
     const std::string key = config::instancePath(node.path());
@@ -66,7 +66,7 @@ struct GlobalRoot
  *
  * @throws std::runtime_error if @c GlobalObjects is missing/empty or an Item cannot be built.
  */
-[[nodiscard]] inline std::vector<GlobalRoot> createGlobalObjects(ApplicationServices& app)
+[[nodiscard]] inline std::vector<GlobalRoot> createGlobalObjects(const ApplicationServices& app)
 {
     const config::Node root = app.root();
     if (!root.contains("GlobalObjects"))
@@ -125,7 +125,7 @@ inline void launchGlobalObjects(std::vector<GlobalRoot>& roots)
  *
  * @throws std::runtime_error if @c GlobalObjects is missing or size mismatches @p roots.
  */
-inline void destroyGlobalObjects(ApplicationServices& app, std::vector<GlobalRoot>& roots)
+inline void destroyGlobalObjects(const ApplicationServices& app, std::vector<GlobalRoot>& roots)
 {
     ensureInstances(app);
     const config::Node root = app.root();

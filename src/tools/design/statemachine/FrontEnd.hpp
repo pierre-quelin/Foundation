@@ -30,7 +30,7 @@ namespace tools::design::statemachine
 class FrontEnd
 {
 public:
-    FrontEnd(tools::design::ApplicationServices& app, scheduler::EventScheduler& evt);
+    FrontEnd(const tools::design::ApplicationServices& app, scheduler::EventScheduler& evt);
 
     [[nodiscard]] time::ITimeManager& timeManager() const;
 
@@ -53,7 +53,7 @@ public:
     void cancelTimeout(time::TimeRequest& request) const;
 
 private:
-    tools::design::ApplicationServices& _app;
+    const tools::design::ApplicationServices& _app;
     scheduler::EventScheduler& _evt;
 };
 

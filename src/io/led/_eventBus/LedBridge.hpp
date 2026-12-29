@@ -30,8 +30,8 @@ class LedBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
-    LedBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
-    LedBridge(tools::design::ApplicationServices& app,
+    LedBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    LedBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<ILed> instance);
     ~LedBridge() override;

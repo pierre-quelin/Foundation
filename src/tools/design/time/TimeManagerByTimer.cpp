@@ -29,7 +29,7 @@ TimeManagerByTimer::TimeManagerByTimer(os::timer::ITimer& timer, std::size_t max
     startWorker("TimeManagerByTimer");
 }
 
-TimeManagerByTimer::TimeManagerByTimer(ApplicationServices& app, config::Node node) :
+TimeManagerByTimer::TimeManagerByTimer(const ApplicationServices& app, config::Node node) :
     TimeManagerByTimer(
         ([&app]() -> os::timer::ITimer&
          {

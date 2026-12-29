@@ -25,7 +25,7 @@ namespace io::out
 namespace
 {
 
-[[nodiscard]] tools::design::ipc::IEventBus& requireEventBus(tools::design::ApplicationServices& app)
+[[nodiscard]] tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationServices& app)
 {
     if (app.eventBus == nullptr)
     {
@@ -39,7 +39,7 @@ namespace
     return tools::design::config::instancePath(node.path());
 }
 
-[[nodiscard]] std::shared_ptr<IOut> requireBridgedInstance(tools::design::ApplicationServices& app,
+[[nodiscard]] std::shared_ptr<IOut> requireBridgedInstance(const tools::design::ApplicationServices& app,
                                                            const tools::design::config::Node& node)
 {
     if (app.instances == nullptr)
@@ -58,12 +58,12 @@ namespace
 
 } // namespace
 
-OutBridge::OutBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node) :
+OutBridge::OutBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node) :
     OutBridge(app, node, requireBridgedInstance(app, node))
 {
 }
 
-OutBridge::OutBridge(tools::design::ApplicationServices& app,
+OutBridge::OutBridge(const tools::design::ApplicationServices& app,
                      const tools::design::config::Node& node,
                      std::shared_ptr<IOut> instance) :
     _bus(requireEventBus(app)), _transport(_bus.transport()), _topics(_bus.topicScheme(), bridgeObjectName(node)), _ownedInstance(std::move(instance)), _instance(*_ownedInstance)

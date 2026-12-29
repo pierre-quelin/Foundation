@@ -104,7 +104,7 @@ constexpr const char* KindPub = "pub";
     return out;
 }
 
-[[nodiscard]] std::string resolveEventBusPlatformName(ApplicationServices& app, config::Node node)
+[[nodiscard]] std::string resolveEventBusPlatformName(const ApplicationServices& app, config::Node node)
 {
     if (node.contains("PlatformName"))
     {
@@ -117,7 +117,7 @@ constexpr const char* KindPub = "pub";
     throw IpcException("EventBus: PlatformName missing and ApplicationServices::platformName empty");
 }
 
-[[nodiscard]] std::shared_ptr<ITransport> makeTransport(ApplicationServices& app,
+[[nodiscard]] std::shared_ptr<ITransport> makeTransport(const ApplicationServices& app,
                                                         const config::Node& node,
                                                         const std::string& platformName)
 {
@@ -201,7 +201,7 @@ EventBus::EventBus(ITransport& transport,
     }
 }
 
-EventBus::EventBus(ApplicationServices& app, const config::Node& node) : _ownedTransport(makeTransport(app, node, resolveEventBusPlatformName(app, node))), _transport(*_ownedTransport), _topics(TopicScheme{node.value_or("AppName", std::string{"app"})}), _platform(resolveEventBusPlatformName(app, node)), _scheduler(app.schedulerServiceRef().acquireShared())
+EventBus::EventBus(const ApplicationServices& app, const config::Node& node) : _ownedTransport(makeTransport(app, node, resolveEventBusPlatformName(app, node))), _transport(*_ownedTransport), _topics(TopicScheme{node.value_or("AppName", std::string{"app"})}), _platform(resolveEventBusPlatformName(app, node)), _scheduler(app.schedulerServiceRef().acquireShared())
 {
     if (_ownedTransport == nullptr)
     {

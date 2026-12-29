@@ -55,7 +55,7 @@ class EventScheduler : public tools::design::factory::IObject, public os::thread
 {
 public:
     explicit EventScheduler(std::size_t maxPending = 256, const std::string& name = "EventScheduler");
-    EventScheduler(tools::design::ApplicationServices& app,
+    EventScheduler(const tools::design::ApplicationServices& app,
                    const tools::design::config::Node& node);
     ~EventScheduler() override;
 

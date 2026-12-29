@@ -22,7 +22,7 @@ namespace io::adc
 class VirtualADC final : public tools::design::objkit::ObjKit, public IADC
 {
 public:
-    VirtualADC(tools::design::ApplicationServices& app,
+    VirtualADC(const tools::design::ApplicationServices& app,
                tools::design::config::Node node);
     ~VirtualADC() override = default;
 

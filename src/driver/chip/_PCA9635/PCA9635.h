@@ -43,7 +43,7 @@ class PCA9635 final : public tools::design::factory::IObject, public protocol::i
 {
 public:
     ~PCA9635() override = default;
-    PCA9635(tools::design::ApplicationServices& app,
+    PCA9635(const tools::design::ApplicationServices& app,
             tools::design::config::Node node);
     PCA9635(const PCA9635&)            = delete;
     PCA9635& operator=(const PCA9635&) = delete;

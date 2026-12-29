@@ -37,7 +37,7 @@ class BoardGhost : public tools::design::factory::IObject,
                    public tools::design::factory::ILaunchable
 {
 public:
-    BoardGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    BoardGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~BoardGhost() override;
     BoardGhost(const BoardGhost&)            = delete;
     BoardGhost& operator=(const BoardGhost&) = delete;

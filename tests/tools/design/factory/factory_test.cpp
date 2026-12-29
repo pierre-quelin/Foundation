@@ -49,7 +49,7 @@ public:
 class HelloObject : public factory::IObject, public IHello
 {
 public:
-    HelloObject(ApplicationServices& app, config::Node node) : _param(node["Param"].value<int>())
+    HelloObject(const ApplicationServices& app, config::Node node) : _param(node["Param"].value<int>())
     {
         (void)app;
     }
@@ -64,7 +64,7 @@ private:
 class HelloMock : public factory::IObject, public IHello
 {
 public:
-    HelloMock(ApplicationServices& app, config::Node node) : _value(node.contains("Default") ? node["Default"].value<unsigned>() : 0u)
+    HelloMock(const ApplicationServices& app, config::Node node) : _value(node.contains("Default") ? node["Default"].value<unsigned>() : 0u)
     {
         (void)app;
     }
@@ -81,7 +81,7 @@ private:
 class HelloParent : public factory::IObject, public IHello
 {
 public:
-    HelloParent(ApplicationServices& app, config::Node node)
+    HelloParent(const ApplicationServices& app, config::Node node)
     {
         createUniqueFromItemList<HelloObject>(app, node, "Children", _children);
         for (const auto& [name, child] : _children)
@@ -114,7 +114,7 @@ inline std::vector<std::string>& destroyProbeOrder()
 class DestroyProbe : public factory::IObject
 {
 public:
-    DestroyProbe(ApplicationServices& app, const config::Node& node) : _name(config::instanceName(node.path()))
+    DestroyProbe(const ApplicationServices& app, const config::Node& node) : _name(config::instanceName(node.path()))
     {
         (void)app;
     }
@@ -128,7 +128,7 @@ private:
 class LaunchProbe : public factory::IObject, public factory::ILaunchable
 {
 public:
-    LaunchProbe(ApplicationServices& app, const config::Node& node)
+    LaunchProbe(const ApplicationServices& app, const config::Node& node)
     {
         (void)app;
         (void)node;

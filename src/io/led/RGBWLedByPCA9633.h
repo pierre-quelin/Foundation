@@ -36,7 +36,7 @@ class RGBWLedByPCA9633 final : public tools::design::factory::IObject, public IR
 {
 public:
     ~RGBWLedByPCA9633() override;
-    RGBWLedByPCA9633(tools::design::ApplicationServices& app,
+    RGBWLedByPCA9633(const tools::design::ApplicationServices& app,
                      const tools::design::config::Node& node);
     RGBWLedByPCA9633(const RGBWLedByPCA9633&)            = delete;
     RGBWLedByPCA9633& operator=(const RGBWLedByPCA9633&) = delete;

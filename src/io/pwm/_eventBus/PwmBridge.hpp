@@ -30,8 +30,8 @@ class PwmBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
-    PwmBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
-    PwmBridge(tools::design::ApplicationServices& app,
+    PwmBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    PwmBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<IPWM> instance);
     ~PwmBridge() override;

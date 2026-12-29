@@ -45,7 +45,7 @@ enum class SchedulerShare
 class SchedulerService
 {
 public:
-    explicit SchedulerService(ApplicationServices& app, config::Node poolConfig = {});
+    explicit SchedulerService(const ApplicationServices& app, config::Node poolConfig = {});
     ~SchedulerService();
 
     SchedulerService(const SchedulerService&)            = delete;
@@ -70,7 +70,7 @@ private:
     void ensurePool();
     void pruneExclusiveLocked();
 
-    ApplicationServices& _app;
+    const ApplicationServices& _app;
     config::Node _poolConfig;
     std::size_t _sharedCount{1};
     std::size_t _maxPending{256};

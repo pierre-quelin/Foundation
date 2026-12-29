@@ -28,7 +28,7 @@ namespace
 
 } // namespace
 
-EsploraRGBLed::EsploraRGBLed(tools::design::ApplicationServices& /*app*/,
+EsploraRGBLed::EsploraRGBLed(const tools::design::ApplicationServices& /*app*/,
                              tools::design::config::Node /*node*/)
 {
 }

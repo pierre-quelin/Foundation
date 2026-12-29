@@ -19,7 +19,7 @@
 namespace io::led
 {
 
-VirtualRGBWLed::VirtualRGBWLed(tools::design::ApplicationServices& app,
+VirtualRGBWLed::VirtualRGBWLed(const tools::design::ApplicationServices& app,
                                tools::design::config::Node node) :
     ObjKit(app, std::move(node))
 {

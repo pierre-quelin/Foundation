@@ -34,7 +34,7 @@ tools::design::ipc::IEventBus& requireEventBus(const tools::design::ApplicationS
     return *app.eventBus;
 }
 
-std::shared_ptr<IADC> requireBridgedInstance(tools::design::ApplicationServices& app,
+std::shared_ptr<IADC> requireBridgedInstance(const tools::design::ApplicationServices& app,
                               const tools::design::config::Node& node)
 {
     if (!app.instances)
@@ -47,10 +47,10 @@ std::shared_ptr<IADC> requireBridgedInstance(tools::design::ApplicationServices&
 
 } // namespace
 
-AdcBridge::AdcBridge(tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
+AdcBridge::AdcBridge(const tools::design::ApplicationServices& a, const tools::design::config::Node& n) :
     AdcBridge(a, n, requireBridgedInstance(a, n)) {}
 
-AdcBridge::AdcBridge(tools::design::ApplicationServices& a,
+AdcBridge::AdcBridge(const tools::design::ApplicationServices& a,
                      const tools::design::config::Node& n,
                      std::shared_ptr<IADC> inst) :
     _bus(requireEventBus(a)), _transport(_bus.transport()),

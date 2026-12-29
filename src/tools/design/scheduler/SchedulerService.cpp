@@ -73,7 +73,7 @@ namespace
 
 } // namespace
 
-SchedulerService::SchedulerService(ApplicationServices& app, config::Node poolConfig) : _app(app), _poolConfig(std::move(poolConfig)), _sharedCount(defaultSharedCount())
+SchedulerService::SchedulerService(const ApplicationServices& app, config::Node poolConfig) : _app(app), _poolConfig(std::move(poolConfig)), _sharedCount(defaultSharedCount())
 {
     (void)_app;
     if (_poolConfig.isNull())

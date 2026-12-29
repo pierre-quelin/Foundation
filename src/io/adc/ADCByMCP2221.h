@@ -35,7 +35,7 @@ class ADCByMCP2221 : public tools::design::factory::IObject, public IADC
 {
 public:
     ~ADCByMCP2221() override = default;
-    ADCByMCP2221(tools::design::ApplicationServices& app,
+    ADCByMCP2221(const tools::design::ApplicationServices& app,
                  const tools::design::config::Node& node);
     ADCByMCP2221(const ADCByMCP2221&)            = delete;
     ADCByMCP2221& operator=(const ADCByMCP2221&) = delete;

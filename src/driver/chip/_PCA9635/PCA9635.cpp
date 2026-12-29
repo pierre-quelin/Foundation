@@ -49,7 +49,7 @@ PCA9635::PCA9635(const std::shared_ptr<I2CMaster>& master,
 {
 }
 
-PCA9635::PCA9635(ApplicationServices& app, Node node) :
+PCA9635::PCA9635(const ApplicationServices& app, Node node) :
     PCA9635(obtain<I2CMaster>(app, node, "I2CMaster"),
             app.loggerPtr(node),
             node["Address"].as<std::uint8_t>())

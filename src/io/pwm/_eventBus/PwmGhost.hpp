@@ -37,7 +37,7 @@ class PwmGhost : public tools::design::factory::IObject,
                  public tools::design::factory::ILaunchable
 {
 public:
-    PwmGhost(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    PwmGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~PwmGhost() override;
     PwmGhost(const PwmGhost&)            = delete;
     PwmGhost& operator=(const PwmGhost&) = delete;

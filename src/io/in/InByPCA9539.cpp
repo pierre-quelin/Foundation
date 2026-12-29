@@ -49,7 +49,7 @@ InByPCA9539::InByPCA9539(const std::shared_ptr<PCA9539> device,
                                    { (void)refreshValues(state); });
 }
 
-InByPCA9539::InByPCA9539(ApplicationServices& app, const Node& node) :
+InByPCA9539::InByPCA9539(const ApplicationServices& app, const Node& node) :
     InByPCA9539(obtain<PCA9539>(app, node, "PCA9539"), readPins(node))
 {
 }

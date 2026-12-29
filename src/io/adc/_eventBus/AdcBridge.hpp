@@ -31,8 +31,8 @@ class AdcBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
-    AdcBridge(tools::design::ApplicationServices& app, const tools::design::config::Node& node);
-    AdcBridge(tools::design::ApplicationServices& app,
+    AdcBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    AdcBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<IADC> instance);
     ~AdcBridge() override;

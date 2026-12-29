@@ -38,7 +38,7 @@ namespace io::out::test
 class FakeOut : public factory::IObject, public IOut
 {
 public:
-    FakeOut(ApplicationServices& /*app*/, Node /*node*/) {}
+    FakeOut(const ApplicationServices& /*app*/, Node /*node*/) {}
 
     [[nodiscard]] io::IoError init() override
     {

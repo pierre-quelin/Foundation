@@ -40,7 +40,7 @@ namespace
 {
 
 template <typename Interface, typename Concrete>
-[[nodiscard]] shared_ptr<Interface> createFixedIo(ApplicationServices& app,
+[[nodiscard]] shared_ptr<Interface> createFixedIo(const ApplicationServices& app,
                                                   const Node& boardCfg,
                                                   string_view name)
 {
@@ -73,7 +73,7 @@ void launchChild(const shared_ptr<T>& obj)
 
 } // namespace
 
-EsploraBoard::EsploraBoard(ApplicationServices& app, Node node) :
+EsploraBoard::EsploraBoard(const ApplicationServices& app, Node node) :
     ObjKit(app, std::move(node)),
     _state(State::NotReady)
 {

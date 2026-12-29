@@ -22,7 +22,7 @@ namespace io::out
 class VirtualOut final : public tools::design::objkit::ObjKit, public IOut
 {
 public:
-    VirtualOut(tools::design::ApplicationServices& app,
+    VirtualOut(const tools::design::ApplicationServices& app,
                tools::design::config::Node node);
     ~VirtualOut() override = default;
 
