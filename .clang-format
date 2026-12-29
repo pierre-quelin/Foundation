@@ -119,5 +119,5 @@ SpacesInContainerLiterals: true
 TabWidth: 4
 UseTab: Never
 
-# Windows sources (CRLF). On Debian CI, clang-format-19 honors LineEnding.
-LineEnding: CRLF
+# Match .gitattributes (* text=auto eol=lf).
+LineEnding: LF

@@ -28,7 +28,7 @@ namespace tools::design
 namespace
 {
 
-ApplicationServices* g_services = nullptr;
+ApplicationServices* currentServices = nullptr;
 
 [[nodiscard]] util::logger::LogService::LogLevel parseLogLevel(std::string_view name)
 {
@@ -202,30 +202,30 @@ void install(ApplicationServices services)
     {
         config::install(services.config);
     }
-    if (g_services != nullptr)
+    if (currentServices != nullptr)
     {
-        delete g_services;
+        delete currentServices;
     }
-    g_services = new ApplicationServices{std::move(services)};
+    currentServices = new ApplicationServices{std::move(services)};
 }
 
 ApplicationServices& current()
 {
-    if (g_services == nullptr)
+    if (currentServices == nullptr)
     {
         throw std::logic_error("tools::design::current: install() not called");
     }
-    return *g_services;
+    return *currentServices;
 }
 
 void reset()
 {
-    if (g_services != nullptr && g_services->instances != nullptr)
+    if (currentServices != nullptr && currentServices->instances != nullptr)
     {
-        g_services->instances->clear();
+        currentServices->instances->clear();
     }
-    delete g_services;
-    g_services = nullptr;
+    delete currentServices;
+    currentServices = nullptr;
     config::reset();
 }
 

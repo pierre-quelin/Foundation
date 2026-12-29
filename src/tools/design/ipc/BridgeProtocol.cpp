@@ -183,13 +183,13 @@ void NdjsonFramer::reset()
 
 std::string bytesToHex(const std::vector<std::uint8_t>& bytes)
 {
-    static constexpr char kHexDigits[] = "0123456789abcdef";
+    static constexpr char HexDigits[] = "0123456789abcdef";
     std::string out;
     out.reserve(bytes.size() * 2U);
     for (const std::uint8_t b : bytes)
     {
-        out.push_back(kHexDigits[(b >> 4U) & 0x0FU]);
-        out.push_back(kHexDigits[b & 0x0FU]);
+        out.push_back(HexDigits[(b >> 4U) & 0x0FU]);
+        out.push_back(HexDigits[b & 0x0FU]);
     }
     return out;
 }

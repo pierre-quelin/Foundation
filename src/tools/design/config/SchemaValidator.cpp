@@ -112,8 +112,8 @@ bool matchesType(const Json& value, const std::string& expected)
 
 const Json* resolveRef(const Json& rootSchema, const std::string& ref)
 {
-    constexpr const char* prefix = "#/$defs/";
-    if (ref.rfind(prefix, 0) != 0)
+    constexpr const char* Prefix = "#/$defs/";
+    if (ref.rfind(Prefix, 0) != 0)
     {
         return nullptr;
     }
