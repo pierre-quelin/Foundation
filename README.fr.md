@@ -41,6 +41,8 @@ marqués **Documentation** pointent vers une documentation propre au package.
     - [`tools/design/ipc`](src/tools/design/ipc/) — bus d'événements, transports de communication et ponts réseau TLS
     - [`tools/design/objkit`](src/tools/design/objkit/) — services partagés des objets
       - [Documentation](src/tools/design/objkit/_docs/README.fr.md)
+    - [`tools/design/resilience`](src/tools/design/resilience/) — reconnexion exponentielle, délais, heartbeats et watchdog
+      - [Documentation](src/tools/design/resilience/_docs/README.fr.md)
     - [`tools/design/scheduler`](src/tools/design/scheduler/) — ordonnancement et événements différés
     - [`tools/design/signal`](src/tools/design/signal/) — signaux et slots
     - [`tools/design/statemachine`](src/tools/design/statemachine/) — analyseur de machines à états et génération C++
