@@ -26,6 +26,7 @@ public:
     Runtime(const Runtime&)            = delete;
     Runtime& operator=(const Runtime&) = delete;
 
+    /** @brief isInitialized. */
     [[nodiscard]] bool isInitialized() const { return _initialized; }
 
 private:

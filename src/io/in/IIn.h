@@ -18,6 +18,7 @@
 namespace io::in
 {
 
+/** @brief Abstract interface for digital input channels. */
 class IIn
 {
 public:

@@ -20,12 +20,15 @@
 namespace tools::design::statemachine::smd
 {
 
+/** @brief Pilot callback method signature required by an SMD state-machine model. */
 struct RequiredPilotMethod
 {
+    /** @brief name. */
     std::string name;
     bool isGuard{false}; /**< @c true → @c bool @c name(), else @c void @c name() */
 };
 
+/** @brief Checks that a pilot class declaration exposes all methods required by an SMD document. */
 class SmdPilotValidator
 {
 public:

@@ -35,10 +35,12 @@ class Node;
 namespace driver::chip
 {
 
+/** @brief NXP PCA9539 16-bit I2C GPIO expander driver built on @ref protocol::i2c::I2CSlave. */
 class PCA9539 final : public tools::design::factory::IObject, public protocol::i2c::I2CSlave
 {
 public:
     ~PCA9539() override = default;
+    /** @brief PCA9539. */
     PCA9539(const tools::design::ApplicationServices& app,
             const tools::design::config::Node& node);
     PCA9539(const PCA9539&)            = delete;
@@ -54,6 +56,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError busCycleBegin() override;
 
+    /** @brief Pin. */
     enum Pin
     {
         P00 = 0x0001,
@@ -74,6 +77,7 @@ public:
         P17 = 0x8000
     };
 
+    /** @brief Mode. */
     enum class Mode
     {
         OUTPUT = 0b0,
@@ -96,6 +100,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError pinMode(uint16_t pins, Mode mode);
 
+    /** @brief Polarity. */
     enum Polarity
     {
         NORMAL   = 0b0,
@@ -118,6 +123,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError pinPolarity(uint16_t pins, Polarity polarity);
 
+    /** @brief State. */
     enum State
     {
         LOW  = 0x00,

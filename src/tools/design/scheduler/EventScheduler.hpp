@@ -54,7 +54,9 @@ namespace tools::design::scheduler
 class EventScheduler : public tools::design::factory::IObject, public os::thread::Thread
 {
 public:
+    /** @brief EventScheduler. */
     explicit EventScheduler(std::size_t maxPending = 256, const std::string& name = "EventScheduler");
+    /** @brief EventScheduler. */
     EventScheduler(const tools::design::ApplicationServices& app,
                    const tools::design::config::Node& node);
     ~EventScheduler() override;
@@ -67,6 +69,7 @@ public:
     using Thread::start;
 
     template <typename F>
+    /** @brief schedule. */
     void schedule(F&& work)
     {
         enqueue(std::function<void()>(std::forward<F>(work)));
@@ -92,6 +95,7 @@ public:
     /** @brief Stops accepting work and ends the worker loop. */
     void quit();
 
+    /** @brief maxPending. */
     [[nodiscard]] std::size_t maxPending() const noexcept { return _maxPending; }
 
     /** @brief Returns true when called from this scheduler's worker thread. */

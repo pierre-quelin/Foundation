@@ -26,11 +26,14 @@
 namespace io::pwm
 {
 
+/** @brief Exposes a local @ref io::pwm::IPWM instance over the EventBus. */
 class PwmBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief PwmBridge. */
     PwmBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief PwmBridge. */
     PwmBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<IPWM> instance);
@@ -38,7 +41,9 @@ public:
     PwmBridge(const PwmBridge&)            = delete;
     PwmBridge& operator=(const PwmBridge&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

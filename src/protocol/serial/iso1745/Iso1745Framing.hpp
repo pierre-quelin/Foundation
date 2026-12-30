@@ -25,6 +25,7 @@ enum class ControlByte : std::uint8_t
     Etb = 0x17, ///< End of Transmission Block (intermediate multi-block terminator)
 };
 
+/** @brief toByte. */
 [[nodiscard]] constexpr std::uint8_t toByte(const ControlByte c) noexcept
 {
     return static_cast<std::uint8_t>(c);
@@ -37,6 +38,7 @@ enum class ControlByte : std::uint8_t
 class Iso1745Framing
 {
 public:
+    /** @brief encodeFrame. */
     [[nodiscard]] static std::vector<std::uint8_t> encodeFrame(
         const std::vector<std::uint8_t>& payload);
 

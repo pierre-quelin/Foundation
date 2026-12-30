@@ -31,9 +31,11 @@
 namespace tools::design::ipc
 {
 
+/** @brief Publish/subscribe and request/reply bus dispatching callbacks on an EventScheduler. */
 class EventBus final : public tools::design::factory::IObject, public IEventBus
 {
 public:
+    /** @brief EventBus. */
     EventBus(ITransport& transport,
              TopicScheme topics,
              std::string platformName,
@@ -47,10 +49,14 @@ public:
     EventBus(const EventBus&)            = delete;
     EventBus& operator=(const EventBus&) = delete;
 
+    /** @brief start. */
     void start() override;
+    /** @brief stop. */
     void stop() override;
 
+    /** @brief linkState. */
     [[nodiscard]] LinkState linkState() const override;
+    /** @brief peerOnline. */
     [[nodiscard]] bool peerOnline(std::string_view platform) const override;
 
     void synchronize(const std::vector<std::string>& expectedPlatforms,
@@ -61,9 +67,11 @@ public:
                  std::string_view payload,
                  bool retained = false) override;
 
+    /** @brief subscribe. */
     [[nodiscard]] EventBusSubscriptionId subscribe(std::string_view objectPath,
                                                    std::string_view event,
                                                    EventHandler handler) override;
+    /** @brief unsubscribe. */
     void unsubscribe(EventBusSubscriptionId id) override;
 
     void onRequest(std::string_view objectPath,
@@ -75,6 +83,7 @@ public:
                                       std::string_view payload,
                                       util::chrono::Delay timeout) override;
 
+    /** @brief platformName. */
     [[nodiscard]] const std::string& platformName() const noexcept { return _platform; }
 
     [[nodiscard]] ITransport& transport() override { return _transport; }

@@ -31,10 +31,12 @@ class Node;
 namespace io::led
 {
 
+/** @brief @ref io::led::ILed output backed by @ref driver::chip::PCA9539. */
 class LedByPCA9539 : public tools::design::factory::IObject, public ILed
 {
 public:
     ~LedByPCA9539() override;
+    /** @brief LedByPCA9539. */
     LedByPCA9539(const tools::design::ApplicationServices& app,
                  const tools::design::config::Node& node);
     LedByPCA9539(const LedByPCA9539&)            = delete;

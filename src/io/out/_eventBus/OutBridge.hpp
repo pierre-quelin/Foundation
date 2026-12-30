@@ -27,11 +27,14 @@
 namespace io::out
 {
 
+/** @brief Exposes a local @ref io::out::IOut instance over the EventBus. */
 class OutBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief OutBridge. */
     OutBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief OutBridge. */
     OutBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<IOut> instance);
@@ -43,7 +46,9 @@ public:
 
     void launch() override;
 
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

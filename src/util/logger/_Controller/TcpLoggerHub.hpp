@@ -49,9 +49,12 @@ namespace logger
 class TcpLoggerHub final : public spdlog::sinks::base_sink<std::mutex>, public ILoggerCtrl
 {
 public:
+    /** @brief DefaultPort. */
     static constexpr std::uint16_t DefaultPort = 8023;
+    /** @brief DefaultCommandPort. */
     static constexpr std::uint16_t DefaultCommandPort = DefaultPort + 1;
 
+    /** @brief TcpLoggerHub. */
     explicit TcpLoggerHub(std::uint16_t port = DefaultPort);
     ~TcpLoggerHub() override;
 
@@ -63,7 +66,9 @@ public:
 
     /** @brief Trace stream port. The command port is always the next port. */
     [[nodiscard]] std::uint16_t port() const { return _port; }
+    /** @brief commandPort. */
     [[nodiscard]] std::uint16_t commandPort() const { return _commandPort; }
+    /** @brief clientCount. */
     [[nodiscard]] std::size_t clientCount() const;
 
     void start() override;
@@ -71,7 +76,9 @@ public:
     [[nodiscard]] bool isRunning() const override;
 
 protected:
+    /** @brief sink_it_. */
     void sink_it_(const spdlog::details::log_msg& msg) override;
+    /** @brief flush_. */
     void flush_() override;
 
 private:

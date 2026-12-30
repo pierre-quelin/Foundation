@@ -32,22 +32,28 @@
 namespace io::board
 {
 
+/** @brief Remote proxy implementing @ref io::board::IBoard over the EventBus. */
 class BoardGhost : public tools::design::factory::IObject,
                    public IBoard,
                    public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief BoardGhost. */
     BoardGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~BoardGhost() override;
     BoardGhost(const BoardGhost&)            = delete;
     BoardGhost& operator=(const BoardGhost&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
     [[nodiscard]] io::IoError init() override;
+    /** @brief state. */
     State state() override;
 
 protected:
+    /** @brief findItem. */
     [[nodiscard]] std::shared_ptr<tools::design::factory::IObject> findItem(const std::string& name) const override;
 
 private:

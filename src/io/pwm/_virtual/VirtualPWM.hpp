@@ -19,9 +19,11 @@
 namespace io::pwm
 {
 
+/** @brief In-memory @ref io::pwm::IPWM implementation for tests and simulation. */
 class VirtualPWM final : public tools::design::objkit::ObjKit, public IPWM
 {
 public:
+    /** @brief VirtualPWM. */
     VirtualPWM(const tools::design::ApplicationServices& app,
                const tools::design::config::Node& node);
     ~VirtualPWM() override = default;

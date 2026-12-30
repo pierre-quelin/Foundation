@@ -20,6 +20,7 @@
 #include <filesystem>
 #include <utility>
 
+/** @brief Database, prepared statement, transaction, and schema migration abstractions. */
 namespace tools::design::db
 {
 

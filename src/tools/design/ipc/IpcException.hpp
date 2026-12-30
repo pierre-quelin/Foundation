@@ -17,9 +17,11 @@
 namespace tools::design::ipc
 {
 
+/** @brief Exception raised on IPC transport, framing, or bus protocol errors. */
 class IpcException : public std::runtime_error
 {
 public:
+    /** @brief IpcException. */
     explicit IpcException(const std::string& message) : std::runtime_error(message)
     {
     }

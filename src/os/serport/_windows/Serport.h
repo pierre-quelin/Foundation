@@ -39,6 +39,7 @@
 namespace os::serport
 {
 
+/** @brief Win32 overlapped-I/O implementation of @ref os::serport::ISerport. */
 class Serport : public ISerport
 {
 public:
@@ -49,37 +50,57 @@ public:
     Serport& operator=(Serport&&)      = delete;
 
     [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size) override; ///< Does not work on Windows
+    /** @brief read. */
     [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
+    /** @brief write. */
     [[nodiscard]] util::error::IoResult<SerialError> write(const char* buffer, unsigned int size) override;
+    /** @brief getNRead. */
     [[nodiscard]] util::error::Result<std::size_t, SerialError> getNRead() override;
+    /** @brief getNWrite. */
     [[nodiscard]] util::error::Result<std::size_t, SerialError> getNWrite() override;
+    /** @brief flush. */
     [[nodiscard]] SerialError flush() override;
+    /** @brief wflush. */
     [[nodiscard]] SerialError wflush() override;
+    /** @brief rflush. */
     [[nodiscard]] SerialError rflush() override;
+    /** @brief cancel. */
     [[nodiscard]] SerialError cancel() override;
+    /** @brief setParams. */
     [[nodiscard]] SerialError setParams(BitRate bRate, DataBit nData,
                                         Parity parity, StopBit nStop) override;
+    /** @brief setFlowCtrl. */
     [[nodiscard]] SerialError setFlowCtrl(FlowCtrl flowCtrl) override;
+    /** @brief setModemCtrl. */
     [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
+    /** @brief getModemStatus. */
     [[nodiscard]] ModemStatus getModemStatus() const override;
+    /** @brief isReady. */
     [[nodiscard]] bool isReady() const override { return _bPortReady; }
+    /** @brief resilience. */
     [[nodiscard]] tools::design::resilience::ResilienceMonitor& resilience() noexcept
     {
         return _resilience;
     }
+    /** @brief resilience. */
     [[nodiscard]] const tools::design::resilience::ResilienceMonitor& resilience() const noexcept
     {
         return _resilience;
     }
+    /** @brief reset. */
     [[nodiscard]] SerialError reset() override;
 
+    /** @brief Serport. */
     explicit Serport(const std::string& deviceName,
                      std::unique_ptr<util::logger::Logger> logger = nullptr);
 
 protected:
     [[nodiscard]] SerialError openPort(const std::string& portname);
+    /** @brief closePort. */
     void closePort();
+    /** @brief configurePort. */
     [[nodiscard]] SerialError configurePort();
+    /** @brief applyModemCtrlToDcb. */
     void applyModemCtrlToDcb();
     [[nodiscard]] util::error::IoResult<SerialError> internalRead(char* buffer, unsigned int size, unsigned long tout);
     void changePortReady(bool ready);

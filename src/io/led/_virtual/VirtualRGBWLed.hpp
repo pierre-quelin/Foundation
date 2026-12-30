@@ -19,9 +19,11 @@
 namespace io::led
 {
 
+/** @brief In-memory @ref io::led::IRGBWLed implementation for tests and simulation. */
 class VirtualRGBWLed final : public tools::design::objkit::ObjKit, public IRGBWLed
 {
 public:
+    /** @brief VirtualRGBWLed. */
     VirtualRGBWLed(const tools::design::ApplicationServices& app,
                    const tools::design::config::Node& node);
     ~VirtualRGBWLed() override = default;

@@ -35,9 +35,11 @@ class Logger;
 namespace os::serport
 {
 
+/** @brief Factory-registered POSIX serial port combining ObjKit and @ref os::serport::Serport. */
 class FactorySerport final : public tools::design::objkit::ObjKit, public Serport
 {
 public:
+    /** @brief FactorySerport. */
     FactorySerport(const tools::design::ApplicationServices& app,
                    const tools::design::config::Node& node);
 

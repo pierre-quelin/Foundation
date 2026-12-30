@@ -32,14 +32,17 @@ namespace tools::design::time
 {
 
 template <typename TimePoint>
+/** @brief CRTP/template base implementing deadline scheduling for @ref tools::design::time::ITimeManager. */
 class TimeManagerBase : public tools::design::factory::IObject,
                         public ITimeManager,
                         protected os::thread::Thread
 {
 public:
+    /** @brief TimeManagerBase. */
     explicit TimeManagerBase(std::size_t maxArmed = 256) : _maxArmed(maxArmed) {}
     ~TimeManagerBase() override = default;
 
+    /** @brief arm. */
     void arm(TimeRequest& request) override
     {
         ensureStopped(request);
@@ -47,6 +50,7 @@ public:
         armInternal(request, request.delay());
     }
 
+    /** @brief forceArm. */
     void forceArm(TimeRequest& request) override
     {
         ensureHasTarget(request);
@@ -65,6 +69,7 @@ public:
         armInternal(request, request.delay());
     }
 
+    /** @brief cancel. */
     void cancel(TimeRequest& request) override
     {
         std::unique_lock lock(_mutex);
@@ -75,6 +80,7 @@ public:
         invalidateAndWait(lock, request, TimeRequestStatus::Stopped);
     }
 
+    /** @brief suspend. */
     void suspend(TimeRequest& request) override
     {
         const TimePoint nowPoint = now();
@@ -96,6 +102,7 @@ public:
         invalidateAndWait(lock, request, TimeRequestStatus::Suspended);
     }
 
+    /** @brief resume. */
     void resume(TimeRequest& request) override
     {
         if (!request.isSuspended())
@@ -107,6 +114,7 @@ public:
     }
 
 protected:
+    /** @brief defaultTimePoint. */
     [[nodiscard]] static TimePoint defaultTimePoint() noexcept
     {
         if constexpr (std::is_same_v<TimePoint, std::chrono::steady_clock::time_point>)
@@ -119,6 +127,7 @@ protected:
         }
     }
 
+    /** @brief addDelay. */
     [[nodiscard]] static TimePoint addDelay(const TimePoint& tp, util::chrono::Delay delay) noexcept
     {
         if constexpr (std::is_same_v<TimePoint, std::chrono::steady_clock::time_point>)
@@ -131,35 +140,49 @@ protected:
         }
     }
 
+    /** @brief Per-request scheduling metadata (deadline, generation, and armed flag). */
     struct Slot
     {
+        /** @brief deadline. */
         TimePoint deadline{defaultTimePoint()};
+        /** @brief generation. */
         std::uint64_t generation{0};
+        /** @brief armed. */
         bool armed{false};
     };
 
+    /** @brief Priority-queue entry ordering armed timeouts by earliest deadline. */
     struct ArmedEntry
     {
+        /** @brief request. */
         TimeRequest* request{nullptr};
+        /** @brief deadline. */
         TimePoint deadline{defaultTimePoint()};
+        /** @brief generation. */
         std::uint64_t generation{0};
 
+        /** @brief Overloaded operator>. */
         [[nodiscard]] bool operator>(const ArmedEntry& other) const noexcept
         {
             return deadline > other.deadline;
         }
     };
 
+    /** @brief now. */
     [[nodiscard]] virtual TimePoint now() const = 0;
+    /** @brief dueThreshold. */
     [[nodiscard]] virtual TimePoint dueThreshold() const = 0;
+    /** @brief waitForDeadline. */
     virtual void waitForDeadline(std::unique_lock<std::mutex>& lock, const TimePoint& deadline) = 0;
 
+    /** @brief startWorker. */
     void startWorker(const char* name)
     {
         this->setName(name);
         this->start();
     }
 
+    /** @brief stopWorker. */
     void stopWorker()
     {
         {
@@ -186,16 +209,19 @@ protected:
         this->join();
     }
 
+    /** @brief notifyScheduleChanged. */
     void notifyScheduleChanged()
     {
         _cv.notify_all();
     }
 
+    /** @brief isQuitting. */
     [[nodiscard]] bool isQuitting() const noexcept
     {
         return _quit;
     }
 
+    /** @brief _cv. */
     std::condition_variable _cv;
 
 private:

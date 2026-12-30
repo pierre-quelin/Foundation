@@ -20,7 +20,9 @@
 namespace tools::design::ipc
 {
 
+/** @brief TransportHandler. */
 using TransportHandler = std::function<void(const Envelope&)>;
+/** @brief SubscriptionId. */
 using SubscriptionId   = std::uint64_t;
 
 /**
@@ -33,14 +35,20 @@ class ITransport
 public:
     virtual ~ITransport() = default;
 
+    /** @brief connect. */
     virtual void connect()                         = 0;
+    /** @brief disconnect. */
     virtual void disconnect()                      = 0;
+    /** @brief isConnected. */
     [[nodiscard]] virtual bool isConnected() const = 0;
 
+    /** @brief publish. */
     virtual void publish(const Envelope& envelope) = 0;
 
+    /** @brief subscribe. */
     [[nodiscard]] virtual SubscriptionId subscribe(std::string_view filter,
                                                    TransportHandler handler) = 0;
+    /** @brief unsubscribe. */
     virtual void unsubscribe(SubscriptionId id)                              = 0;
 };
 

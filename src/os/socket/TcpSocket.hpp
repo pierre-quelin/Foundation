@@ -33,6 +33,7 @@ public:
     /** @return Accepted client, or invalid socket on failure. */
     [[nodiscard]] TcpSocket accept(std::unique_ptr<util::logger::Logger> wireLogger = nullptr) const;
 
+    /** @brief shutdownBoth. */
     void shutdownBoth();
 
 private:

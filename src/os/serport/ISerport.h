@@ -17,6 +17,7 @@
 #include <chrono>
 #include <cstdint>
 
+/** @brief Platform-independent serial port abstraction, drivers, and EventBus bridge. */
 namespace os::serport
 {
 
@@ -46,24 +47,33 @@ enum class LinePairMode
     FlowControl
 };
 
+/** @brief Requested RTS/CTS and DTR/DSR line modes for @ref os::serport::ISerport. */
 struct ModemCtrl
 {
+    /** @brief rtsCts. */
     LinePairMode rtsCts{LinePairMode::Off};
+    /** @brief dtrDsr. */
     LinePairMode dtrDsr{LinePairMode::Off};
 };
 
 /** @brief Live levels of the four modem lines (true = asserted / active). */
 struct ModemStatus
 {
+    /** @brief rts. */
     bool rts{false};
+    /** @brief cts. */
     bool cts{false};
+    /** @brief dtr. */
     bool dtr{false};
+    /** @brief dsr. */
     bool dsr{false};
 };
 
+/** @brief Platform-independent interface for serial ports and modem control lines. */
 class ISerport
 {
 public:
+    /** @brief BitRate. */
     enum class BitRate
     {
         BITRATE_1200   = 1200,
@@ -77,10 +87,13 @@ public:
     };
 
 protected:
+    /** @brief _bitrate. */
     BitRate _bitrate;
 
 public:
+    /** @brief getBitrate. */
     [[nodiscard]] BitRate getBitrate() const { return _bitrate; }
+    /** @brief Parity. */
     enum class Parity
     {
         PARITY_NONE,
@@ -91,10 +104,13 @@ public:
     };
 
 protected:
+    /** @brief _parity. */
     Parity _parity;
 
 public:
+    /** @brief getParity. */
     [[nodiscard]] Parity getParity() const { return _parity; }
+    /** @brief DataBit. */
     enum class DataBit
     {
         DATABIT_4 = 4,
@@ -105,10 +121,13 @@ public:
     };
 
 protected:
+    /** @brief _databit. */
     DataBit _databit;
 
 public:
+    /** @brief getDataBit. */
     [[nodiscard]] DataBit getDataBit() const { return _databit; }
+    /** @brief StopBit. */
     enum class StopBit
     {
         STOPBIT_1  = 1,
@@ -117,9 +136,11 @@ public:
     };
 
 protected:
+    /** @brief _stopBit. */
     StopBit _stopBit;
 
 public:
+    /** @brief getStopBit. */
     [[nodiscard]] StopBit getStopBit() const { return _stopBit; }
 
     /**
@@ -135,11 +156,15 @@ public:
     };
 
 protected:
+    /** @brief _flowctrl. */
     FlowCtrl _flowctrl;
+    /** @brief _modemCtrl. */
     ModemCtrl _modemCtrl{};
 
 public:
+    /** @brief getFlowCtrl. */
     [[nodiscard]] FlowCtrl getFlowCtrl() const { return _flowctrl; }
+    /** @brief getModemCtrl. */
     [[nodiscard]] ModemCtrl getModemCtrl() const { return _modemCtrl; }
 
 public:
@@ -155,20 +180,35 @@ public:
     ISerport(ISerport&&)                 = delete;
     ISerport& operator=(ISerport&&)      = delete;
 
+    /** @brief read. */
     [[nodiscard]] virtual util::error::IoResult<SerialError> read(char* buffer, unsigned int size)                            = 0;
+    /** @brief read. */
     [[nodiscard]] virtual util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) = 0;
+    /** @brief write. */
     [[nodiscard]] virtual util::error::IoResult<SerialError> write(const char* buffer, unsigned int size)                     = 0;
+    /** @brief getNRead. */
     [[nodiscard]] virtual util::error::Result<std::size_t, SerialError> getNRead()                                            = 0;
+    /** @brief getNWrite. */
     [[nodiscard]] virtual util::error::Result<std::size_t, SerialError> getNWrite()                                           = 0;
+    /** @brief flush. */
     [[nodiscard]] virtual SerialError flush()                                                                                 = 0;
+    /** @brief wflush. */
     [[nodiscard]] virtual SerialError wflush()                                                                                = 0;
+    /** @brief rflush. */
     [[nodiscard]] virtual SerialError rflush()                                                                                = 0;
+    /** @brief cancel. */
     [[nodiscard]] virtual SerialError cancel()                                                                                = 0;
+    /** @brief setParams. */
     [[nodiscard]] virtual SerialError setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop)                   = 0;
+    /** @brief setFlowCtrl. */
     [[nodiscard]] virtual SerialError setFlowCtrl(FlowCtrl flowCtrl)                                                          = 0;
+    /** @brief setModemCtrl. */
     [[nodiscard]] virtual SerialError setModemCtrl(const ModemCtrl& modem)                                                    = 0;
+    /** @brief getModemStatus. */
     [[nodiscard]] virtual ModemStatus getModemStatus() const                                                                  = 0;
+    /** @brief isReady. */
     [[nodiscard]] virtual bool isReady() const                                                                                = 0;
+    /** @brief reset. */
     [[nodiscard]] virtual SerialError reset()                                                                                 = 0;
 };
 

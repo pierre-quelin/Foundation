@@ -30,26 +30,33 @@ namespace tools::design::statemachine
 class FrontEnd
 {
 public:
+    /** @brief FrontEnd. */
     FrontEnd(const tools::design::ApplicationServices& app, scheduler::EventScheduler& evt);
 
+    /** @brief timeManager. */
     [[nodiscard]] time::ITimeManager& timeManager() const;
 
+    /** @brief logger. */
     [[nodiscard]] util::logger::Logger logger() const;
 
     template <typename F>
+    /** @brief schedule. */
     void schedule(F&& work)
     {
         _evt.schedule(std::forward<F>(work));
     }
 
     template <typename Machine, typename Event>
+    /** @brief postEvent. */
     void postEvent(Machine& machine, const Event& event)
     {
         _evt.schedule([&machine, event]()
                       { machine.process_event(event); });
     }
 
+    /** @brief armTimeout. */
     void armTimeout(time::TimeRequest& request) const;
+    /** @brief cancelTimeout. */
     void cancelTimeout(time::TimeRequest& request) const;
 
 private:

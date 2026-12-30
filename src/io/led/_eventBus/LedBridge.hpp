@@ -26,11 +26,14 @@
 namespace io::led
 {
 
+/** @brief Exposes a local @ref io::led::ILed instance over the EventBus. */
 class LedBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief LedBridge. */
     LedBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief LedBridge. */
     LedBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<ILed> instance);
@@ -38,7 +41,9 @@ public:
     LedBridge(const LedBridge&)            = delete;
     LedBridge& operator=(const LedBridge&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

@@ -17,9 +17,12 @@ namespace protocol
 namespace usb
 {
 
+/** @brief USB vendor/product identifier pair (VID/PID). */
 struct USB_ID
 {
+    /** @brief _vid. */
     unsigned int _vid = 0; // Vendor ID
+    /** @brief _pid. */
     unsigned int _pid = 0; // Product ID
 };
 

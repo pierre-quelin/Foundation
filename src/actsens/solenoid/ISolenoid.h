@@ -11,9 +11,11 @@
  */
 #pragma once
 
+/** @brief Solenoid actuator interfaces and PWM-driven implementations. */
 namespace actsens::solenoid
 {
 
+/** @brief Abstract interface for binary or PWM-driven solenoid actuators. */
 class ISolenoid
 {
 public:
@@ -28,6 +30,7 @@ public:
      */
     virtual void off() = 0;
 
+    /** @brief State. */
     enum class State
     {
         Off,

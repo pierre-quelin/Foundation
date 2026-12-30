@@ -27,11 +27,14 @@
 namespace io::board
 {
 
+/** @brief Exposes a local @ref io::board::IBoard instance over the EventBus. */
 class BoardBridge : public tools::design::factory::IObject,
                     public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief BoardBridge. */
     BoardBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief BoardBridge. */
     BoardBridge(const tools::design::ApplicationServices& app,
                 const tools::design::config::Node& node,
                 std::shared_ptr<IBoard> instance);
@@ -39,7 +42,9 @@ public:
     BoardBridge(const BoardBridge&)            = delete;
     BoardBridge& operator=(const BoardBridge&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

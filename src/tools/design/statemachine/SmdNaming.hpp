@@ -85,11 +85,13 @@ namespace tools::design::statemachine::smd
     return std::string{machine} + "_sm.h";
 }
 
+/** @brief smSourceFile. */
 [[nodiscard]] inline std::string smSourceFile(std::string_view machine)
 {
     return std::string{machine} + "_sm.cpp";
 }
 
+/** @brief smDeclFile. */
 [[nodiscard]] inline std::string smDeclFile(std::string_view machine)
 {
     return std::string{machine} + "_sm_decl.h";
@@ -101,16 +103,19 @@ namespace tools::design::statemachine::smd
     return std::string{machine} + "_sm_fwd.h";
 }
 
+/** @brief handlersFile. */
 [[nodiscard]] inline std::string handlersFile(std::string_view machine)
 {
     return std::string{machine} + "_mh.cpp";
 }
 
+/** @brief pilotHeaderFile. */
 [[nodiscard]] inline std::string pilotHeaderFile(std::string_view machine)
 {
     return std::string{machine} + ".h";
 }
 
+/** @brief timeRequestMember. */
 [[nodiscard]] inline std::string timeRequestMember(std::string_view name)
 {
     return "_" + std::string{name};
@@ -128,6 +133,7 @@ namespace tools::design::statemachine::smd
     return eventPascal(name);
 }
 
+/** @brief pilotSourceFile. */
 [[nodiscard]] inline std::string pilotSourceFile(std::string_view machine)
 {
     return std::string{machine} + ".cpp";

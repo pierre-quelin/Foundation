@@ -298,6 +298,7 @@ inline LogService::LogService(InitParams const& init)
 class Logger
 {
 public:
+    /** @brief Logger. */
     explicit Logger(const std::shared_ptr<LogService>& service, const std::string& loggerName) :
         _service(service),
         _impl(service->registerLogger(loggerName))

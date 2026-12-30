@@ -1,0 +1,229 @@
+/**
+ * @namespace actsens
+ * @brief High-level actuators and sensors built on top of @ref io interfaces.
+ */
+
+/**
+ * @namespace actsens::solenoid
+ * @brief Solenoid actuator interfaces and PWM-driven implementations.
+ */
+
+/**
+ * @namespace driver
+ * @brief Concrete hardware board and integrated-circuit drivers.
+ */
+
+/**
+ * @namespace driver::board
+ * @brief Hardware board driver implementations.
+ */
+
+/**
+ * @namespace driver::chip
+ * @brief Integrated-circuit driver implementations (I2C/USB expanders and PWM controllers).
+ */
+
+/**
+ * @namespace io
+ * @brief Hardware-agnostic I/O interfaces, EventBus bridges/ghosts, and virtual test doubles.
+ */
+
+/**
+ * @namespace io::adc
+ * @brief Analog-to-digital converter interfaces and implementations.
+ */
+
+/**
+ * @namespace io::board
+ * @brief Board-level interfaces exposing board state and named peripherals.
+ */
+
+/**
+ * @namespace io::in
+ * @brief Digital input interfaces and implementations.
+ */
+
+/**
+ * @namespace io::led
+ * @brief Single-channel and RGB/RGBW LED interfaces and implementations.
+ */
+
+/**
+ * @namespace io::out
+ * @brief Digital output interfaces and implementations.
+ */
+
+/**
+ * @namespace io::pwm
+ * @brief Pulse-width modulation (PWM) output interfaces and implementations.
+ */
+
+/**
+ * @namespace os
+ * @brief Cross-platform operating system abstractions.
+ */
+
+/**
+ * @namespace os::env
+ * @brief Portable environment variable lookup helpers.
+ */
+
+/**
+ * @namespace os::serport
+ * @brief Platform-independent serial port abstraction, drivers, and EventBus bridge.
+ */
+
+/**
+ * @namespace os::smartcard
+ * @brief Smart-card reader abstraction (PC/SC) and CCID protocol support.
+ */
+
+/**
+ * @namespace os::socket
+ * @brief Cross-platform TCP and UDP socket wrappers.
+ */
+
+/**
+ * @namespace os::startup
+ * @brief Application startup configuration and logger bootstrap helpers.
+ */
+
+/**
+ * @namespace os::sync
+ * @brief Mutexes, binary semaphores, and counting semaphores.
+ */
+
+/**
+ * @namespace os::thread
+ * @brief Thread wrappers, scheduling policies, and CPU affinity helpers.
+ */
+
+/**
+ * @namespace os::timer
+ * @brief Periodic and driven timer abstractions and platform implementations.
+ */
+
+/**
+ * @namespace protocol
+ * @brief Wire framing and bus communication protocol implementations.
+ */
+
+/**
+ * @namespace protocol::i2c
+ * @brief I2C bus master and slave protocol abstractions.
+ */
+
+/**
+ * @namespace protocol::serial
+ * @brief Serial link framing protocols.
+ */
+
+/**
+ * @namespace protocol::serial::iso1745
+ * @brief ISO 1745 serial framing encoder and control bytes.
+ */
+
+/**
+ * @namespace protocol::usb
+ * @brief USB identifiers and Android Open Accessory (AOA) transport support.
+ */
+
+/**
+ * @namespace sample
+ * @brief Reference sample applications demonstrating Foundation modules.
+ */
+
+/**
+ * @namespace sample::statemachine
+ * @brief Sample state-machine device demonstrating generated Boost.MSM integration.
+ */
+
+/**
+ * @namespace tools
+ * @brief Design infrastructure and code-generation tools.
+ */
+
+/**
+ * @namespace tools::design
+ * @brief Core design services, configuration, factory, IPC, scheduling, and state-machine modules.
+ */
+
+/**
+ * @namespace tools::design::config
+ * @brief Local JSON configuration center, node views, schema validation, and platform overlays.
+ */
+
+/**
+ * @namespace tools::design::db
+ * @brief Database, prepared statement, transaction, and schema migration abstractions.
+ */
+
+/**
+ * @namespace tools::design::factory
+ * @brief Configuration-driven object factory, registrar, and instance registry.
+ */
+
+/**
+ * @namespace tools::design::ipc
+ * @brief EventBus, transport layers, NDJSON framing, and mTLS LAN bridges.
+ */
+
+/**
+ * @namespace tools::design::objkit
+ * @brief Shared service and configuration helper base for factory-created objects.
+ */
+
+/**
+ * @namespace tools::design::resilience
+ * @brief Exponential backoff reconnection, heartbeat, and watchdog monitoring.
+ */
+
+/**
+ * @namespace tools::design::scheduler
+ * @brief Event serialization threads and shared/exclusive scheduler pool service.
+ */
+
+/**
+ * @namespace tools::design::signal
+ * @brief Lightweight signal and slot aliases.
+ */
+
+/**
+ * @namespace tools::design::statemachine
+ * @brief Runtime state-machine front-end and base interface.
+ */
+
+/**
+ * @namespace tools::design::statemachine::smd
+ * @brief SMD state-machine parser, pilot validator, C++ generator, and PlantUML exporter.
+ */
+
+/**
+ * @namespace tools::design::time
+ * @brief Time requests and timer-driven or steady-clock time managers.
+ */
+
+/**
+ * @namespace util
+ * @brief Shared utility primitives (time, error handling, JSON, and logging).
+ */
+
+/**
+ * @namespace util::chrono
+ * @brief Delays, wall-clock dates, and local calendar time conversions.
+ */
+
+/**
+ * @namespace util::error
+ * @brief Value-plus-status result wrappers for I/O and library APIs.
+ */
+
+/**
+ * @namespace util::json
+ * @brief JSON utilities and serialization helpers.
+ */
+
+/**
+ * @namespace util::logger
+ * @brief Structured logging infrastructure, sinks, and remote trace hub.
+ */

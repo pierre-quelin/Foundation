@@ -26,6 +26,7 @@ namespace io::adc
 // TODO - Rename AnalogIn
 // Ref, Unit, Range,... ?
 
+/** @brief Abstract interface for analog-to-digital converter channels. */
 class IADC
 {
 public:

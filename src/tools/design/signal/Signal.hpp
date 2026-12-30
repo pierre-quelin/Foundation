@@ -20,10 +20,13 @@ namespace design
 namespace signal
 {
 template <typename Signature>
+/** @brief Signal. */
 using Signal = boost::signals2::signal<Signature>;
 
+/** @brief Connection. */
 using Connection = boost::signals2::connection;
 
+/** @brief ScopedConnection. */
 using ScopedConnection = boost::signals2::scoped_connection;
 } // namespace signal
 } // namespace design

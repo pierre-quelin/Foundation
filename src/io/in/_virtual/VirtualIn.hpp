@@ -19,9 +19,11 @@
 namespace io::in
 {
 
+/** @brief In-memory @ref io::in::IIn double supporting input injection in tests. */
 class VirtualIn final : public tools::design::objkit::ObjKit, public IIn
 {
 public:
+    /** @brief VirtualIn. */
     VirtualIn(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node);
     ~VirtualIn() override = default;
@@ -29,6 +31,7 @@ public:
     [[nodiscard]] io::IoError init() override;
     [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
+    /** @brief inject. */
     void inject(unsigned int value);
 
 private:

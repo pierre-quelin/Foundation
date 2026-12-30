@@ -19,9 +19,11 @@
 namespace tools::design::db
 {
 
+/** @brief RAII guard that rolls back an uncommitted @ref tools::design::db::ITransaction on scope exit. */
 class ScopedTransaction
 {
 public:
+    /** @brief ScopedTransaction. */
     explicit ScopedTransaction(std::unique_ptr<ITransaction> tx) : _tx(std::move(tx))
     {
     }
@@ -44,11 +46,13 @@ public:
     ScopedTransaction(const ScopedTransaction&)            = delete;
     ScopedTransaction& operator=(const ScopedTransaction&) = delete;
 
+    /** @brief ScopedTransaction. */
     ScopedTransaction(ScopedTransaction&& other) noexcept
         : _tx(std::move(other._tx))
     {
     }
 
+    /** @brief Overloaded operator=. */
     ScopedTransaction& operator=(ScopedTransaction&& other) noexcept
     {
         if (this != &other)
@@ -68,6 +72,7 @@ public:
         return *this;
     }
 
+    /** @brief commit. */
     void commit()
     {
         if (_tx != nullptr)
@@ -76,6 +81,7 @@ public:
         }
     }
 
+    /** @brief get. */
     [[nodiscard]] ITransaction* get() const noexcept { return _tx.get(); }
 
 private:

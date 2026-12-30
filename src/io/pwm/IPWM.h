@@ -18,6 +18,7 @@
 namespace io::pwm
 {
 
+/** @brief Abstract interface for pulse-width modulation (PWM) outputs. */
 class IPWM
 {
 public:
@@ -30,6 +31,7 @@ public:
      */
     [[nodiscard]] virtual io::IoError init() = 0;
 
+    /** @brief State. */
     enum class State
     {
         Off,
@@ -51,6 +53,7 @@ public:
      */
     [[nodiscard]] virtual io::IoError state(const State& state) = 0;
 
+    /** @brief Duty-cycle configuration for @ref io::pwm::IPWM. */
     class DutyCycleCtrl
     {
     public:

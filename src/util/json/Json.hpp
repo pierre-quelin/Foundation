@@ -17,8 +17,10 @@ namespace util
 {
 namespace json
 {
+/** @brief Json. */
 using Json = nlohmann::json;
 
+/** @brief JSON enum serialization mapping. */
 #define JSON_SERIALIZE_ENUM(ENUM_TYPE, ...) NLOHMANN_JSON_SERIALIZE_ENUM(ENUM_TYPE, __VA_ARGS__)
 } // namespace json
 } // namespace util

@@ -40,6 +40,7 @@ namespace tools::design::objkit
 class ObjKit : public factory::IObject
 {
 public:
+    /** @brief ObjKit. */
     ObjKit(const ApplicationServices& app, const config::Node& node);
     ~ObjKit() override;
 
@@ -48,8 +49,10 @@ public:
     ObjKit(ObjKit&&)                 = delete;
     ObjKit& operator=(ObjKit&&)      = delete;
 
+    /** @brief services. */
     [[nodiscard]] const ApplicationServices& services() const noexcept { return _app; }
 
+    /** @brief config. */
     [[nodiscard]] const config::Node& config() const noexcept { return _config; }
 
     /** @brief Last segment of @c config().path() — instance name from configuration. */
@@ -68,8 +71,10 @@ public:
      */
     void needLogger(std::string_view fallbackName);
 
+    /** @brief hasLogger. */
     [[nodiscard]] bool hasLogger() const noexcept { return _logger != nullptr; }
 
+    /** @brief logger. */
     [[nodiscard]] util::logger::Logger& logger() const;
 
     /**
@@ -95,6 +100,7 @@ public:
                            os::thread::CpuAffinity::any(),
                        std::size_t minMaxPending = 0);
 
+    /** @brief scheduler. */
     [[nodiscard]] scheduler::EventScheduler& scheduler() const;
 
     /**
@@ -111,6 +117,7 @@ public:
      * @return false on timeout.
      */
     bool drainScheduler();
+    /** @brief drainScheduler. */
     bool drainScheduler(util::chrono::Delay timeout);
 
     /** @brief Default bound for @ref drainScheduler() — avoids hanging shutdown. */
@@ -143,6 +150,7 @@ public:
         }
     }
 
+    /** @brief frontEnd. */
     [[nodiscard]] statemachine::FrontEnd& frontEnd()
     {
         if (_frontEnd == nullptr)
@@ -152,6 +160,7 @@ public:
         return *_frontEnd;
     }
 
+    /** @brief frontEnd. */
     [[nodiscard]] const statemachine::FrontEnd& frontEnd() const
     {
         if (_frontEnd == nullptr)
@@ -170,7 +179,9 @@ public:
     }
 
 protected:
+    /** @brief _app. */
     const ApplicationServices& _app;
+    /** @brief _config. */
     config::Node _config;
 
 private:

@@ -21,6 +21,7 @@
 namespace io::board
 {
 
+/** @brief Abstract interface representing a hardware board and its named peripherals. */
 class IBoard
 {
 public:
@@ -50,6 +51,7 @@ public:
         Ready,   /**< Ready */
         NotReady /**< NotReady */
     };
+    /** @brief state. */
     virtual State state() = 0;
 
     /**
@@ -60,6 +62,7 @@ public:
 
 protected:
     [[nodiscard]] virtual std::shared_ptr<tools::design::factory::IObject>
+    /** @brief findItem. */
     findItem(const std::string& name) const = 0;
 };
 

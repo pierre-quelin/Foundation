@@ -41,11 +41,16 @@ public:
     ITimeManager(ITimeManager&&)                 = delete;
     ITimeManager& operator=(ITimeManager&&)      = delete;
 
+    /** @brief arm. */
     virtual void arm(TimeRequest& request)      = 0;
+    /** @brief forceArm. */
     virtual void forceArm(TimeRequest& request) = 0;
+    /** @brief cancel. */
     virtual void cancel(TimeRequest& request)   = 0;
 
+    /** @brief suspend. */
     virtual void suspend(TimeRequest& request) = 0;
+    /** @brief resume. */
     virtual void resume(TimeRequest& request)  = 0;
 
     /** @brief Functional application date. */
@@ -66,8 +71,11 @@ public:
     static void sleepFor(util::chrono::Delay delay);
 
 protected:
+    /** @brief ensureStopped. */
     static void ensureStopped(const TimeRequest& request);
+    /** @brief ensureNotRunning. */
     static void ensureNotRunning(const TimeRequest& request);
+    /** @brief ensureHasTarget. */
     static void ensureHasTarget(const TimeRequest& request);
 };
 

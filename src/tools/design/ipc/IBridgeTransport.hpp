@@ -19,7 +19,9 @@
 namespace tools::design::ipc
 {
 
+/** @brief BridgeMessageHandler. */
 using BridgeMessageHandler   = std::function<void(const BridgeMessage&)>;
+/** @brief BridgeLinkStateHandler. */
 using BridgeLinkStateHandler = std::function<void(LinkState)>;
 
 /**

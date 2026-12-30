@@ -30,10 +30,13 @@ namespace tools::design::ipc
 class BridgeSession
 {
 public:
+    /** @brief BridgeSession. */
     explicit BridgeSession(IBridgeTransport& transport);
     ~BridgeSession();
 
+    /** @brief setEventHandler. */
     void setEventHandler(BridgeMessageHandler handler);
+    /** @brief setRequestHandler. */
     void setRequestHandler(BridgeMessageHandler handler);
 
     /**
@@ -83,6 +86,7 @@ private:
 class LoopbackBridgeTransport final : public IBridgeTransport
 {
 public:
+    /** @brief linkPair. */
     static void linkPair(LoopbackBridgeTransport& a, LoopbackBridgeTransport& b);
 
     bool open() override;

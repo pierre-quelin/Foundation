@@ -192,6 +192,7 @@ config::Node ApplicationServices::resolveNamed(const config::Node& node, std::st
     return config::resolveNamed(root(), node, name);
 }
 
+/** @brief install. */
 void install(ApplicationServices services)
 {
     if (services.instances == nullptr)
@@ -209,6 +210,7 @@ void install(ApplicationServices services)
     currentServices = new ApplicationServices{std::move(services)};
 }
 
+/** @brief current. */
 ApplicationServices& current()
 {
     if (currentServices == nullptr)
@@ -218,6 +220,7 @@ ApplicationServices& current()
     return *currentServices;
 }
 
+/** @brief reset. */
 void reset()
 {
     if (currentServices != nullptr && currentServices->instances != nullptr)

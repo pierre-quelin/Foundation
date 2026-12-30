@@ -32,10 +32,12 @@ class Node;
 namespace io::led
 {
 
+/** @brief @ref io::led::IRGBWLed output backed by @ref driver::chip::PCA9633. */
 class RGBWLedByPCA9633 final : public tools::design::factory::IObject, public IRGBWLed
 {
 public:
     ~RGBWLedByPCA9633() override;
+    /** @brief RGBWLedByPCA9633. */
     RGBWLedByPCA9633(const tools::design::ApplicationServices& app,
                      const tools::design::config::Node& node);
     RGBWLedByPCA9633(const RGBWLedByPCA9633&)            = delete;

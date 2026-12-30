@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <vector>
 
+/** @brief Smart-card reader abstraction (PC/SC) and CCID protocol support. */
 namespace os::smartcard
 {
 
@@ -69,21 +70,32 @@ enum class CcidProtocolNum : std::uint8_t
 /** @brief USB CCID specification constants. */
 struct CcidConstants
 {
+    /** @brief HeaderSize. */
     static constexpr std::size_t HeaderSize         = 10U;
+    /** @brief UsbClassSmartCard. */
     static constexpr std::uint8_t UsbClassSmartCard = 0x0BU;
+    /** @brief DescriptorType. */
     static constexpr std::uint8_t DescriptorType    = 0x21U;
 };
 
 /** @brief Parsed RDR_to_PC_* response frame. */
 struct CcidResponse
 {
+    /** @brief messageType. */
     CcidMessageType messageType{CcidMessageType::RdrToPcDataBlock};
+    /** @brief slot. */
     std::uint8_t slot{0};
+    /** @brief seq. */
     std::uint8_t seq{0};
+    /** @brief iccStatus. */
     CcidIccStatus iccStatus{CcidIccStatus::NoIccPresent};
+    /** @brief cmdStatus. */
     CcidCommandStatus cmdStatus{CcidCommandStatus::Failed};
+    /** @brief error. */
     std::uint8_t error{0};
+    /** @brief chainOrClockStatus. */
     std::uint8_t chainOrClockStatus{0};
+    /** @brief data. */
     std::vector<std::uint8_t> data;
 };
 

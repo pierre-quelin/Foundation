@@ -31,11 +31,17 @@ enum class LanBridgeRole : std::uint8_t
 /** @brief Configuration for @ref LanBridgeTransport. */
 struct LanBridgeOptions
 {
+    /** @brief role. */
     LanBridgeRole role{LanBridgeRole::Server};
+    /** @brief host. */
     std::string host{"0.0.0.0"};
+    /** @brief port. */
     std::uint16_t port{9443U};
+    /** @brief serviceName. */
     std::string serviceName{"FoundationBridge"};
+    /** @brief pinnedPeers. */
     std::shared_ptr<PinnedPeerStore> pinnedPeers;
+    /** @brief allowTrustOnFirstUse. */
     bool allowTrustOnFirstUse{false};
 };
 
@@ -49,6 +55,7 @@ struct LanBridgeOptions
 class LanBridgeTransport final : public IBridgeTransport
 {
 public:
+    /** @brief LanBridgeTransport. */
     explicit LanBridgeTransport(LanBridgeOptions options);
     ~LanBridgeTransport() override;
 

@@ -31,10 +31,12 @@ class Node;
 namespace io::pwm
 {
 
+/** @brief @ref io::pwm::IPWM output backed by @ref driver::chip::PCA9633. */
 class PWMByPCA9633 final : public tools::design::factory::IObject, public IPWM
 {
 public:
     ~PWMByPCA9633() override;
+    /** @brief PWMByPCA9633. */
     PWMByPCA9633(const tools::design::ApplicationServices& app,
                  const tools::design::config::Node& node);
     PWMByPCA9633(const PWMByPCA9633&)            = delete;

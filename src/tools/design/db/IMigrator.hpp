@@ -24,6 +24,7 @@ class IMigrator
 public:
     virtual ~IMigrator() = default;
 
+    /** @brief currentVersion. */
     [[nodiscard]] virtual int currentVersion() = 0;
 
     /**

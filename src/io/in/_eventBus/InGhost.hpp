@@ -31,11 +31,13 @@
 namespace io::in
 {
 
+/** @brief Remote proxy implementing @ref io::in::IIn over the EventBus. */
 class InGhost : public tools::design::factory::IObject,
                 public IIn,
                 public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief InGhost. */
     InGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
 
     ~InGhost() override;
@@ -45,7 +47,9 @@ public:
 
     void launch() override;
 
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
     [[nodiscard]] io::IoError init() override;

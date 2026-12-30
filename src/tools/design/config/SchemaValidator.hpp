@@ -24,17 +24,23 @@ namespace tools::design::config
 /** @brief Single schema validation violation with file and JSON pointer location. */
 struct SchemaIssue
 {
+    /** @brief filePath. */
     std::string filePath;
+    /** @brief pointer. */
     std::string pointer;
+    /** @brief message. */
     std::string message;
 
+    /** @brief format. */
     [[nodiscard]] std::string format() const;
 };
 
 /** @brief Optional constraints layered on top of a JSON Schema document. */
 struct SchemaValidationOptions
 {
+    /** @brief filePath. */
     std::string filePath{"<memory>"};
+    /** @brief allowedInstanceOf. */
     std::unordered_set<std::string> allowedInstanceOf{};
 };
 

@@ -19,9 +19,11 @@
 namespace io::led
 {
 
+/** @brief In-memory @ref io::led::ILed implementation for tests and simulation. */
 class VirtualLed final : public tools::design::objkit::ObjKit, public ILed
 {
 public:
+    /** @brief VirtualLed. */
     VirtualLed(const tools::design::ApplicationServices& app,
                const tools::design::config::Node& node);
     ~VirtualLed() override = default;

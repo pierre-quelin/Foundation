@@ -14,6 +14,7 @@
 namespace tools::design::ipc
 {
 
+/** @brief LinkState. */
 enum class LinkState
 {
     Offline,

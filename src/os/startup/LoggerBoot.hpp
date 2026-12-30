@@ -26,7 +26,9 @@ namespace os::startup
  */
 struct LoggerBoot
 {
+    /** @brief sinks. */
     util::logger::InitParams sinks;
+    /** @brief tcpHubs. */
     std::vector<std::shared_ptr<util::logger::TcpLoggerHub>> tcpHubs;
 };
 

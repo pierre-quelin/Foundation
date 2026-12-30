@@ -32,11 +32,13 @@
 namespace os::serport
 {
 
+/** @brief Remote proxy implementing @ref os::serport::ISerport over the EventBus. */
 class SerportGhost : public tools::design::factory::IObject,
                      public ISerport,
                      public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief SerportGhost. */
     SerportGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
 
     ~SerportGhost() override;
@@ -46,23 +48,40 @@ public:
 
     void launch() override;
 
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
+    /** @brief read. */
     [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size) override;
+    /** @brief read. */
     [[nodiscard]] util::error::IoResult<SerialError> read(char* buffer, unsigned int size, util::chrono::Delay delay) override;
+    /** @brief write. */
     [[nodiscard]] util::error::IoResult<SerialError> write(const char* buffer, unsigned int size) override;
+    /** @brief getNRead. */
     [[nodiscard]] util::error::Result<std::size_t, SerialError> getNRead() override;
+    /** @brief getNWrite. */
     [[nodiscard]] util::error::Result<std::size_t, SerialError> getNWrite() override;
+    /** @brief flush. */
     [[nodiscard]] SerialError flush() override;
+    /** @brief wflush. */
     [[nodiscard]] SerialError wflush() override;
+    /** @brief rflush. */
     [[nodiscard]] SerialError rflush() override;
+    /** @brief cancel. */
     [[nodiscard]] SerialError cancel() override;
+    /** @brief setParams. */
     [[nodiscard]] SerialError setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override;
+    /** @brief setFlowCtrl. */
     [[nodiscard]] SerialError setFlowCtrl(FlowCtrl flowCtrl) override;
+    /** @brief setModemCtrl. */
     [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
+    /** @brief getModemStatus. */
     [[nodiscard]] ModemStatus getModemStatus() const override;
+    /** @brief isReady. */
     [[nodiscard]] bool isReady() const override;
+    /** @brief reset. */
     [[nodiscard]] SerialError reset() override;
 
 private:

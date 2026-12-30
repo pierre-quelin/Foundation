@@ -33,10 +33,12 @@ class Node;
 namespace io::in
 {
 
+/** @brief @ref io::in::IIn digital input backed by @ref driver::chip::PCA9539. */
 class InByPCA9539 : public tools::design::factory::IObject, public IIn
 {
 public:
     ~InByPCA9539() override = default;
+    /** @brief InByPCA9539. */
     InByPCA9539(const tools::design::ApplicationServices& app,
                 const tools::design::config::Node& node);
     InByPCA9539(const InByPCA9539&)            = delete;
@@ -48,6 +50,7 @@ public:
 
     [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
+    /** @brief refreshValues. */
     [[nodiscard]] io::IoError refreshValues(uint16_t reg);
 
 private:

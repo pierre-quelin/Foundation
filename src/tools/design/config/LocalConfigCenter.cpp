@@ -85,6 +85,7 @@ namespace
 
 } // namespace
 
+/** @brief createLocal. */
 ConfigCenterPtr createLocal(const std::filesystem::path& path)
 {
     util::json::Json doc = parseJson(readFile(path), path.string().c_str());
@@ -97,6 +98,7 @@ ConfigCenterPtr createLocal(const std::filesystem::path& path)
     return std::make_shared<LocalConfigCenter>(std::move(doc));
 }
 
+/** @brief createLocal. */
 ConfigCenterPtr createLocal(const std::filesystem::path& path,
                             const util::json::Json& schema,
                             const std::unordered_set<std::string>& allowedInstanceOf)
@@ -109,6 +111,7 @@ ConfigCenterPtr createLocal(const std::filesystem::path& path,
     return std::make_shared<LocalConfigCenter>(std::move(doc));
 }
 
+/** @brief createLocalFromString. */
 ConfigCenterPtr createLocalFromString(std::string_view json)
 {
     util::json::Json doc = parseJson(json, "config::createLocalFromString");
@@ -121,6 +124,7 @@ ConfigCenterPtr createLocalFromString(std::string_view json)
     return std::make_shared<LocalConfigCenter>(std::move(doc));
 }
 
+/** @brief createLocalFromString. */
 ConfigCenterPtr createLocalFromString(std::string_view json,
                                       const util::json::Json& schema,
                                       const std::unordered_set<std::string>& allowedInstanceOf)

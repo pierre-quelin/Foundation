@@ -31,11 +31,13 @@
 namespace io::out
 {
 
+/** @brief Remote proxy implementing @ref io::out::IOut over the EventBus. */
 class OutGhost : public tools::design::factory::IObject,
                  public IOut,
                  public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief OutGhost. */
     OutGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
 
     ~OutGhost() override;
@@ -45,7 +47,9 @@ public:
 
     void launch() override;
 
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
     [[nodiscard]] io::IoError init() override;

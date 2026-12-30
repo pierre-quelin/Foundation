@@ -34,6 +34,7 @@ enum class I2cError : std::uint8_t
     IoFailure,
 };
 
+/** @brief Abstract I2C bus master handling bus cycles, speed, and transfers. */
 class I2CMaster
 {
 public:
@@ -50,9 +51,12 @@ public:
      * @return @ref protocol::i2c::I2cError status.
      */
     [[nodiscard]] virtual I2cError init() { return I2cError::NotSupported; }
+    /** @brief busCycleBegin. */
     [[nodiscard]] virtual I2cError busCycleBegin() { return I2cError::None; }
+    /** @brief busCycleEnd. */
     [[nodiscard]] virtual I2cError busCycleEnd() { return I2cError::None; }
 
+    /** @brief Speed. */
     enum class Speed
     {
         _10kbs  = 10,   /**< Low-speed mode */
@@ -215,10 +219,12 @@ public:
     }
 };
 
+/** @brief Address-bound helper targeting one I2C peripheral on an @ref protocol::i2c::I2CMaster. */
 class I2CSlave
 {
 public:
     virtual ~I2CSlave() = default;
+    /** @brief I2CSlave. */
     I2CSlave(const std::shared_ptr<I2CMaster>& master, uint8_t addr) :
         _addr(addr),
         _master(master) {}
@@ -227,8 +233,11 @@ public:
     I2CSlave(I2CSlave&&)                 = delete;
     I2CSlave& operator=(I2CSlave&&)      = delete;
 
+    /** @brief init. */
     [[nodiscard]] virtual I2cError init() { return I2cError::None; }
+    /** @brief busCycleBegin. */
     [[nodiscard]] virtual I2cError busCycleBegin() { return I2cError::None; }
+    /** @brief busCycleEnd. */
     [[nodiscard]] virtual I2cError busCycleEnd() { return I2cError::None; }
 
     // I2C

@@ -19,16 +19,24 @@
 namespace io::pwm
 {
 
+/** @brief EventBus topic names for an @ref io::pwm::IPWM endpoint. */
 class PwmTopics
 {
 public:
+    /** @brief PwmTopics. */
     PwmTopics(tools::design::ipc::TopicScheme t, std::string obj, std::string dom = "pwm") :
         _t(std::move(t)), _o(std::move(obj)), _d(std::move(dom)) {}
+    /** @brief objectName. */
     [[nodiscard]] const std::string& objectName() const noexcept { return _o; }
+    /** @brief set. */
     [[nodiscard]] std::string set() const { return ch("set"); }
+    /** @brief value. */
     [[nodiscard]] std::string value() const { return ch("value"); }
+    /** @brief cmd. */
     [[nodiscard]] std::string cmd() const { return ch("cmd"); }
+    /** @brief rep. */
     [[nodiscard]] std::string rep() const { return ch("rep"); }
+    /** @brief status. */
     [[nodiscard]] std::string status() const { return ch("status"); }
 
 private:

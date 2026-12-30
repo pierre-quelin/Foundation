@@ -32,7 +32,9 @@ enum class ReadFrameStatus
 /** @brief Result of reading one NDJSON frame line. */
 struct ReadFrameResult
 {
+    /** @brief status. */
     ReadFrameStatus status{ReadFrameStatus::Closed};
+    /** @brief line. */
     std::string line;
 };
 
@@ -42,15 +44,23 @@ class AndroidTlsBridgeOps
 public:
     virtual ~AndroidTlsBridgeOps() = default;
 
+    /** @brief isReady. */
     [[nodiscard]] virtual bool isReady() const noexcept = 0;
+    /** @brief open. */
     virtual bool open(const LanBridgeOptions& options) = 0;
+    /** @brief close. */
     virtual void close() noexcept = 0;
+    /** @brief sendLine. */
     virtual bool sendLine(const std::string& ndjsonLine) = 0;
+    /** @brief readLine. */
     virtual ReadFrameResult readLine() = 0;
+    /** @brief localSha256Fingerprint. */
     [[nodiscard]] virtual std::string localSha256Fingerprint() const = 0;
+    /** @brief lastPeerFingerprint. */
     [[nodiscard]] virtual std::string lastPeerFingerprint() const = 0;
 };
 
+/** @brief AndroidTlsBridgeOpsFactory. */
 using AndroidTlsBridgeOpsFactory = std::function<std::unique_ptr<AndroidTlsBridgeOps>()>;
 
 /** @brief Override the ops factory for host unit tests (pass nullptr to restore default JNI ops). */

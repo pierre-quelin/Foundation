@@ -28,12 +28,18 @@ class IStatement
 public:
     virtual ~IStatement() = default;
 
+    /** @brief reset. */
     virtual void reset()         = 0;
+    /** @brief clearBindings. */
     virtual void clearBindings() = 0;
 
+    /** @brief bindNull. */
     virtual void bindNull(int index)                         = 0;
+    /** @brief bindInt64. */
     virtual void bindInt64(int index, std::int64_t value)    = 0;
+    /** @brief bindDouble. */
     virtual void bindDouble(int index, double value)         = 0;
+    /** @brief bindText. */
     virtual void bindText(int index, std::string_view value) = 0;
 
     /** @brief Execute a non-query statement (INSERT / UPDATE / DDL). */

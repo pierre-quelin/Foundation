@@ -35,8 +35,11 @@ enum class UsbError : std::uint8_t
     IoFailure,
 };
 
+/** @brief AoaGoogleVid. */
 inline constexpr std::uint16_t AoaGoogleVid        = 0x18D1U;
+/** @brief AoaPidAccessory. */
 inline constexpr std::uint16_t AoaPidAccessory     = 0x2D00U;
+/** @brief AoaPidAccessoryAdb. */
 inline constexpr std::uint16_t AoaPidAccessoryAdb  = 0x2D01U;
 
 /** @brief Standard Android Open Accessory control request opcodes (bRequest). */
@@ -61,13 +64,21 @@ enum class AoaStringIndex : std::uint16_t
 /** @brief Accessory identification sent to Android during AOA negotiation. */
 struct UsbAoaConfig
 {
+    /** @brief manufacturer. */
     std::string manufacturer{"PierreQuelin"};
+    /** @brief model. */
     std::string model{"NfcBridge"};
+    /** @brief description. */
     std::string description{"Foundation Unified Bridge"};
+    /** @brief version. */
     std::string version{"1.0"};
+    /** @brief uri. */
     std::string uri{"https://github.com/pierre-quelin/Foundation"};
+    /** @brief serial. */
     std::string serial{"0001"};
+    /** @brief readTimeoutMs. */
     std::uint32_t readTimeoutMs{250U};
+    /** @brief writeTimeoutMs. */
     std::uint32_t writeTimeoutMs{1000U};
 };
 
@@ -105,6 +116,7 @@ public:
 class UsbAoaTransport final : public tools::design::ipc::IBridgeTransport
 {
 public:
+    /** @brief UsbAoaTransport. */
     explicit UsbAoaTransport(UsbAoaConfig config                       = {},
                              std::unique_ptr<IUsbAoaEndpoint> endpoint = nullptr);
     ~UsbAoaTransport() override;

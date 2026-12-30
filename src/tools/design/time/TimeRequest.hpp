@@ -45,6 +45,7 @@ enum class TimeRequestStatus
 class TimeRequest
 {
 public:
+    /** @brief TimeRequest. */
     explicit TimeRequest(util::chrono::Delay delay = util::chrono::Delay{std::chrono::seconds{0}},
                          bool retriggerable        = false,
                          std::string name          = "");
@@ -56,30 +57,39 @@ public:
     TimeRequest(TimeRequest&&)                 = delete;
     TimeRequest& operator=(TimeRequest&&)      = delete;
 
+    /** @brief delay. */
     [[nodiscard]] util::chrono::Delay delay() const noexcept { return _delay; }
+    /** @brief setDelay. */
     void setDelay(util::chrono::Delay delay) noexcept;
 
+    /** @brief isRetriggerable. */
     [[nodiscard]] bool isRetriggerable() const noexcept { return _retriggerable; }
 
+    /** @brief name. */
     [[nodiscard]] const std::string& name() const noexcept { return _name; }
 
+    /** @brief status. */
     [[nodiscard]] TimeRequestStatus status() const noexcept
     {
         return _status.load(std::memory_order_acquire);
     }
 
+    /** @brief isRunning. */
     [[nodiscard]] bool isRunning() const noexcept
     {
         return _status.load(std::memory_order_acquire) == TimeRequestStatus::Running;
     }
 
+    /** @brief isSuspended. */
     [[nodiscard]] bool isSuspended() const noexcept
     {
         return _status.load(std::memory_order_acquire) == TimeRequestStatus::Suspended;
     }
 
+    /** @brief ownerId. */
     [[nodiscard]] std::uint64_t ownerId() const noexcept { return _ownerId; }
 
+    /** @brief setOwnerId. */
     void setOwnerId(std::uint64_t id) noexcept { _ownerId = id; }
 
     /** @brief Runs @p handler on the scheduler thread at expiration. */

@@ -26,11 +26,14 @@
 namespace io::led
 {
 
+/** @brief Exposes a local @ref io::led::IRGBWLed instance over the EventBus. */
 class RGBWLedBridge : public tools::design::factory::IObject,
                       public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief RGBWLedBridge. */
     RGBWLedBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief RGBWLedBridge. */
     RGBWLedBridge(const tools::design::ApplicationServices& app,
                   const tools::design::config::Node& node,
                   std::shared_ptr<IRGBWLed> instance);
@@ -38,7 +41,9 @@ public:
     RGBWLedBridge(const RGBWLedBridge&)            = delete;
     RGBWLedBridge& operator=(const RGBWLedBridge&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

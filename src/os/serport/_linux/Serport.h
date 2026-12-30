@@ -24,6 +24,7 @@
 namespace os::serport
 {
 
+/** @brief POSIX termios implementation of @ref os::serport::ISerport. */
 class Serport : public ISerport
 {
 public:
@@ -45,15 +46,21 @@ public:
     [[nodiscard]] SerialError wflush() override;
     [[nodiscard]] SerialError rflush() override;
     [[nodiscard]] SerialError cancel() override { return SerialError::NotSupported; } ///< Not supported
+    /** @brief setParams. */
     [[nodiscard]] SerialError setParams(BitRate bRate, DataBit nData, Parity parity, StopBit nStop) override;
     [[nodiscard]] SerialError setFlowCtrl(FlowCtrl flowCtrl) override;
+    /** @brief setModemCtrl. */
     [[nodiscard]] SerialError setModemCtrl(const ModemCtrl& modem) override;
+    /** @brief getModemStatus. */
     [[nodiscard]] ModemStatus getModemStatus() const override;
+    /** @brief isReady. */
     [[nodiscard]] bool isReady() const override { return _bPortReady; }
+    /** @brief resilience. */
     [[nodiscard]] tools::design::resilience::ResilienceMonitor& resilience() noexcept
     {
         return _resilience;
     }
+    /** @brief resilience. */
     [[nodiscard]] const tools::design::resilience::ResilienceMonitor& resilience() const noexcept
     {
         return _resilience;
@@ -65,8 +72,11 @@ public:
 
 protected:
     [[nodiscard]] SerialError openPort();
+    /** @brief Closes the underlying serial port file descriptor. */
     void closePort();
+    /** @brief Applies termios settings to the open serial port. */
     [[nodiscard]] SerialError configurePort();
+    /** @brief applyModemCtrlToPort. */
     [[nodiscard]] SerialError applyModemCtrlToPort();
 
 private:

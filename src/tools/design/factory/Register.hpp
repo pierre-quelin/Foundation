@@ -34,6 +34,7 @@ template <typename T>
 class Registrar
 {
 public:
+    /** @brief Registrar. */
     explicit Registrar(std::string name) : _name(std::move(name))
     {
         static_assert(std::is_base_of_v<IObject, T>,
@@ -58,6 +59,7 @@ private:
 namespace link
 {
 
+/** @brief Returns the registrar entry associated with @p name. */
 template <typename T>
 const Registrar<T>& registrarFor(std::string_view name)
 {

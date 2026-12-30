@@ -16,10 +16,14 @@
 namespace tools::design::ipc
 {
 
+/** @brief Transport-level message pairing a topic, serialized payload, and retain flag. */
 struct Envelope
 {
+    /** @brief topic. */
     std::string topic;
+    /** @brief payload. */
     std::string payload;
+    /** @brief retained. */
     bool retained = false;
 };
 

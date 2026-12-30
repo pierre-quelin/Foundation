@@ -56,15 +56,19 @@ public:
      */
     virtual void open(ISecretProvider* secrets = nullptr) = 0;
 
+    /** @brief close. */
     virtual void close() = 0;
 
+    /** @brief isOpen. */
     [[nodiscard]] virtual bool isOpen() const = 0;
 
+    /** @brief prepare. */
     [[nodiscard]] virtual std::unique_ptr<IStatement> prepare(std::string_view sql) = 0;
 
     /** @brief Execute SQL with no result set (DDL / DML without rows). */
     virtual void execute(std::string_view sql) = 0;
 
+    /** @brief begin. */
     [[nodiscard]] virtual std::unique_ptr<ITransaction> begin() = 0;
 
     /** @return Engine id: "sqlite" | "postgres" | "mysql". */

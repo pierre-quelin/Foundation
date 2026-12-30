@@ -30,14 +30,20 @@ class DrivenTimer : public ITimer
 public:
     DrivenTimer();
 
+    /** @brief tick. */
     void tick(util::chrono::Delay step);
 
+    /** @brief start. */
     void start() override;
+    /** @brief stop. */
     void stop() override;
 
+    /** @brief running. */
     [[nodiscard]] bool running() const noexcept override;
 
+    /** @brief setPeriod. */
     void setPeriod(util::chrono::Delay period) override;
+    /** @brief period. */
     [[nodiscard]] util::chrono::Delay period() const noexcept override;
 
 private:

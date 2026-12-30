@@ -23,9 +23,11 @@ struct sqlite3;
 namespace tools::design::db
 {
 
+/** @brief SQLite implementation of @ref tools::design::db::IDatabase. */
 class SqliteDatabase final : public tools::design::factory::IObject, public IDatabase
 {
 public:
+    /** @brief SqliteDatabase. */
     SqliteDatabase(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~SqliteDatabase() override;
 
@@ -33,15 +35,20 @@ public:
     SqliteDatabase& operator=(const SqliteDatabase&) = delete;
 
     void open(ISecretProvider* secrets = nullptr) override;
+    /** @brief close. */
     void close() override;
+    /** @brief isOpen. */
     [[nodiscard]] bool isOpen() const override;
 
+    /** @brief prepare. */
     [[nodiscard]] std::unique_ptr<IStatement> prepare(std::string_view sql) override;
     void execute(std::string_view sql) override;
+    /** @brief begin. */
     [[nodiscard]] std::unique_ptr<ITransaction> begin() override;
 
     [[nodiscard]] std::string engineName() const override;
 
+    /** @brief handle. */
     [[nodiscard]] sqlite3* handle() const noexcept { return _db; }
 
 private:

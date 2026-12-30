@@ -31,6 +31,7 @@ struct ApplicationServices;
 namespace tools::design::scheduler
 {
 
+/** @brief SchedulerShare. */
 enum class SchedulerShare
 {
     Shared,
@@ -45,15 +46,18 @@ enum class SchedulerShare
 class SchedulerService
 {
 public:
+    /** @brief SchedulerService. */
     explicit SchedulerService(const ApplicationServices& app, config::Node poolConfig = {});
     ~SchedulerService();
 
     SchedulerService(const SchedulerService&)            = delete;
     SchedulerService& operator=(const SchedulerService&) = delete;
 
+    /** @brief acquireShared. */
     [[nodiscard]] std::shared_ptr<EventScheduler> acquireShared(
         os::thread::ThreadPriority priority = os::thread::ThreadPriority::Normal);
 
+    /** @brief acquireExclusive. */
     [[nodiscard]] std::shared_ptr<EventScheduler> acquireExclusive(
         std::string name,
         os::thread::ThreadPriority priority = os::thread::ThreadPriority::Normal,
@@ -61,6 +65,7 @@ public:
         const os::thread::CpuAffinity& affinity = os::thread::CpuAffinity::any(),
         std::size_t maxPending                     = 256);
 
+    /** @brief sharedCount. */
     [[nodiscard]] std::size_t sharedCount() const noexcept { return _shared.size(); }
 
     /** @brief Number of exclusive schedulers still held by components (weak refs). */

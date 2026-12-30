@@ -37,17 +37,24 @@ namespace tools::design::ipc
 /** @brief QR / discovery payload exchanged during LocalSend-style initial pairing. */
 struct PairingInfo
 {
+    /** @brief host. */
     std::string host;
+    /** @brief port. */
     std::uint16_t port{0};
+    /** @brief serviceName. */
     std::string serviceName;
+    /** @brief sha256Fingerprint. */
     std::string sha256Fingerprint;
 
+    /** @brief shortCode. */
     [[nodiscard]] std::string shortCode() const
     {
         return computeShortPairingCode(sha256Fingerprint);
     }
 
+    /** @brief toJsonString. */
     [[nodiscard]] std::string toJsonString() const;
+    /** @brief fromJsonString. */
     [[nodiscard]] static std::optional<PairingInfo> fromJsonString(std::string_view jsonText);
 };
 
@@ -57,14 +64,21 @@ struct PairingInfo
 class PinnedPeerStore
 {
 public:
+    /** @brief trust. */
     bool trust(std::string peerId, std::string_view sha256Fingerprint);
+    /** @brief isTrusted. */
     [[nodiscard]] bool isTrusted(std::string_view peerId,
                                  std::string_view sha256Fingerprint) const;
+    /** @brief fingerprintFor. */
     [[nodiscard]] std::optional<std::string> fingerprintFor(std::string_view peerId) const;
+    /** @brief revoke. */
     bool revoke(std::string_view peerId);
+    /** @brief clear. */
     void clear();
 
+    /** @brief toJson. */
     [[nodiscard]] util::json::Json toJson() const;
+    /** @brief loadJson. */
     bool loadJson(const util::json::Json& root);
 
 private:

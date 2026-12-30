@@ -28,6 +28,7 @@ namespace tools::design::factory
 class InstanceRegistry
 {
 public:
+    /** @brief contains. */
     [[nodiscard]] bool contains(const std::string& key) const
     {
         const std::lock_guard<std::mutex> lock(_mutex);
@@ -35,6 +36,7 @@ public:
     }
 
     template <typename T>
+    /** @brief find. */
     [[nodiscard]] std::shared_ptr<T> find(const std::string& key) const
     {
         const std::lock_guard<std::mutex> lock(_mutex);
@@ -63,6 +65,7 @@ public:
         putObject(key, std::shared_ptr<IObject>(std::move(obj), root));
     }
 
+    /** @brief putObject. */
     void putObject(const std::string& key, std::shared_ptr<IObject> obj)
     {
         const std::lock_guard<std::mutex> lock(_mutex);
@@ -82,6 +85,7 @@ public:
         _instances.erase(key);
     }
 
+    /** @brief clear. */
     void clear()
     {
         const std::lock_guard<std::mutex> lock(_mutex);
