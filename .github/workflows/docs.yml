@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   docs:
-    uses: pierre-quelin/.github/.github/workflows/cpp-docs.yml@main
+    uses: pierre-quelin/.github/.github/workflows/cpp-docs.yml@v0.3.0
     with:
       deploy: ${{ github.event_name != 'pull_request' }}
       upload-zip: ${{ !startsWith(github.ref, 'refs/tags/') }}
