@@ -27,6 +27,7 @@ namespace
 
 } // namespace
 
+/** @brief loadResilienceConfig. */
 ResilienceConfig loadResilienceConfig(const tools::design::config::Node& node)
 {
     ResilienceConfig cfg;

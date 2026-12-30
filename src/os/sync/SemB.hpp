@@ -13,22 +13,29 @@
 
 #include "os/sync/SemC.hpp"
 
+/** @brief Mutexes, binary semaphores, and counting semaphores. */
 namespace os::sync
 {
 
+/** @brief Binary semaphore supporting blocking, non-blocking, and timed acquire. */
 class SemB
 {
 public:
+    /** @brief SemB. */
     explicit SemB(bool initiallyAvailable = false) : _sem(initiallyAvailable ? 1 : 0, 1)
     {
     }
 
+    /** @brief acquire. */
     void acquire() { _sem.acquire(); }
 
+    /** @brief try_acquire. */
     [[nodiscard]] bool try_acquire() { return _sem.try_acquire(); }
 
+    /** @brief acquire_for. */
     [[nodiscard]] bool acquire_for(util::chrono::Delay timeout) { return _sem.acquire_for(timeout); }
 
+    /** @brief release. */
     void release() { _sem.release(); }
 
 private:

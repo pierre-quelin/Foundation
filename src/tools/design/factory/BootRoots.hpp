@@ -33,7 +33,9 @@ namespace tools::design::factory
  */
 struct GlobalRoot
 {
+    /** @brief object. */
     std::shared_ptr<IObject> object;
+    /** @brief launchable. */
     ILaunchable* launchable = nullptr;
 };
 

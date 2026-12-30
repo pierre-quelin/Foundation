@@ -23,6 +23,7 @@ namespace tools::design::statemachine::smd
 /** @brief Emitted source files keyed by basename (e.g. @c MyDevice_sm.h). */
 using GeneratedSources = std::map<std::string, std::string>;
 
+/** @brief Code-generation options controlling C++ state-machine output. */
 struct GeneratorOptions
 {
     /** @brief Directory for @c writeFiles (trailing separator optional). */
@@ -38,11 +39,13 @@ struct GeneratorOptions
     std::string includePrefix;
 };
 
+/** @brief Emits Boost.MSM C++ state-machine and pilot files from a parsed SMD document. */
 class StateMachineCppGenerator
 {
 public:
     StateMachineCppGenerator() = delete;
 
+    /** @brief emit. */
     [[nodiscard]] static GeneratedSources emit(const Document& doc,
                                                const GeneratorOptions& options = {});
 

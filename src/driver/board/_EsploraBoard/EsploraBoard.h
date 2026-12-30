@@ -42,15 +42,18 @@ namespace tools::design::config
 class Node;
 }
 
+/** @brief Hardware board driver implementations. */
 namespace driver::board
 {
 
+/** @brief Arduino Esplora board driver implementing @ref io::board::IBoard. */
 class EsploraBoard : public io::board::IBoard,
                      public tools::design::objkit::ObjKit,
                      public tools::design::factory::ILaunchable
 {
 public:
     ~EsploraBoard() override;
+    /** @brief EsploraBoard. */
     EsploraBoard(const tools::design::ApplicationServices& app,
                  tools::design::config::Node node);
     EsploraBoard(const EsploraBoard&)            = delete;
@@ -60,11 +63,13 @@ public:
 
     void launch() override;
 
+    /** @brief state. */
     State state() override;
 
 
 protected:
     [[nodiscard]] std::shared_ptr<tools::design::factory::IObject>
+    /** @brief findItem. */
     findItem(const std::string& name) const override;
 
 private:

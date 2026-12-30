@@ -24,20 +24,28 @@
 namespace tools::design::ipc
 {
 
+/** @brief In-process loopback @ref tools::design::ipc::ITransport for local tests and wiring. */
 class TransportLoopback : public tools::design::factory::IObject, public ITransport
 {
 public:
     TransportLoopback() = default;
+    /** @brief TransportLoopback. */
     TransportLoopback(const tools::design::ApplicationServices& app, tools::design::config::Node node);
 
+    /** @brief connect. */
     void connect() override;
+    /** @brief disconnect. */
     void disconnect() override;
+    /** @brief isConnected. */
     [[nodiscard]] bool isConnected() const override;
 
+    /** @brief publish. */
     void publish(const Envelope& envelope) override;
 
+    /** @brief subscribe. */
     [[nodiscard]] SubscriptionId subscribe(std::string_view filter,
                                            TransportHandler handler) override;
+    /** @brief unsubscribe. */
     void unsubscribe(SubscriptionId id) override;
 
 private:

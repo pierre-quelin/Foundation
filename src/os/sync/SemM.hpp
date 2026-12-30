@@ -33,8 +33,11 @@ namespace os::sync
 class SemM
 {
 public:
+    /** @brief lock. */
     void lock() { _mutex.lock(); }
+    /** @brief unlock. */
     void unlock() { _mutex.unlock(); }
+    /** @brief try_lock. */
     [[nodiscard]] bool try_lock() { return _mutex.try_lock(); }
 
 private:

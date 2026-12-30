@@ -17,9 +17,11 @@
 namespace tools::design::db
 {
 
+/** @brief Exception raised on database connection, statement, or transaction errors. */
 class DbException : public std::runtime_error
 {
 public:
+    /** @brief DbException. */
     explicit DbException(const std::string& message) : std::runtime_error(message)
     {
     }

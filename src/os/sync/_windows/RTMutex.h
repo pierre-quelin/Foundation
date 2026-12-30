@@ -36,10 +36,13 @@ namespace os::sync
 class RTMutex
 {
 public:
+    /** @brief lock. */
     void lock() { _mutex.lock(); }
 
+    /** @brief try_lock. */
     [[nodiscard]] bool try_lock() { return _mutex.try_lock(); }
 
+    /** @brief unlock. */
     void unlock() { _mutex.unlock(); }
 
 private:

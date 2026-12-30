@@ -25,19 +25,30 @@ namespace tools::design::ipc
  */
 struct MqttTransportOptions
 {
+    /** @brief brokerUri. */
     std::string brokerUri{"tcp://127.0.0.1:1883"};
+    /** @brief clientId. */
     std::string clientId;
+    /** @brief username. */
     std::string username;
+    /** @brief password. */
     std::string password;
+    /** @brief passwordEnv. */
     std::string passwordEnv;
 
+    /** @brief keepAliveSec. */
     int keepAliveSec = 60;
 
+    /** @brief caFile. */
     std::string caFile;
+    /** @brief certFile. */
     std::string certFile;
+    /** @brief keyFile. */
     std::string keyFile;
+    /** @brief keyPassword. */
     std::string keyPassword;
 
+    /** @brief connectTimeout. */
     std::chrono::seconds connectTimeout{10};
 };
 

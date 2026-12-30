@@ -22,9 +22,12 @@ class StateMachineBase
 public:
     virtual ~StateMachineBase() = default;
 
+    /** @brief currentStateId. */
     [[nodiscard]] virtual std::uint32_t currentStateId() const = 0;
 
+    /** @brief start. */
     virtual void start() = 0;
+    /** @brief stop. */
     virtual void stop()  = 0;
 };
 

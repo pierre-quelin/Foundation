@@ -38,7 +38,9 @@ class TimeManagerByTimer : public TimeManagerBase<util::chrono::Date>,
                            private os::timer::ITimerListener
 {
 public:
+    /** @brief TimeManagerByTimer. */
     explicit TimeManagerByTimer(os::timer::ITimer& timer, std::size_t maxArmed = 256);
+    /** @brief TimeManagerByTimer. */
     TimeManagerByTimer(const ApplicationServices& app, config::Node node);
 
     ~TimeManagerByTimer() override;
@@ -48,8 +50,11 @@ public:
     void sleep(util::chrono::Delay delay) override;
 
 protected:
+    /** @brief now. */
     [[nodiscard]] util::chrono::Date now() const override;
+    /** @brief dueThreshold. */
     [[nodiscard]] util::chrono::Date dueThreshold() const override;
+    /** @brief waitForDeadline. */
     void waitForDeadline(std::unique_lock<std::mutex>& lock,
                          const util::chrono::Date& deadline) override;
 

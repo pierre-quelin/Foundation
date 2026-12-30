@@ -27,11 +27,14 @@
 namespace io::adc
 {
 
+/** @brief Publishes local @ref io::adc::IADC readings and handles commands over the EventBus. */
 class AdcBridge : public tools::design::factory::IObject,
                   public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief AdcBridge. */
     AdcBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief AdcBridge. */
     AdcBridge(const tools::design::ApplicationServices& app,
               const tools::design::config::Node& node,
               std::shared_ptr<IADC> instance);
@@ -39,7 +42,9 @@ public:
     AdcBridge(const AdcBridge&)            = delete;
     AdcBridge& operator=(const AdcBridge&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

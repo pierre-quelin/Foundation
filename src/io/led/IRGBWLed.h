@@ -18,11 +18,13 @@
 namespace io::led
 {
 
+/** @brief Abstract interface for multi-channel RGB/RGBW LEDs. */
 class IRGBWLed : public ILed
 {
 public:
     virtual ~IRGBWLed() override = default;
 
+    /** @brief ColorId. */
     enum class ColorId
     {
         RED,

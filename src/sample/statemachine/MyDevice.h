@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+/** @brief Sample state-machine device demonstrating generated Boost.MSM integration. */
 namespace sample::statemachine
 {
 
@@ -37,8 +38,10 @@ namespace sample::statemachine
 class MyDevice : public tools::design::objkit::ObjKit
 {
 public:
+    /** @brief State identifiers for the sample @ref sample::statemachine::MyDevice state machine. */
     struct State
     {
+        /** @brief Id. */
         enum Id : std::uint32_t
         {
             NotReady = 0,
@@ -51,8 +54,10 @@ public:
         };
     };
 
+    /** @brief Event message definitions for @ref sample::statemachine::MyDevice. */
     struct Msg
     {
+        /** @brief Id. */
         enum Id : std::uint32_t
         {
             heartbeat = 0,
@@ -66,17 +71,23 @@ public:
         };
     };
 
+    /** @brief StateMachine. */
     using StateMachine = MyDeviceSm;
 
+    /** @brief state. */
     tools::design::signal::Signal<void(State::Id)> state;
 
+    /** @brief MyDevice. */
     MyDevice(const tools::design::ApplicationServices& app, tools::design::config::Node node);
 
     ~MyDevice() override;
 
+    /** @brief transfer. */
     void transfer();
+    /** @brief reset. */
     void reset();
 
+    /** @brief stateId. */
     [[nodiscard]] State::Id stateId() const
     {
         return static_cast<State::Id>(_stateId.load());

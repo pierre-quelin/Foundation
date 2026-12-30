@@ -63,6 +63,7 @@ void usage(const char* argv0)
 
 } // namespace
 
+/** @brief main. */
 int main(const int argc, char* argv[])
 {
     std::string smdPath;

@@ -26,6 +26,7 @@ ConfigCenterPtr& storage()
 
 } // namespace
 
+/** @brief install. */
 void install(ConfigCenterPtr center)
 {
     if (center == nullptr)
@@ -35,6 +36,7 @@ void install(ConfigCenterPtr center)
     storage() = std::move(center);
 }
 
+/** @brief current. */
 ConfigCenterPtr current()
 {
     const ConfigCenterPtr& center = storage();
@@ -45,6 +47,7 @@ ConfigCenterPtr current()
     return center;
 }
 
+/** @brief reset. */
 void reset()
 {
     storage().reset();

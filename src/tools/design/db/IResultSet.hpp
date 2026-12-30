@@ -26,18 +26,27 @@ class IRow
 public:
     virtual ~IRow() = default;
 
+    /** @brief columnCount. */
     [[nodiscard]] virtual std::size_t columnCount() const = 0;
 
+    /** @brief isNull. */
     [[nodiscard]] virtual bool isNull(std::size_t index) const     = 0;
+    /** @brief isNull. */
     [[nodiscard]] virtual bool isNull(std::string_view name) const = 0;
 
+    /** @brief getInt64. */
     [[nodiscard]] virtual std::int64_t getInt64(std::size_t index) const     = 0;
+    /** @brief getInt64. */
     [[nodiscard]] virtual std::int64_t getInt64(std::string_view name) const = 0;
 
+    /** @brief getDouble. */
     [[nodiscard]] virtual double getDouble(std::size_t index) const     = 0;
+    /** @brief getDouble. */
     [[nodiscard]] virtual double getDouble(std::string_view name) const = 0;
 
+    /** @brief getText. */
     [[nodiscard]] virtual std::string getText(std::size_t index) const     = 0;
+    /** @brief getText. */
     [[nodiscard]] virtual std::string getText(std::string_view name) const = 0;
 };
 
@@ -52,6 +61,7 @@ public:
     /** @brief Advance to the next row; false when exhausted. */
     virtual bool next() = 0;
 
+    /** @brief row. */
     [[nodiscard]] virtual const IRow& row() const = 0;
 };
 

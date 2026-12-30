@@ -76,6 +76,7 @@ namespace tools::design::config
 class PlatformResolvedNode
 {
 public:
+    /** @brief PlatformResolvedNode. */
     PlatformResolvedNode(const Node& node, std::string_view platformName) : _original(node)
     {
         auto merged = resolvePlatformJson(node, platformName);
@@ -87,6 +88,7 @@ public:
         }
     }
 
+    /** @brief get. */
     [[nodiscard]] Node get() const
     {
         return _useEphemeral ? _ephemeral : _original;

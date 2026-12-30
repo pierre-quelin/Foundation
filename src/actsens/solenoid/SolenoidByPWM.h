@@ -22,11 +22,13 @@
 namespace actsens::solenoid
 {
 
+/** @brief Solenoid actuator driven via PWM with timed holding-power reduction. */
 class SolenoidByPWM : public ISolenoid, public tools::design::objkit::ObjKit
 {
 public:
     ~SolenoidByPWM() override;
 
+    /** @brief SolenoidByPWM. */
     SolenoidByPWM(const tools::design::ApplicationServices& app, tools::design::config::Node node);
     SolenoidByPWM(const SolenoidByPWM&)            = delete;
     SolenoidByPWM& operator=(const SolenoidByPWM&) = delete;

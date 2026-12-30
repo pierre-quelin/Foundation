@@ -16,6 +16,7 @@
 namespace tools::design::time
 {
 
+/** @brief TimeManager. */
 using TimeManager = ITimeManager;
 
 } // namespace tools::design::time

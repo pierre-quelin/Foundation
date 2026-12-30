@@ -29,11 +29,14 @@
 namespace os::serport
 {
 
+/** @brief Exposes a local @ref os::serport::ISerport stream and controls over the EventBus. */
 class SerportBridge : public tools::design::factory::IObject,
                       public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief SerportBridge. */
     SerportBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief SerportBridge. */
     SerportBridge(const tools::design::ApplicationServices& app,
                   const tools::design::config::Node& node,
                   std::shared_ptr<ISerport> instance);
@@ -45,7 +48,9 @@ public:
 
     void launch() override;
 
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

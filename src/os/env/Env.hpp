@@ -15,6 +15,7 @@
 #include <string>
 #include <string_view>
 
+/** @brief Portable environment variable lookup helpers. */
 namespace os::env
 {
 

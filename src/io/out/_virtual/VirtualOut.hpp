@@ -19,9 +19,11 @@
 namespace io::out
 {
 
+/** @brief In-memory @ref io::out::IOut implementation for tests and simulation. */
 class VirtualOut final : public tools::design::objkit::ObjKit, public IOut
 {
 public:
+    /** @brief VirtualOut. */
     VirtualOut(const tools::design::ApplicationServices& app,
                tools::design::config::Node node);
     ~VirtualOut() override = default;

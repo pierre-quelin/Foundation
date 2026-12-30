@@ -36,13 +36,21 @@ namespace scheduler
 class SchedulerService;
 } // namespace scheduler
 
+/** @brief LogServicePtr. */
 using LogServicePtr       = std::shared_ptr<util::logger::LogService>;
+/** @brief TimerPtr. */
 using TimerPtr            = std::shared_ptr<os::timer::ITimer>;
+/** @brief TimeManagerPtr. */
 using TimeManagerPtr      = std::shared_ptr<time::ITimeManager>;
+/** @brief InstanceRegistryPtr. */
 using InstanceRegistryPtr = std::shared_ptr<factory::InstanceRegistry>;
+/** @brief ConfigCenterPtr. */
 using ConfigCenterPtr     = config::ConfigCenterPtr;
+/** @brief SchedulerServicePtr. */
 using SchedulerServicePtr = std::shared_ptr<scheduler::SchedulerService>;
+/** @brief DatabasePtr. */
 using DatabasePtr         = std::shared_ptr<db::IDatabase>;
+/** @brief EventBusPtr. */
 using EventBusPtr         = std::shared_ptr<ipc::IEventBus>;
 
 /**
@@ -61,15 +69,23 @@ using EventBusPtr         = std::shared_ptr<ipc::IEventBus>;
  */
 struct ApplicationServices
 {
+    /** @brief logs. */
     LogServicePtr logs;
+    /** @brief timer. */
     TimerPtr timer;
+    /** @brief timeManager. */
     TimeManagerPtr timeManager;
+    /** @brief config. */
     ConfigCenterPtr config;
     // Declared before instances so destruction order stops Bridges (in instances)
     // while EventBus / scheduler are still alive.
+    /** @brief eventBus. */
     EventBusPtr eventBus;
+    /** @brief schedulerService. */
     mutable SchedulerServicePtr schedulerService;
+    /** @brief db. */
     DatabasePtr db;
+    /** @brief instances. */
     mutable InstanceRegistryPtr instances;
 
     /**
@@ -103,8 +119,10 @@ struct ApplicationServices
     [[nodiscard]] std::shared_ptr<util::logger::Logger> loggerPtr(std::string_view channel,
                                                                   const config::Node& levelSource) const;
 
+    /** @brief timeManagerService. */
     [[nodiscard]] time::ITimeManager& timeManagerService() const;
 
+    /** @brief timerService. */
     [[nodiscard]] os::timer::ITimer& timerService() const;
 
     /**
@@ -113,6 +131,7 @@ struct ApplicationServices
      */
     [[nodiscard]] scheduler::SchedulerService& schedulerServiceRef() const;
 
+    /** @brief root. */
     [[nodiscard]] config::Node root() const;
 
     /** Resolves a dotted reference from the document root (e.g. "Board.Device"). */

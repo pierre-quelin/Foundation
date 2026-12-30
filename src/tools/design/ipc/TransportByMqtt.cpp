@@ -81,6 +81,7 @@ mqtt::connect_options buildConnectOptions(const MqttTransportOptions& options,
 
 } // namespace
 
+/** @brief optionsFromNode. */
 [[nodiscard]] MqttTransportOptions optionsFromNode(const config::Node& node)
 {
     MqttTransportOptions opt;

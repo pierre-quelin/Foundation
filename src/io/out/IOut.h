@@ -17,6 +17,7 @@
 namespace io::out
 {
 
+/** @brief Abstract interface for digital output channels. */
 class IOut
 {
 public:

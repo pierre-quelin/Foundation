@@ -32,17 +32,21 @@
 namespace io::pwm
 {
 
+/** @brief Remote proxy implementing @ref io::pwm::IPWM over the EventBus. */
 class PwmGhost : public tools::design::factory::IObject,
                  public IPWM,
                  public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief PwmGhost. */
     PwmGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~PwmGhost() override;
     PwmGhost(const PwmGhost&)            = delete;
     PwmGhost& operator=(const PwmGhost&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
     [[nodiscard]] io::IoError init() override;
     [[nodiscard]] State state() const override;

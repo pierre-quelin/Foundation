@@ -31,10 +31,12 @@ class Node;
 namespace io::adc
 {
 
+/** @brief @ref io::adc::IADC channel backed by @ref driver::chip::MCP2221. */
 class ADCByMCP2221 : public tools::design::factory::IObject, public IADC
 {
 public:
     ~ADCByMCP2221() override = default;
+    /** @brief ADCByMCP2221. */
     ADCByMCP2221(const tools::design::ApplicationServices& app,
                  const tools::design::config::Node& node);
     ADCByMCP2221(const ADCByMCP2221&)            = delete;
@@ -46,6 +48,7 @@ public:
 
     [[nodiscard]] util::error::Result<double, io::IoError> get() const override;
 
+    /** @brief refreshValues. */
     [[nodiscard]] io::IoError refreshValues(const std::array<unsigned int, 3>& adcDatas);
 
 private:

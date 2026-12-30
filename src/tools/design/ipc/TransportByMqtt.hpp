@@ -31,31 +31,42 @@ class async_client;
 namespace tools::design::ipc
 {
 
+/** @brief MQTT-backed implementation of @ref tools::design::ipc::ITransport with resilience tracking. */
 class TransportByMqtt final : public tools::design::factory::IObject, public ITransport
 {
 public:
+    /** @brief TransportByMqtt. */
     explicit TransportByMqtt(MqttTransportOptions options);
+    /** @brief TransportByMqtt. */
     TransportByMqtt(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~TransportByMqtt() override;
 
     TransportByMqtt(const TransportByMqtt&)            = delete;
     TransportByMqtt& operator=(const TransportByMqtt&) = delete;
 
+    /** @brief connect. */
     void connect() override;
+    /** @brief disconnect. */
     void disconnect() override;
+    /** @brief isConnected. */
     [[nodiscard]] bool isConnected() const override;
 
+    /** @brief publish. */
     void publish(const Envelope& envelope) override;
 
+    /** @brief subscribe. */
     [[nodiscard]] SubscriptionId subscribe(std::string_view filter,
                                            TransportHandler handler) override;
+    /** @brief unsubscribe. */
     void unsubscribe(SubscriptionId id) override;
 
+    /** @brief resilience. */
     [[nodiscard]] tools::design::resilience::ResilienceMonitor& resilience() noexcept
     {
         return _resilience;
     }
 
+    /** @brief resilience. */
     [[nodiscard]] const tools::design::resilience::ResilienceMonitor& resilience() const noexcept
     {
         return _resilience;

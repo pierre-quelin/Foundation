@@ -41,13 +41,16 @@ class Node;
 } // namespace config
 } // namespace tools::design
 
+/** @brief Integrated-circuit driver implementations (I2C/USB expanders and PWM controllers). */
 namespace driver::chip
 {
 
+/** @brief Microchip MCP2221 USB-to-I2C/GPIO/ADC bridge driver implementing @ref protocol::i2c::I2CMaster. */
 class MCP2221 final : public tools::design::factory::IObject, public protocol::i2c::I2CMaster
 {
 public:
     ~MCP2221() override;
+    /** @brief MCP2221. */
     MCP2221(const tools::design::ApplicationServices& app,
             const tools::design::config::Node& node);
     MCP2221(const MCP2221&)            = delete;
@@ -64,6 +67,7 @@ public:
     [[nodiscard]] protocol::i2c::I2cError busCycleBegin() override;
 
     // I2C Master
+    /** @brief setSpeed. */
     [[nodiscard]] protocol::i2c::I2cError setSpeed(I2CMaster::Speed speed) override;
     [[nodiscard]] util::error::IoResult<protocol::i2c::I2cError> read(uint8_t addr, uint8_t* buf, size_t len) override;
     [[nodiscard]] util::error::IoResult<protocol::i2c::I2cError> write(uint8_t addr, const uint8_t* buf, size_t len) override;
@@ -77,6 +81,7 @@ public:
     [[nodiscard]] protocol::i2c::I2cError writeBlock(uint8_t addr, uint8_t cmd, const std::vector<uint8_t>& values) override;
 
     // ADC
+    /** @brief GPPin. */
     enum class GPPin
     {
         GP0 = 0,
@@ -84,6 +89,7 @@ public:
         GP2 = 2,
         GP3 = 3,
     };
+    /** @brief GPMode. */
     enum class GPMode
     {
         GPIO,
@@ -97,6 +103,7 @@ public:
         LED_UTX,
         IOC
     };
+    /** @brief GPIODirection. */
     enum class GPIODirection
     {
         OUTPUT          = 0,
@@ -123,6 +130,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError setGPIODirection(GPPin pin, GPIODirection dir);
 
+    /** @brief GPIOState. */
     enum class GPIOState
     {
         LOW             = 0,
@@ -147,6 +155,7 @@ public:
      */
     [[nodiscard]] util::error::Result<GPIOState, protocol::i2c::I2cError> getGPIOState(GPPin pin);
 
+    /** @brief GPVRef. */
     enum class GPVRef
     {
         VREF_VDD  = 0,

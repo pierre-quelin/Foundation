@@ -55,10 +55,13 @@ public:
     RTMutex(const RTMutex&)            = delete;
     RTMutex& operator=(const RTMutex&) = delete;
 
+    /** @brief lock. */
     void lock() { pthread_mutex_lock(&_mutex); }
 
+    /** @brief try_lock. */
     [[nodiscard]] bool try_lock() { return pthread_mutex_trylock(&_mutex) == 0; }
 
+    /** @brief unlock. */
     void unlock() { pthread_mutex_unlock(&_mutex); }
 
 private:

@@ -19,9 +19,11 @@
 namespace io::adc
 {
 
+/** @brief In-memory @ref io::adc::IADC double supporting value injection in tests. */
 class VirtualADC final : public tools::design::objkit::ObjKit, public IADC
 {
 public:
+    /** @brief VirtualADC. */
     VirtualADC(const tools::design::ApplicationServices& app,
                tools::design::config::Node node);
     ~VirtualADC() override = default;
@@ -29,6 +31,7 @@ public:
     [[nodiscard]] io::IoError init() override;
     [[nodiscard]] util::error::Result<double, io::IoError> get() const override;
 
+    /** @brief inject. */
     void inject(double value);
 
 private:

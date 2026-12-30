@@ -21,9 +21,11 @@
 namespace os::sync
 {
 
+/** @brief Bounded counting semaphore supporting blocking, non-blocking, and timed acquire. */
 class SemC
 {
 public:
+    /** @brief SemC. */
     explicit SemC(std::ptrdiff_t initial  = 0,
                   std::ptrdiff_t maxCount = std::numeric_limits<std::ptrdiff_t>::max()) : _count(initial), _maxCount(maxCount)
     {
@@ -32,6 +34,7 @@ public:
     SemC(const SemC&)            = delete;
     SemC& operator=(const SemC&) = delete;
 
+    /** @brief acquire. */
     void acquire()
     {
         std::unique_lock lock(_mutex);
@@ -40,6 +43,7 @@ public:
         --_count;
     }
 
+    /** @brief try_acquire. */
     [[nodiscard]] bool try_acquire()
     {
         std::lock_guard lock(_mutex);
@@ -51,6 +55,7 @@ public:
         return true;
     }
 
+    /** @brief acquire_for. */
     [[nodiscard]] bool acquire_for(util::chrono::Delay timeout)
     {
         if (isInfinite(timeout))
@@ -69,6 +74,7 @@ public:
         return true;
     }
 
+    /** @brief release. */
     void release(std::ptrdiff_t update = 1)
     {
         if (update <= 0)
@@ -93,6 +99,7 @@ public:
         }
     }
 
+    /** @brief available. */
     [[nodiscard]] std::ptrdiff_t available() const
     {
         std::lock_guard lock(_mutex);

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 
+/** @brief Serial link framing protocols. */
 namespace protocol::serial::iso1745
 {
 

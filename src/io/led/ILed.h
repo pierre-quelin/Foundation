@@ -15,9 +15,11 @@
 
 #include <chrono>
 
+/** @brief Single-channel and RGB/RGBW LED interfaces and implementations. */
 namespace io::led
 {
 
+/** @brief Abstract interface for single-channel LEDs with optional blink control. */
 class ILed
 {
 public:
@@ -30,6 +32,7 @@ public:
      */
     [[nodiscard]] virtual io::IoError init() = 0;
 
+    /** @brief State. */
     enum class State
     {
         Off,
@@ -50,6 +53,7 @@ public:
      */
     [[nodiscard]] virtual io::IoError state(const State& state) = 0;
 
+    /** @brief Blink timing configuration for @ref io::led::ILed. */
     class BlinkCtrl
     {
     public:

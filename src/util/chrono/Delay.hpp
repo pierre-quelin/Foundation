@@ -50,16 +50,19 @@ class Delay
 {
 public:
     template <typename Rep, typename Period>
+    /** @brief Delay. */
     constexpr explicit Delay(std::chrono::duration<Rep, Period> d) noexcept
         : _ns(std::chrono::duration_cast<std::chrono::nanoseconds>(d))
     {
     }
 
+    /** @brief Delay. */
     constexpr explicit Delay(std::chrono::nanoseconds ns) noexcept
         : _ns(ns)
     {
     }
 
+    /** @brief parse. */
     [[nodiscard]] static Delay parse(std::string_view text)
     {
         if (text.empty())
@@ -116,49 +119,59 @@ public:
         throw std::invalid_argument("Delay::parse: unsupported suffix");
     }
 
+    /** @brief max. */
     [[nodiscard]] static Delay max() noexcept
     {
         return Delay{std::chrono::nanoseconds::max()};
     }
 
+    /** @brief toNanoseconds. */
     [[nodiscard]] constexpr std::chrono::nanoseconds toNanoseconds() const noexcept
     {
         return _ns;
     }
 
+    /** @brief Overloaded operator+=. */
     Delay& operator+=(const Delay& rhs) noexcept
     {
         _ns += rhs._ns;
         return *this;
     }
 
+    /** @brief Overloaded operator-. */
     [[nodiscard]] constexpr Delay operator-() const noexcept { return Delay{-_ns}; }
 
+    /** @brief Overloaded operator==. */
     [[nodiscard]] friend constexpr bool operator==(const Delay& lhs, const Delay& rhs) noexcept
     {
         return lhs._ns == rhs._ns;
     }
 
+    /** @brief Overloaded operator!=. */
     [[nodiscard]] friend constexpr bool operator!=(const Delay& lhs, const Delay& rhs) noexcept
     {
         return !(lhs == rhs);
     }
 
+    /** @brief Overloaded operator<. */
     [[nodiscard]] friend constexpr bool operator<(const Delay& lhs, const Delay& rhs) noexcept
     {
         return lhs._ns < rhs._ns;
     }
 
+    /** @brief Overloaded operator>. */
     [[nodiscard]] friend constexpr bool operator>(const Delay& lhs, const Delay& rhs) noexcept
     {
         return rhs < lhs;
     }
 
+    /** @brief Overloaded operator<=. */
     [[nodiscard]] friend constexpr bool operator<=(const Delay& lhs, const Delay& rhs) noexcept
     {
         return !(rhs < lhs);
     }
 
+    /** @brief Overloaded operator>=. */
     [[nodiscard]] friend constexpr bool operator>=(const Delay& lhs, const Delay& rhs) noexcept
     {
         return !(lhs < rhs);
@@ -168,16 +181,19 @@ private:
     std::chrono::nanoseconds _ns;
 };
 
+/** @brief Overloaded operator+. */
 [[nodiscard]] inline constexpr Delay operator+(Delay lhs, const Delay& rhs) noexcept
 {
     return Delay{lhs.toNanoseconds() + rhs.toNanoseconds()};
 }
 
+/** @brief Overloaded operator-. */
 [[nodiscard]] inline constexpr Delay operator-(Delay lhs, const Delay& rhs) noexcept
 {
     return Delay{lhs.toNanoseconds() - rhs.toNanoseconds()};
 }
 
+/** @brief Overloaded operator*. */
 [[nodiscard]] inline constexpr Delay operator*(int scalar, Delay delay) noexcept
 {
     return Delay{delay.toNanoseconds() * scalar};

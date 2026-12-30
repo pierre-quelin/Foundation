@@ -32,12 +32,15 @@ class Node;
 namespace driver::board
 {
 
+/** @brief On-board Esplora RGB LED implementing @ref io::led::IRGBWLed. */
 class EsploraRGBLed : public tools::design::factory::IObject, public io::led::IRGBWLed
 {
 public:
+    /** @brief RgbSink. */
     using RgbSink = std::function<void(std::uint8_t red, std::uint8_t green, std::uint8_t blue)>;
 
     ~EsploraRGBLed() override = default;
+    /** @brief EsploraRGBLed. */
     EsploraRGBLed(const tools::design::ApplicationServices& app,
                   tools::design::config::Node node);
     EsploraRGBLed(const EsploraRGBLed&)            = delete;
@@ -56,6 +59,7 @@ public:
     [[nodiscard]] Color brightness() const override;
     [[nodiscard]] io::IoError brightness(const Color& color) override;
 
+    /** @brief setRgbSink. */
     void setRgbSink(RgbSink sink);
 
 private:

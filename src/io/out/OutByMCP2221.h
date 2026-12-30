@@ -32,10 +32,12 @@ class Node;
 namespace io::out
 {
 
+/** @brief @ref io::out::IOut digital output backed by @ref driver::chip::MCP2221. */
 class OutByMCP2221 final : public tools::design::factory::IObject, public IOut
 {
 public:
     ~OutByMCP2221() override;
+    /** @brief OutByMCP2221. */
     OutByMCP2221(const tools::design::ApplicationServices& app,
                  const tools::design::config::Node& node);
     OutByMCP2221(const OutByMCP2221&)            = delete;

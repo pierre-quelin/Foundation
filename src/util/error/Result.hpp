@@ -17,16 +17,20 @@ namespace util::error
 {
 
 template <typename T, typename E>
+/** @brief Value-plus-status return wrapper pairing a payload with an error code. */
 struct [[nodiscard]] Result
 {
+    /** @brief value. */
     T value{};
     E error{}; ///< Convention: E::None == 0
 
+    /** @brief ok. */
     [[nodiscard]] constexpr bool ok() const noexcept
     {
         return error == E{};
     }
 
+    /** @brief Overloaded operator bool. */
     [[nodiscard]] constexpr explicit operator bool() const noexcept
     {
         return ok();
@@ -34,6 +38,7 @@ struct [[nodiscard]] Result
 };
 
 template <typename E>
+/** @brief IoResult. */
 using IoResult = Result<std::size_t, E>;
 
 } // namespace util::error

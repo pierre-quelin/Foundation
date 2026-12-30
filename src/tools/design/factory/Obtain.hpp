@@ -27,6 +27,7 @@
 namespace tools::design::factory
 {
 
+/** @brief ensureInstances. */
 inline void ensureInstances(const ApplicationServices& app)
 {
     if (app.instances == nullptr)
@@ -35,6 +36,7 @@ inline void ensureInstances(const ApplicationServices& app)
     }
 }
 
+/** @brief bridgedTypeName. */
 [[nodiscard]] inline std::string bridgedTypeName(config::Node node)
 {
     if (!node.contains("Bridged") || !node["Bridged"].is_string())
@@ -44,6 +46,7 @@ inline void ensureInstances(const ApplicationServices& app)
     return node["Bridged"].value<std::string>();
 }
 
+/** @brief derivedInstanceKey. */
 [[nodiscard]] inline std::string derivedInstanceKey(std::string_view base, std::string_view suffix)
 {
     std::string key{base};
@@ -52,6 +55,7 @@ inline void ensureInstances(const ApplicationServices& app)
     return key;
 }
 
+/** @brief maybeAttachBridge. */
 inline void maybeAttachBridge(const ApplicationServices& app, const config::Node& node)
 {
     config::PlatformResolvedNode resolved(node, app.platformName);
@@ -104,6 +108,7 @@ template <typename T>
 }
 
 template <typename T>
+/** @brief createShared. */
 [[nodiscard]] std::shared_ptr<T> createShared(const ApplicationServices& app,
                                               const config::Node& node,
                                               std::string_view name)

@@ -19,12 +19,16 @@
 namespace tools::design::config
 {
 
+/** @brief In-memory @ref tools::design::config::IConfigCenter backed by a JSON document. */
 class LocalConfigCenter final : public IConfigCenter
 {
 public:
+    /** @brief LocalConfigCenter. */
     explicit LocalConfigCenter(util::json::Json root);
 
+    /** @brief root. */
     [[nodiscard]] Node root() override;
+    /** @brief root. */
     [[nodiscard]] Node root() const override;
 
     [[nodiscard]] std::string toJsonString() const override;

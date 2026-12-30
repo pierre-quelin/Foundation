@@ -27,10 +27,12 @@ class Node;
 namespace driver::board
 {
 
+/** @brief On-board Esplora push-button input implementing @ref io::in::IIn. */
 class EsploraSwitch : public tools::design::factory::IObject, public io::in::IIn
 {
 public:
     ~EsploraSwitch() override = default;
+    /** @brief EsploraSwitch. */
     EsploraSwitch(const tools::design::ApplicationServices& app,
                   tools::design::config::Node node);
     EsploraSwitch(const EsploraSwitch&)            = delete;

@@ -28,11 +28,14 @@
 namespace io::in
 {
 
+/** @brief Publishes local @ref io::in::IIn state changes over the EventBus. */
 class InBridge : public tools::design::factory::IObject,
                  public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief InBridge. */
     InBridge(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
+    /** @brief InBridge. */
     InBridge(const tools::design::ApplicationServices& app,
              const tools::design::config::Node& node,
              std::shared_ptr<IIn> instance);
@@ -44,7 +47,9 @@ public:
 
     void launch() override;
 
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
 
 private:

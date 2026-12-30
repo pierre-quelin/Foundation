@@ -22,6 +22,7 @@
 namespace tools::design::ipc
 {
 
+/** @brief BridgeProtocolVersion. */
 inline constexpr std::uint32_t BridgeProtocolVersion = 1U;
 
 /** @brief Logical domain multiplexed over a bridge transport. */
@@ -50,6 +51,7 @@ enum class BridgeStatus : std::uint8_t
     Error = 1,
 };
 
+/** @brief toString. */
 [[nodiscard]] constexpr std::string_view toString(const BridgeDomain domain) noexcept
 {
     switch (domain)
@@ -70,6 +72,7 @@ enum class BridgeStatus : std::uint8_t
     return "sys";
 }
 
+/** @brief bridgeDomainFromString. */
 [[nodiscard]] inline std::optional<BridgeDomain> bridgeDomainFromString(
     const std::string_view s) noexcept
 {
@@ -100,6 +103,7 @@ enum class BridgeStatus : std::uint8_t
     return std::nullopt;
 }
 
+/** @brief toString. */
 [[nodiscard]] constexpr std::string_view toString(const BridgeMessageType type) noexcept
 {
     switch (type)
@@ -114,6 +118,7 @@ enum class BridgeStatus : std::uint8_t
     return "req";
 }
 
+/** @brief bridgeMessageTypeFromString. */
 [[nodiscard]] inline std::optional<BridgeMessageType> bridgeMessageTypeFromString(
     const std::string_view s) noexcept
 {
@@ -132,6 +137,7 @@ enum class BridgeStatus : std::uint8_t
     return std::nullopt;
 }
 
+/** @brief toString. */
 [[nodiscard]] constexpr std::string_view toString(const BridgeStatus status) noexcept
 {
     switch (status)
@@ -144,6 +150,7 @@ enum class BridgeStatus : std::uint8_t
     return "ok";
 }
 
+/** @brief bridgeStatusFromString. */
 [[nodiscard]] inline std::optional<BridgeStatus> bridgeStatusFromString(
     const std::string_view s) noexcept
 {
@@ -161,14 +168,23 @@ enum class BridgeStatus : std::uint8_t
 /** @brief Unified bridge message envelope (NDJSON v1). */
 struct BridgeMessage
 {
+    /** @brief v. */
     std::uint32_t v{BridgeProtocolVersion};
+    /** @brief domain. */
     BridgeDomain domain{BridgeDomain::Sys};
+    /** @brief type. */
     BridgeMessageType type{BridgeMessageType::Req};
+    /** @brief id. */
     std::string id;
+    /** @brief op. */
     std::string op;
+    /** @brief status. */
     BridgeStatus status{BridgeStatus::Ok};
+    /** @brief errorCode. */
     std::string errorCode;
+    /** @brief errorMessage. */
     std::string errorMessage;
+    /** @brief payload. */
     util::json::Json payload = util::json::Json::object();
 };
 
@@ -196,6 +212,7 @@ public:
     /** @brief Discard any buffered incomplete line. */
     void reset();
 
+    /** @brief bufferedBytes. */
     [[nodiscard]] std::size_t bufferedBytes() const noexcept { return _buffer.size(); }
 
 private:

@@ -31,7 +31,9 @@ class IConfigCenter
 public:
     virtual ~IConfigCenter() = default;
 
+    /** @brief root. */
     [[nodiscard]] virtual Node root()       = 0;
+    /** @brief root. */
     [[nodiscard]] virtual Node root() const = 0;
 
     /** @brief Serializes the current tree (JSON). */
@@ -41,6 +43,7 @@ public:
     virtual void save(const std::filesystem::path& path) const = 0;
 };
 
+/** @brief ConfigCenterPtr. */
 using ConfigCenterPtr = std::shared_ptr<IConfigCenter>;
 
 } // namespace tools::design::config

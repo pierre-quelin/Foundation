@@ -29,6 +29,7 @@
 namespace tools::design::factory
 {
 
+/** @brief ErasedObject. */
 using ErasedObject = std::shared_ptr<void>;
 
 /**
@@ -47,8 +48,11 @@ using OwnedPtr = std::shared_ptr<T>;
  */
 struct CreatedObject
 {
+    /** @brief object. */
     ErasedObject object;
+    /** @brief asObject. */
     IObject* asObject       = nullptr;
+    /** @brief launchable. */
     ILaunchable* launchable = nullptr;
 };
 
@@ -72,17 +76,20 @@ template <typename T>
 }
 
 template <typename T>
+/** @brief shareAs. */
 [[nodiscard]] inline std::shared_ptr<T> shareAs(CreatedObject&& created)
 {
     return adoptAs<T>(std::move(created));
 }
 
 template <typename T>
+/** @brief shareOwned. */
 [[nodiscard]] inline std::shared_ptr<T> shareOwned(OwnedPtr<T> owned)
 {
     return owned;
 }
 
+/** @brief Creator. */
 using Creator = std::function<CreatedObject(const ApplicationServices&, const config::Node&)>;
 
 /**
@@ -91,8 +98,10 @@ using Creator = std::function<CreatedObject(const ApplicationServices&, const co
 class Registry
 {
 public:
+    /** @brief instance. */
     [[nodiscard]] static Registry& instance();
 
+    /** @brief add. */
     void add(std::string name, Creator creator);
 
     /**
@@ -109,8 +118,10 @@ public:
     /** @brief Drop all InstanceOf redirects (unit-test isolation). */
     void clearAliases();
 
+    /** @brief find. */
     [[nodiscard]] Creator find(std::string_view name) const;
 
+    /** @brief contains. */
     [[nodiscard]] bool contains(std::string_view name) const;
 
 private:

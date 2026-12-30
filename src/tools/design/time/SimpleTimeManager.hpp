@@ -41,7 +41,9 @@ namespace tools::design::time
 class SimpleTimeManager : public TimeManagerBase<std::chrono::steady_clock::time_point>
 {
 public:
+    /** @brief SimpleTimeManager. */
     explicit SimpleTimeManager(std::size_t maxArmed = 256);
+    /** @brief SimpleTimeManager. */
     SimpleTimeManager(const ApplicationServices& app, config::Node node);
 
     ~SimpleTimeManager() override;
@@ -51,8 +53,11 @@ public:
     void sleep(util::chrono::Delay delay) override;
 
 protected:
+    /** @brief now. */
     [[nodiscard]] std::chrono::steady_clock::time_point now() const override;
+    /** @brief dueThreshold. */
     [[nodiscard]] std::chrono::steady_clock::time_point dueThreshold() const override;
+    /** @brief waitForDeadline. */
     void waitForDeadline(std::unique_lock<std::mutex>& lock,
                          const std::chrono::steady_clock::time_point& deadline) override;
 

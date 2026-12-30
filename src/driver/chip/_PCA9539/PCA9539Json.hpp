@@ -19,6 +19,7 @@
 namespace driver::chip
 {
 
+/** @brief JSON enum serialization mapping. */
 JSON_SERIALIZE_ENUM(
     PCA9539::Pin,
     {{PCA9539::Pin::P00, "P00"},

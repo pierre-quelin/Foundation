@@ -39,10 +39,12 @@ class Node;
 namespace driver::chip
 {
 
+/** @brief NXP PCA9635 16-channel I2C PWM LED controller driver built on @ref protocol::i2c::I2CSlave. */
 class PCA9635 final : public tools::design::factory::IObject, public protocol::i2c::I2CSlave
 {
 public:
     ~PCA9635() override = default;
+    /** @brief PCA9635. */
     PCA9635(const tools::design::ApplicationServices& app,
             tools::design::config::Node node);
     PCA9635(const PCA9635&)            = delete;
@@ -65,6 +67,7 @@ public:
     [[nodiscard]] protocol::i2c::I2cError sleep();
 
     // Mode configuration
+    /** @brief GrpCtrl. */
     enum class GrpCtrl
     {
         DIMMING  = 0,
@@ -78,6 +81,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError setModeGrpCtrl(GrpCtrl grpCtrl = GrpCtrl::DIMMING);
 
+    /** @brief LogicState. */
     enum class LogicState
     {
         NOT_INVERTED = 0,
@@ -93,6 +97,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError setModeOutLogicState(LogicState state = LogicState::NOT_INVERTED);
 
+    /** @brief Driver. */
     enum class Driver
     {
         OPEN_DRAIN = 0,
@@ -108,6 +113,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError setModeOutDrv(Driver driver = Driver::TOTEM_POLE);
 
+    /** @brief OELogicState. */
     enum class OELogicState
     {
         LOW    = 0,
@@ -146,6 +152,7 @@ public:
      */
     [[nodiscard]] protocol::i2c::I2cError setBlinkingGrpCtrl(uint8_t pwm = 0xFF, uint8_t freq = 0);
 
+    /** @brief Led. */
     enum class Led
     {
         LED0  = 0x00,
@@ -165,6 +172,7 @@ public:
         LED14 = 0x0E,
         LED15 = 0x0F
     };
+    /** @brief LedDriver. */
     enum class LedDriver
     {
         LDRx_OFF     = 0x00, // LED driver x is off (default power-up state).

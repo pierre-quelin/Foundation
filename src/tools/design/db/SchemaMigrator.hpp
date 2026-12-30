@@ -29,8 +29,10 @@ namespace tools::design::db
 class SchemaMigrator : public IMigrator
 {
 public:
+    /** @brief SchemaMigrator. */
     SchemaMigrator(IDatabase& db, std::filesystem::path migrationsDir);
 
+    /** @brief currentVersion. */
     [[nodiscard]] int currentVersion() override;
     void migrateTo(int targetVersion) override;
 

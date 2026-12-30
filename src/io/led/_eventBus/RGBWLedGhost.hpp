@@ -32,17 +32,21 @@
 namespace io::led
 {
 
+/** @brief Remote proxy implementing @ref io::led::IRGBWLed over the EventBus. */
 class RGBWLedGhost : public tools::design::factory::IObject,
                      public IRGBWLed,
                      public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief RGBWLedGhost. */
     RGBWLedGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~RGBWLedGhost() override;
     RGBWLedGhost(const RGBWLedGhost&)            = delete;
     RGBWLedGhost& operator=(const RGBWLedGhost&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
     [[nodiscard]] io::IoError init() override;
     [[nodiscard]] State state() const override;

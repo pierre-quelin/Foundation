@@ -32,17 +32,21 @@
 namespace io::adc
 {
 
+/** @brief Remote proxy implementing @ref io::adc::IADC over the EventBus. */
 class AdcGhost : public tools::design::factory::IObject,
                  public IADC,
                  public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief AdcGhost. */
     AdcGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~AdcGhost() override;
     AdcGhost(const AdcGhost&)            = delete;
     AdcGhost& operator=(const AdcGhost&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
     [[nodiscard]] io::IoError init() override;
     [[nodiscard]] util::error::Result<double, io::IoError> get() const override;

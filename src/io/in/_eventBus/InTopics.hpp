@@ -19,19 +19,26 @@
 namespace io::in
 {
 
+/** @brief EventBus topic names for an @ref io::in::IIn endpoint. */
 class InTopics
 {
 public:
+    /** @brief InTopics. */
     InTopics(tools::design::ipc::TopicScheme topics, std::string objectName) :
         _topics(std::move(topics)), _object(std::move(objectName))
     {
     }
 
+    /** @brief objectName. */
     [[nodiscard]] const std::string& objectName() const noexcept { return _object; }
 
+    /** @brief value. */
     [[nodiscard]] std::string value() const { return channel("value"); }
+    /** @brief cmd. */
     [[nodiscard]] std::string cmd() const { return channel("cmd"); }
+    /** @brief rep. */
     [[nodiscard]] std::string rep() const { return channel("rep"); }
+    /** @brief status. */
     [[nodiscard]] std::string status() const { return channel("status"); }
 
 private:

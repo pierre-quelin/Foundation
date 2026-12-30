@@ -21,18 +21,22 @@
 namespace io::board
 {
 
+/** @brief In-memory @ref io::board::IBoard implementation for tests and simulation. */
 class VirtualBoard final : public tools::design::objkit::ObjKit, public IBoard
 {
 public:
+    /** @brief VirtualBoard. */
     VirtualBoard(const tools::design::ApplicationServices& app,
                  tools::design::config::Node node);
     ~VirtualBoard() override = default;
 
     [[nodiscard]] io::IoError init() override;
+    /** @brief state. */
     [[nodiscard]] State state() override;
 
 protected:
     [[nodiscard]] std::shared_ptr<tools::design::factory::IObject>
+    /** @brief findItem. */
     findItem(const std::string& name) const override;
 
 private:

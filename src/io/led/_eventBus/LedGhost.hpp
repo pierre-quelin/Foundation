@@ -32,17 +32,21 @@
 namespace io::led
 {
 
+/** @brief Remote proxy implementing @ref io::led::ILed over the EventBus. */
 class LedGhost : public tools::design::factory::IObject,
                  public ILed,
                  public tools::design::factory::ILaunchable
 {
 public:
+    /** @brief LedGhost. */
     LedGhost(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     ~LedGhost() override;
     LedGhost(const LedGhost&)            = delete;
     LedGhost& operator=(const LedGhost&) = delete;
     void launch() override { start(); }
+    /** @brief start. */
     void start();
+    /** @brief stop. */
     void stop();
     [[nodiscard]] io::IoError init() override;
     [[nodiscard]] State state() const override;

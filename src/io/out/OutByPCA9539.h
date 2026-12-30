@@ -32,10 +32,12 @@ class Node;
 namespace io::out
 {
 
+/** @brief @ref io::out::IOut digital output backed by @ref driver::chip::PCA9539. */
 class OutByPCA9539 : public tools::design::factory::IObject, public IOut
 {
 public:
     ~OutByPCA9539() override;
+    /** @brief OutByPCA9539. */
     OutByPCA9539(const tools::design::ApplicationServices& app,
                  const tools::design::config::Node& node);
     OutByPCA9539(const OutByPCA9539&)            = delete;

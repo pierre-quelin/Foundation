@@ -43,6 +43,7 @@ public:
      */
     [[nodiscard]] int sendTo(std::string_view data, const char* host, std::uint16_t port) const;
 
+    /** @brief sendTo. */
     [[nodiscard]] int sendTo(const char* data, std::size_t size, const char* host, std::uint16_t port) const;
 
     /**

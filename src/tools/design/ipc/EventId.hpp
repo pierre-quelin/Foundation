@@ -16,10 +16,14 @@
 namespace tools::design::ipc
 {
 
+/** @brief Structured event key identifying source platform, object path, and event name. */
 struct EventId
 {
+    /** @brief srcPlatform. */
     std::string srcPlatform;
+    /** @brief objectPath. */
     std::string objectPath;
+    /** @brief event. */
     std::string event;
 };
 

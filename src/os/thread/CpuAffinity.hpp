@@ -16,6 +16,7 @@
 #include <initializer_list>
 #include <vector>
 
+/** @brief Thread wrappers, scheduling policies, and CPU affinity helpers. */
 namespace os::thread
 {
 
@@ -25,13 +26,19 @@ namespace os::thread
 class CpuAffinity
 {
 public:
+    /** @brief any. */
     [[nodiscard]] static CpuAffinity any();
+    /** @brief cores. */
     [[nodiscard]] static CpuAffinity cores(std::initializer_list<unsigned int> ids);
+    /** @brief cores. */
     [[nodiscard]] static CpuAffinity cores(std::vector<unsigned int> ids);
+    /** @brief range. */
     [[nodiscard]] static CpuAffinity range(unsigned int first, unsigned int lastInclusive);
 
+    /** @brief isAny. */
     [[nodiscard]] bool isAny() const noexcept { return _any; }
 
+    /** @brief contains. */
     [[nodiscard]] bool contains(unsigned int id) const;
 
     /**
@@ -40,6 +47,7 @@ public:
      */
     [[nodiscard]] std::uint64_t toBitMask() const;
 
+    /** @brief coreIds. */
     [[nodiscard]] const std::vector<unsigned int>& coreIds() const noexcept { return _cores; }
 
 private:

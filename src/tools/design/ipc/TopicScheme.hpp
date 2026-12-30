@@ -34,17 +34,23 @@ namespace tools::design::ipc
 class TopicScheme
 {
 public:
+    /** @brief TopicScheme. */
     explicit TopicScheme(std::string appName);
 
+    /** @brief appName. */
     [[nodiscard]] const std::string& appName() const noexcept { return _app; }
 
     /** @brief @c foundation/{app}/ + joined @p levels. */
     [[nodiscard]] std::string appTopic(std::initializer_list<std::string_view> levels) const;
 
+    /** @brief eventTopic. */
     [[nodiscard]] std::string eventTopic(const EventId& id) const;
+    /** @brief platformStatusTopic. */
     [[nodiscard]] std::string platformStatusTopic(std::string_view platform) const;
 
+    /** @brief parseEvent. */
     [[nodiscard]] std::optional<EventId> parseEvent(std::string_view topic) const;
+    /** @brief parsePlatformStatus. */
     [[nodiscard]] std::optional<std::string> parsePlatformStatus(std::string_view topic) const;
 
     /**

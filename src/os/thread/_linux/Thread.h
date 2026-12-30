@@ -31,6 +31,7 @@ class Thread : public IThread
 {
 public:
     Thread();
+    /** @brief Thread. */
     explicit Thread(std::function<void()> fn, std::string name = "<unnamed>");
     ~Thread() override;
 

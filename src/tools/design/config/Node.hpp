@@ -130,6 +130,7 @@ class Node
 public:
     Node() = default;
 
+    /** @brief Node. */
     Node(util::json::Json* json, std::string path, os::sync::SemM* mutex) noexcept
         : _json(json), _path(std::move(path)), _mutex(mutex)
     {
@@ -141,6 +142,7 @@ public:
         return _json == nullptr || _mutex == nullptr;
     }
 
+    /** @brief contains. */
     [[nodiscard]] bool contains(std::string_view key) const
     {
         if (isNull())
@@ -155,6 +157,7 @@ public:
         return _json->contains(std::string(key));
     }
 
+    /** @brief Overloaded operator[]. */
     [[nodiscard]] Node operator[](std::string_view key) const
     {
         const std::lock_guard<os::sync::SemM> lock(*_mutex);
@@ -170,6 +173,7 @@ public:
         return Node(&child, detail::joinPath(_path, key), _mutex);
     }
 
+    /** @brief Overloaded operator[]. */
     [[nodiscard]] Node operator[](std::size_t index) const
     {
         const std::lock_guard<os::sync::SemM> lock(*_mutex);
@@ -189,6 +193,7 @@ public:
         return Node(&element, _path + "[" + std::to_string(index) + "]", _mutex);
     }
 
+    /** @brief is_string. */
     [[nodiscard]] bool is_string() const
     {
         if (isNull())
@@ -199,6 +204,7 @@ public:
         return _json->is_string();
     }
 
+    /** @brief is_object. */
     [[nodiscard]] bool is_object() const
     {
         if (isNull())
@@ -209,6 +215,7 @@ public:
         return _json->is_object();
     }
 
+    /** @brief is_array. */
     [[nodiscard]] bool is_array() const
     {
         if (isNull())
@@ -219,6 +226,7 @@ public:
         return _json->is_array();
     }
 
+    /** @brief size. */
     [[nodiscard]] std::size_t size() const
     {
         const std::lock_guard<os::sync::SemM> lock(*_mutex);
@@ -233,8 +241,10 @@ public:
         throw std::runtime_error(_path + ": not a container");
     }
 
+    /** @brief items. */
     [[nodiscard]] std::vector<std::pair<std::string, Node>> items() const;
 
+    /** @brief at. */
     [[nodiscard]] Node at(std::string_view path) const
     {
         const std::lock_guard<os::sync::SemM> lock(*_mutex);
@@ -249,6 +259,7 @@ public:
     }
 
     template <typename T>
+    /** @brief value. */
     [[nodiscard]] T value() const
     {
         const std::lock_guard<os::sync::SemM> lock(*_mutex);
@@ -298,6 +309,7 @@ public:
     }
 
     template <typename T>
+    /** @brief value_or. */
     [[nodiscard]] T value_or(T defaultValue) const
     {
         const std::lock_guard<os::sync::SemM> lock(*_mutex);
@@ -327,6 +339,7 @@ public:
     }
 
     template <typename T>
+    /** @brief set_value. */
     void set_value(T value)
     {
         const std::lock_guard<os::sync::SemM> lock(*_mutex);
@@ -337,6 +350,7 @@ public:
         detail::ValueTraits<T>::set(*_json, std::move(value));
     }
 
+    /** @brief path. */
     [[nodiscard]] const std::string& path() const noexcept { return _path; }
 
     /** @brief Deep copy of the underlying JSON (for ephemeral Platform merge, etc.). */

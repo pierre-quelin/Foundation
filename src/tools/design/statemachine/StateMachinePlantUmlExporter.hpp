@@ -18,17 +18,21 @@
 namespace tools::design::statemachine::smd
 {
 
+/** @brief PlantUmlDiagramMode. */
 enum class PlantUmlDiagramMode
 {
     Logical, /**< Composite border transitions on the composite (viewer default). */
     Expanded /**< Full @c doc.transitions after composite border expansion (MSM debug). */
 };
 
+/** @brief Rendering options for PlantUML state-diagram export. */
 struct PlantUmlEmitOptions
 {
+    /** @brief mode. */
     PlantUmlDiagramMode mode{PlantUmlDiagramMode::Logical};
 };
 
+/** @brief Exports a parsed SMD state-machine document to PlantUML diagram syntax. */
 class StateMachinePlantUmlExporter
 {
 public:
