@@ -52,7 +52,7 @@ class EsploraBoard : public io::board::IBoard,
 public:
     ~EsploraBoard() override;
     EsploraBoard(const tools::design::ApplicationServices& app,
-                 tools::design::config::Node node);
+                 const tools::design::config::Node& node);
     EsploraBoard(const EsploraBoard&)            = delete;
     EsploraBoard& operator=(const EsploraBoard&) = delete;
     EsploraBoard(EsploraBoard&&)                 = delete;

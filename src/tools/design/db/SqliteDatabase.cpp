@@ -282,7 +282,8 @@ private:
 
 } // namespace
 
-SqliteDatabase::SqliteDatabase(const ApplicationServices& app, config::Node node)
+SqliteDatabase::SqliteDatabase(const ApplicationServices& app,
+                               const config::Node& node)
 {
     (void)app;
     _path = node.value_or("Path", std::string{":memory:"});

@@ -23,7 +23,7 @@ class VirtualRGBWLed final : public tools::design::objkit::ObjKit, public IRGBWL
 {
 public:
     VirtualRGBWLed(const tools::design::ApplicationServices& app,
-                   tools::design::config::Node node);
+                   const tools::design::config::Node& node);
     ~VirtualRGBWLed() override = default;
 
     [[nodiscard]] io::IoError init() override;

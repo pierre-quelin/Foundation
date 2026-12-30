@@ -25,7 +25,7 @@ class VirtualBoard final : public tools::design::objkit::ObjKit, public IBoard
 {
 public:
     VirtualBoard(const tools::design::ApplicationServices& app,
-                 tools::design::config::Node node);
+                 const tools::design::config::Node& node);
     ~VirtualBoard() override = default;
 
     [[nodiscard]] io::IoError init() override;

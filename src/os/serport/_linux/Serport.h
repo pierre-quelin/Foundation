@@ -13,10 +13,9 @@
 
 #include "os/serport/ISerport.h"
 #include "tools/design/resilience/Resilience.hpp"
-
-#include <chrono>
 #include "util/logger/Logger.hpp"
 
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -70,20 +69,18 @@ protected:
     [[nodiscard]] SerialError configurePort();
     [[nodiscard]] SerialError applyModemCtrlToPort();
 
-
 private:
-    std::string _portName;                             ///< Device name
-    const std::unique_ptr<util::logger::Logger> _log;  ///< Optional wire trace logger
-    int _fd;                     ///< File descriptor
-    bool _bPortReady;            ///< Port state
-    std::recursive_mutex _mutex; // Protection against concurrent opening/parameterization
-    std::mutex _mutexRead;       // Protection against concurrent reads
-    std::mutex _mutexWrite;      // Protection against concurrent writes
+    std::string _portName;                            ///< Device name
+    const std::unique_ptr<util::logger::Logger> _log; ///< Optional wire trace logger
+    int _fd;                                          ///< File descriptor
+    bool _bPortReady;                                 ///< Port state
+    std::recursive_mutex _mutex;                      // Protection against concurrent opening/parameterization
+    std::mutex _mutexRead;                            // Protection against concurrent reads
+    std::mutex _mutexWrite;                           // Protection against concurrent writes
 
     struct termios _tio;    ///< Current port settings
     struct termios _oldTio; ///< Previous port settings
     tools::design::resilience::ResilienceMonitor _resilience;
 };
-
 
 } // namespace os::serport

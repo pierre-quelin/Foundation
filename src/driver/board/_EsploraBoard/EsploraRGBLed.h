@@ -39,7 +39,7 @@ public:
 
     ~EsploraRGBLed() override = default;
     EsploraRGBLed(const tools::design::ApplicationServices& app,
-                  tools::design::config::Node node);
+                  const tools::design::config::Node& node);
     EsploraRGBLed(const EsploraRGBLed&)            = delete;
     EsploraRGBLed& operator=(const EsploraRGBLed&) = delete;
     EsploraRGBLed(EsploraRGBLed&&)                 = delete;

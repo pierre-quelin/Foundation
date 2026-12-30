@@ -40,7 +40,7 @@ class PCA9539 final : public tools::design::factory::IObject, public protocol::i
 public:
     ~PCA9539() override = default;
     PCA9539(const tools::design::ApplicationServices& app,
-            tools::design::config::Node node);
+            const tools::design::config::Node& node);
     PCA9539(const PCA9539&)            = delete;
     PCA9539& operator=(const PCA9539&) = delete;
     PCA9539(PCA9539&&)                 = delete;

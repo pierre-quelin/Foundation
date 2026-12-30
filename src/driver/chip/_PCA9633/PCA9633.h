@@ -41,7 +41,7 @@ class PCA9633 final : public tools::design::factory::IObject, public protocol::i
 public:
     ~PCA9633() override = default;
     PCA9633(const tools::design::ApplicationServices& app,
-            tools::design::config::Node node);
+            const tools::design::config::Node& node);
     PCA9633(const PCA9633&)            = delete;
     PCA9633& operator=(const PCA9633&) = delete;
     PCA9633(PCA9633&&)                 = delete;

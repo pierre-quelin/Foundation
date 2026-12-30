@@ -28,7 +28,7 @@ class TransportLoopback : public tools::design::factory::IObject, public ITransp
 {
 public:
     TransportLoopback() = default;
-    TransportLoopback(const tools::design::ApplicationServices& app, tools::design::config::Node node);
+    TransportLoopback(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
 
     void connect() override;
     void disconnect() override;

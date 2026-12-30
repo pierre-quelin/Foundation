@@ -22,7 +22,8 @@ SimpleTimeManager::SimpleTimeManager(std::size_t maxArmed) : TimeManagerBase(max
     startWorker("SimpleTimeManager");
 }
 
-SimpleTimeManager::SimpleTimeManager(const ApplicationServices& app, config::Node node) :
+SimpleTimeManager::SimpleTimeManager(const ApplicationServices& app,
+                                     const config::Node& node) :
     TimeManagerBase(node.contains("MaxArmed") ? node["MaxArmed"].value<unsigned int>() : 256u)
 {
     (void)app;

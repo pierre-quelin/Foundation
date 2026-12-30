@@ -11,14 +11,14 @@
  */
 #pragma once
 
+#include "os/thread/CpuAffinity.hpp"
+#include "os/thread/ThreadPolicy.hpp"
 #include "tools/design/config/Node.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/IObject.hpp"
 #include "tools/design/scheduler/EventScheduler.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
 #include "tools/design/statemachine/FrontEnd.hpp"
-#include "os/thread/CpuAffinity.hpp"
-#include "os/thread/ThreadPolicy.hpp"
 #include "util/chrono/Delay.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -40,7 +40,7 @@ namespace tools::design::objkit
 class ObjKit : public factory::IObject
 {
 public:
-    ObjKit(const ApplicationServices& app, config::Node node);
+    ObjKit(const ApplicationServices& app, const config::Node& node);
     ~ObjKit() override;
 
     ObjKit(const ObjKit&)            = delete;

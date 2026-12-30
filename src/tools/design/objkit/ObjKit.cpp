@@ -9,10 +9,10 @@
 
 #include "tools/design/objkit/ObjKit.hpp"
 
-#include "tools/design/factory/Obtain.hpp"
-#include "tools/design/scheduler/SchedulerService.hpp"
 #include "os/thread/CpuAffinity.hpp"
 #include "os/thread/ThreadPolicy.hpp"
+#include "tools/design/factory/Obtain.hpp"
+#include "tools/design/scheduler/SchedulerService.hpp"
 #include "util/chrono/Delay.hpp"
 #include "util/logger/Logger.hpp"
 
@@ -40,7 +40,8 @@ void requireMinPending(const scheduler::EventScheduler& evt, std::size_t minMaxP
 
 } // namespace
 
-ObjKit::ObjKit(const ApplicationServices& app, config::Node node) : _app(app), _config(std::move(node))
+ObjKit::ObjKit(const ApplicationServices& app, const config::Node& node) :
+    _app(app), _config(node)
 {
 }
 
