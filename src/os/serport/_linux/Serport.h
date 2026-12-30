@@ -72,7 +72,9 @@ public:
 
 protected:
     [[nodiscard]] SerialError openPort();
+    /** @brief Closes the underlying serial port file descriptor. */
     void closePort();
+    /** @brief Applies termios settings to the open serial port. */
     [[nodiscard]] SerialError configurePort();
     /** @brief applyModemCtrlToPort. */
     [[nodiscard]] SerialError applyModemCtrlToPort();
