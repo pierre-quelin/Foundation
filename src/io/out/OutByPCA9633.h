@@ -51,7 +51,7 @@ public:
     [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
 private:
-    OutByPCA9633(const std::shared_ptr<driver::chip::PCA9633> device,
+    OutByPCA9633(const std::shared_ptr<driver::chip::PCA9633>& device,
                  const std::vector<driver::chip::PCA9633::Led>& pins);
 
     std::shared_ptr<driver::chip::PCA9633> _device;

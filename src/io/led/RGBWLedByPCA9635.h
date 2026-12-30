@@ -55,7 +55,7 @@ public:
     [[nodiscard]] io::IoError brightness(const Color& color) override;
 
 private:
-    RGBWLedByPCA9635(const std::shared_ptr<driver::chip::PCA9635> device,
+    RGBWLedByPCA9635(const std::shared_ptr<driver::chip::PCA9635>& device,
                      const std::map<IRGBWLed::ColorId, driver::chip::PCA9635::Led>& mapping);
 
     std::shared_ptr<driver::chip::PCA9635> _device;

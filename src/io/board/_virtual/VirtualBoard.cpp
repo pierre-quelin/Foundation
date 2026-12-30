@@ -16,8 +16,8 @@ namespace io::board
 {
 
 VirtualBoard::VirtualBoard(const tools::design::ApplicationServices& app,
-                           tools::design::config::Node node) :
-    ObjKit(app, std::move(node))
+                           const tools::design::config::Node& node) :
+    ObjKit(app, node)
 {
     auto& svc      = services();
     const auto cfg = config();

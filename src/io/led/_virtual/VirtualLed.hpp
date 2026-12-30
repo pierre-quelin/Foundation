@@ -25,7 +25,7 @@ class VirtualLed final : public tools::design::objkit::ObjKit, public ILed
 public:
     /** @brief VirtualLed. */
     VirtualLed(const tools::design::ApplicationServices& app,
-               tools::design::config::Node node);
+               const tools::design::config::Node& node);
     ~VirtualLed() override = default;
 
     [[nodiscard]] io::IoError init() override;

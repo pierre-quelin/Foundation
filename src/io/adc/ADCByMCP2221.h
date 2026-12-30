@@ -52,7 +52,7 @@ public:
     [[nodiscard]] io::IoError refreshValues(const std::array<unsigned int, 3>& adcDatas);
 
 private:
-    ADCByMCP2221(const std::shared_ptr<driver::chip::MCP2221> device,
+    ADCByMCP2221(const std::shared_ptr<driver::chip::MCP2221>& device,
                  const driver::chip::MCP2221::GPPin pin);
 
     std::shared_ptr<driver::chip::MCP2221> _device;

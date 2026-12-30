@@ -42,7 +42,7 @@ public:
     ~PCA9539() override = default;
     /** @brief PCA9539. */
     PCA9539(const tools::design::ApplicationServices& app,
-            tools::design::config::Node node);
+            const tools::design::config::Node& node);
     PCA9539(const PCA9539&)            = delete;
     PCA9539& operator=(const PCA9539&) = delete;
     PCA9539(PCA9539&&)                 = delete;

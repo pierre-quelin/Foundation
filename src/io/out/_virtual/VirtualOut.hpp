@@ -25,7 +25,7 @@ class VirtualOut final : public tools::design::objkit::ObjKit, public IOut
 public:
     /** @brief VirtualOut. */
     VirtualOut(const tools::design::ApplicationServices& app,
-               tools::design::config::Node node);
+               const tools::design::config::Node& node);
     ~VirtualOut() override = default;
 
     [[nodiscard]] io::IoError init() override;

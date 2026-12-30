@@ -41,7 +41,7 @@ public:
     /** @brief TimeManagerByTimer. */
     explicit TimeManagerByTimer(os::timer::ITimer& timer, std::size_t maxArmed = 256);
     /** @brief TimeManagerByTimer. */
-    TimeManagerByTimer(const ApplicationServices& app, config::Node node);
+    TimeManagerByTimer(const ApplicationServices& app, const config::Node& node);
 
     ~TimeManagerByTimer() override;
 

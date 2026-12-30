@@ -44,7 +44,7 @@ public:
     /** @brief SimpleTimeManager. */
     explicit SimpleTimeManager(std::size_t maxArmed = 256);
     /** @brief SimpleTimeManager. */
-    SimpleTimeManager(const ApplicationServices& app, config::Node node);
+    SimpleTimeManager(const ApplicationServices& app, const config::Node& node);
 
     ~SimpleTimeManager() override;
 

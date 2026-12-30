@@ -52,7 +52,7 @@ public:
     [[nodiscard]] io::IoError blinkCtrl(const BlinkCtrl& blinkCtrl) override;
 
 private:
-    LedByPCA9539(const std::shared_ptr<driver::chip::PCA9539> device,
+    LedByPCA9539(const std::shared_ptr<driver::chip::PCA9539>& device,
                  const driver::chip::PCA9539::Pin pin);
 
     std::shared_ptr<driver::chip::PCA9539> _device;

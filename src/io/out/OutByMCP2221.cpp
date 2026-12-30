@@ -37,7 +37,7 @@ vector<MCP2221::GPPin> readGpPins(const Node& node)
 
 } // namespace
 
-OutByMCP2221::OutByMCP2221(const std::shared_ptr<MCP2221> device,
+OutByMCP2221::OutByMCP2221(const std::shared_ptr<MCP2221>& device,
                            const std::vector<MCP2221::GPPin>& pins) :
     IOut(),
     _device(device),

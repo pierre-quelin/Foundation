@@ -25,7 +25,7 @@ class VirtualIn final : public tools::design::objkit::ObjKit, public IIn
 public:
     /** @brief VirtualIn. */
     VirtualIn(const tools::design::ApplicationServices& app,
-              tools::design::config::Node node);
+              const tools::design::config::Node& node);
     ~VirtualIn() override = default;
 
     [[nodiscard]] io::IoError init() override;

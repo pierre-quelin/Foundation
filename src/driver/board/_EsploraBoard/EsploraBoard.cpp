@@ -73,8 +73,9 @@ void launchChild(const shared_ptr<T>& obj)
 
 } // namespace
 
-EsploraBoard::EsploraBoard(const ApplicationServices& app, Node node) :
-    ObjKit(app, std::move(node)),
+EsploraBoard::EsploraBoard(const ApplicationServices& app,
+                           const Node& node) :
+    ObjKit(app, node),
     _state(State::NotReady)
 {
     needLogger();

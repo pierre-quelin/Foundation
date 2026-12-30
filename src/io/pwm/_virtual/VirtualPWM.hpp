@@ -25,7 +25,7 @@ class VirtualPWM final : public tools::design::objkit::ObjKit, public IPWM
 public:
     /** @brief VirtualPWM. */
     VirtualPWM(const tools::design::ApplicationServices& app,
-               tools::design::config::Node node);
+               const tools::design::config::Node& node);
     ~VirtualPWM() override = default;
 
     [[nodiscard]] io::IoError init() override;

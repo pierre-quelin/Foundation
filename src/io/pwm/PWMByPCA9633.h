@@ -52,7 +52,7 @@ public:
     [[nodiscard]] io::IoError dutyCycleCtrl(const DutyCycleCtrl& /* DutyCycleCtrl.period fixed at 97kHz */ ctrl) override;
 
 private:
-    PWMByPCA9633(const std::shared_ptr<driver::chip::PCA9633> device,
+    PWMByPCA9633(const std::shared_ptr<driver::chip::PCA9633>& device,
                  const driver::chip::PCA9633::Led pin);
 
     std::shared_ptr<driver::chip::PCA9633> _device;

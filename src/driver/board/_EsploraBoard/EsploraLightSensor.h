@@ -34,7 +34,7 @@ public:
     ~EsploraLightSensor() override = default;
     /** @brief EsploraLightSensor. */
     EsploraLightSensor(const tools::design::ApplicationServices& app,
-                       tools::design::config::Node node);
+                       const tools::design::config::Node& node);
     EsploraLightSensor(const EsploraLightSensor&)            = delete;
     EsploraLightSensor& operator=(const EsploraLightSensor&) = delete;
     EsploraLightSensor(EsploraLightSensor&&)                 = delete;
