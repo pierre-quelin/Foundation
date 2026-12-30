@@ -25,6 +25,22 @@ LINK_RE = re.compile(
 )
 
 
+def md_to_html(rel_md: str) -> str:
+    stem = rel_md.removesuffix(".md")
+    out = []
+    for ch in stem:
+        if ch == "_":
+            out.append("__")
+        elif ch == "/":
+            out.append("_2")
+        elif ch == ".":
+            out.append("_8")
+        elif "A" <= ch <= "Z":
+            out.append("_" + ch.lower())
+        else:
+            out.append(ch)
+    return f"md_{''.join(out)}.html"
+
 def ns_to_html(ns: str) -> str:
     encoded = ns.replace("_", "__").replace("::", "_1_1")
     return f"namespace{encoded}.html"
@@ -41,8 +57,9 @@ def repl(match: re.Match[str]) -> str:
     if clean in EXACT_REFS:
         return f'@ref {EXACT_REFS[clean]} "{label}"'
     if "." in Path(clean).name:
-        target = clean if clean.endswith(".md") else Path(clean).name
-        return f'@ref {target} "{label}"'
+        if clean.endswith(".md"):
+            return f"[{label}]({md_to_html(clean)})"
+        return f'@ref {Path(clean).name} "{label}"'
     ns = clean.removeprefix("src/").replace("/", "::")
     return f"[{label}]({ns_to_html(ns)})"
 
