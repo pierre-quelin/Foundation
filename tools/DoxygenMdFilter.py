@@ -39,21 +39,8 @@ def md_to_html(rel_md: str) -> str:
             out.append("_" + ch.lower())
         else:
             out.append(ch)
-    fallback = f"md_{''.join(out)}.html"
-    html_dir = Path("doc/html")
-    if html_dir.is_dir():
-        if (html_dir / fallback).is_file():
-            return fallback
-        parent_token = Path(stem).parent.as_posix().lower()
-        for candidate in sorted(html_dir.glob("md_*.html")):
-            name = candidate.name
-            is_fr = "_8fr" in name
-            if is_fr != rel_md.endswith(".fr.md"):
-                continue
-            normalized = name.replace("_2", "/").replace("__", "_").replace("_", "").lower()
-            if parent_token.replace("_", "").replace("/", "") in normalized:
-                return name
-    return fallback
+    return f"md_{''.join(out)}.html"
+
 
 def ns_to_html(ns: str) -> str:
     encoded = ns.replace("_", "__").replace("::", "_1_1")

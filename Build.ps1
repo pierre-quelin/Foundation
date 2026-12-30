@@ -334,7 +334,12 @@ function Invoke-Doc {
         if (Test-Path $mdFilter) {
             Invoke-Python -Arguments @($mdFilter, "--apply")
         }
-        & doxygen Doxyfile
+        $doxyVer = [version]((& doxygen --version).Trim().Split(' ')[0])
+        if ($doxyVer -ge [version]'1.13.0') {
+            ((Get-Content Doxyfile -Raw) + "`nIMPLICIT_DIR_DOCS = NO`n") | & doxygen -
+        } else {
+            & doxygen Doxyfile
+        }
         if ($LASTEXITCODE -ne 0) { throw "Doxygen failed ($LASTEXITCODE)" }
     } finally {
         if (Test-Path $mdFilter) {

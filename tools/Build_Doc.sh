@@ -12,8 +12,16 @@ if ! command -v doxygen >/dev/null 2>&1 ; then
    exit 1
 fi
 
+DOXY_VER="$(doxygen --version | awk '{print $1}')"
+DOXY_MAJOR="$(printf '%s' "$DOXY_VER" | cut -d. -f1)"
+DOXY_MINOR="$(printf '%s' "$DOXY_VER" | cut -d. -f2)"
+
 echo "Generating documentation with Doxygen..."
-doxygen Doxyfile
+if [ "$DOXY_MAJOR" -gt 1 ] || { [ "$DOXY_MAJOR" -eq 1 ] && [ "$DOXY_MINOR" -ge 13 ]; }; then
+   (cat Doxyfile; printf '\nIMPLICIT_DIR_DOCS = NO\n') | doxygen -
+else
+   doxygen Doxyfile
+fi
 if [ $? -ne 0 ] ; then
    echo "ERROR: Doxygen failed."
    exit 1
