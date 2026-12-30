@@ -329,10 +329,17 @@ function Invoke-Doc {
     if (-not (Get-Command dot -ErrorAction SilentlyContinue)) { throw "Graphviz dot.exe not found in PATH." }
 
     Push-Location $RootDir
+    $mdFilter = Join-Path $ToolsDir "DoxygenMdFilter.py"
     try {
+        if (Test-Path $mdFilter) {
+            Invoke-Python -Arguments @($mdFilter, "--apply")
+        }
         & doxygen Doxyfile
         if ($LASTEXITCODE -ne 0) { throw "Doxygen failed ($LASTEXITCODE)" }
     } finally {
+        if (Test-Path $mdFilter) {
+            Invoke-Python -Arguments @($mdFilter, "--restore")
+        }
         Pop-Location
     }
 }

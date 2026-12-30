@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rewrite repo-relative Markdown links to Doxygen targets."""
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -46,5 +47,29 @@ def repl(match: re.Match[str]) -> str:
     return f"[{label}]({ns_to_html(ns)})"
 
 
-text = Path(sys.argv[1]).read_text(encoding="utf-8")
-sys.stdout.write(LINK_RE.sub(repl, text))
+def rewrite_text(text: str) -> str:
+    return LINK_RE.sub(repl, text)
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) >= 2 and argv[1] == "--apply":
+        for name in ("README.md", "README.fr.md"):
+            p = Path(name)
+            if p.is_file():
+                bak = p.with_suffix(p.suffix + ".doxybak")
+                shutil.copy2(p, bak)
+                p.write_text(rewrite_text(p.read_text(encoding="utf-8")), encoding="utf-8")
+        return 0
+    if len(argv) >= 2 and argv[1] == "--restore":
+        for name in ("README.md", "README.fr.md"):
+            p = Path(name)
+            bak = p.with_suffix(p.suffix + ".doxybak")
+            if bak.is_file():
+                shutil.move(str(bak), str(p))
+        return 0
+    sys.stdout.write(rewrite_text(Path(argv[1]).read_text(encoding="utf-8")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
