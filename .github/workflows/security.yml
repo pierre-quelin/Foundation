@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   security:
-    uses: pierre-quelin/.github/.github/workflows/security.yml@main
+    uses: pierre-quelin/.github/.github/workflows/security.yml@v0.3.0
     secrets: inherit
     with:
       enable-java-kotlin: true

@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   release:
-    uses: pierre-quelin/.github/.github/workflows/cpp-release.yml@main
+    uses: pierre-quelin/.github/.github/workflows/cpp-release.yml@v0.3.0
     with:
       project-name: Foundation
       enable-android-arm64: true
