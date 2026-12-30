@@ -104,7 +104,8 @@ constexpr const char* KindPub = "pub";
     return out;
 }
 
-[[nodiscard]] std::string resolveEventBusPlatformName(const ApplicationServices& app, config::Node node)
+[[nodiscard]] std::string resolveEventBusPlatformName(const ApplicationServices& app,
+                                                      const config::Node& node)
 {
     if (node.contains("PlatformName"))
     {

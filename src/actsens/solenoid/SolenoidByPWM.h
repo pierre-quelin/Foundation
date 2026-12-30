@@ -27,7 +27,7 @@ class SolenoidByPWM : public ISolenoid, public tools::design::objkit::ObjKit
 public:
     ~SolenoidByPWM() override;
 
-    SolenoidByPWM(const tools::design::ApplicationServices& app, tools::design::config::Node node);
+    SolenoidByPWM(const tools::design::ApplicationServices& app, const tools::design::config::Node& node);
     SolenoidByPWM(const SolenoidByPWM&)            = delete;
     SolenoidByPWM& operator=(const SolenoidByPWM&) = delete;
     SolenoidByPWM(SolenoidByPWM&&)                 = delete;

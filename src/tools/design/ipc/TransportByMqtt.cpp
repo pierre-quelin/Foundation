@@ -169,7 +169,7 @@ void TransportByMqtt::installHandlers()
                                    { onConnected(); });
     _client->set_connection_lost_handler([this](const std::string& /*cause*/)
                                          { onConnectionLost(); });
-    _client->set_message_callback([this](mqtt::const_message_ptr msg)
+    _client->set_message_callback([this](const mqtt::const_message_ptr& msg)
                                   {
         if (!msg)
         {

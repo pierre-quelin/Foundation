@@ -37,7 +37,7 @@ vector<PCA9539::Pin> readOutputPins(const Node& node)
 
 } // namespace
 
-OutByPCA9539::OutByPCA9539(const std::shared_ptr<PCA9539> device,
+OutByPCA9539::OutByPCA9539(const std::shared_ptr<PCA9539>& device,
                            const std::vector<PCA9539::Pin>& pins) :
     IOut(),
     _device(device),

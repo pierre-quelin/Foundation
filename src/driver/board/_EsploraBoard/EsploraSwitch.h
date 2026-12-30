@@ -32,7 +32,7 @@ class EsploraSwitch : public tools::design::factory::IObject, public io::in::IIn
 public:
     ~EsploraSwitch() override = default;
     EsploraSwitch(const tools::design::ApplicationServices& app,
-                  tools::design::config::Node node);
+                  const tools::design::config::Node& node);
     EsploraSwitch(const EsploraSwitch&)            = delete;
     EsploraSwitch& operator=(const EsploraSwitch&) = delete;
     EsploraSwitch(EsploraSwitch&&)                 = delete;

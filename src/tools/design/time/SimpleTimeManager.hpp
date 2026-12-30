@@ -42,7 +42,7 @@ class SimpleTimeManager : public TimeManagerBase<std::chrono::steady_clock::time
 {
 public:
     explicit SimpleTimeManager(std::size_t maxArmed = 256);
-    SimpleTimeManager(const ApplicationServices& app, config::Node node);
+    SimpleTimeManager(const ApplicationServices& app, const config::Node& node);
 
     ~SimpleTimeManager() override;
 

@@ -51,7 +51,7 @@ public:
     [[nodiscard]] io::IoError refreshValues(uint16_t reg);
 
 private:
-    InByPCA9539(const std::shared_ptr<driver::chip::PCA9539> device,
+    InByPCA9539(const std::shared_ptr<driver::chip::PCA9539>& device,
                 const std::vector<std::pair<driver::chip::PCA9539::Pin, driver::chip::PCA9539::Polarity>>& pins);
 
     /**

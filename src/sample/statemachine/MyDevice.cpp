@@ -23,10 +23,11 @@
 namespace sample::statemachine
 {
 
-MyDevice::MyDevice(const tools::design::ApplicationServices& app, tools::design::config::Node node) : ObjKit(app, std::move(node)), _transferTimeout(config().value_or("TransferTimeout",
-                                                                                                                                                                 util::chrono::Delay{std::chrono::milliseconds(50)}),
-                                                                                                                                               false,
-                                                                                                                                               "MyDeviceTransferTimeout")
+MyDevice::MyDevice(const tools::design::ApplicationServices& app,
+                   const tools::design::config::Node& node) :
+    ObjKit(app, node),
+    _transferTimeout(config().value_or("TransferTimeout",
+    util::chrono::Delay{std::chrono::milliseconds(50)}), false, "MyDeviceTransferTimeout")
 {
     using namespace tools::design::factory;
 

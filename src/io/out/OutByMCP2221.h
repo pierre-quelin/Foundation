@@ -49,7 +49,7 @@ public:
     [[nodiscard]] util::error::Result<unsigned int, io::IoError> get() const override;
 
 private:
-    OutByMCP2221(const std::shared_ptr<driver::chip::MCP2221> device,
+    OutByMCP2221(const std::shared_ptr<driver::chip::MCP2221>& device,
                  const std::vector<driver::chip::MCP2221::GPPin>& pins);
 
     std::shared_ptr<driver::chip::MCP2221> _device;

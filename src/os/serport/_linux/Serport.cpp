@@ -9,17 +9,17 @@
 
 #include "os/serport/Serport.h"
 
-#include <cstring>
-
 #include "tools/design/config/Node.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Register.hpp"
 
 #include <cerrno>
+#include <cstring>
 #include <fcntl.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
+#include <utility>
 
 using namespace std;
 using namespace tools::design;
@@ -384,32 +384,32 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
     {
         const std::lock_guard<std::mutex> lock(_mutexRead);
 
-    {
-        const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
-        if (!_bPortReady)
         {
-            const auto err = reset();
-            if (err != SerialError::None)
+            const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
+            if (!_bPortReady)
             {
-                return {0U, err};
+                const auto err = reset();
+                if (err != SerialError::None)
+                {
+                    return {0U, err};
+                }
+            }
+
+            if ((0 != _tio.c_cc[VTIME]) || (1 != _tio.c_cc[VMIN]))
+            {
+                _tio.c_cc[VTIME] = 0;
+                _tio.c_cc[VMIN]  = 1;
+
+                const auto err = configurePort();
+                if (err != SerialError::None)
+                {
+                    _bPortReady = false;
+                    _resilience.markDisconnected();
+                    (void)_resilience.beginReconnectAttempt();
+                    return {0U, err};
+                }
             }
         }
-
-        if ((0 != _tio.c_cc[VTIME]) || (1 != _tio.c_cc[VMIN]))
-        {
-            _tio.c_cc[VTIME] = 0;
-            _tio.c_cc[VMIN]  = 1;
-
-            const auto err = configurePort();
-            if (err != SerialError::None)
-            {
-                _bPortReady = false;
-                _resilience.markDisconnected();
-                (void)_resilience.beginReconnectAttempt();
-                return {0U, err};
-            }
-        }
-    }
 
         fd = _fd;
     }
@@ -449,36 +449,36 @@ util::error::IoResult<SerialError> Serport::read(char* buffer, unsigned int size
     {
         const std::lock_guard<std::mutex> lock(_mutexRead);
 
-    const auto delayMs =
-        std::chrono::duration_cast<std::chrono::milliseconds>(delay.toNanoseconds());
-    const int timeoutTenths = static_cast<int>(delayMs.count() / 100);
+        const auto delayMs =
+            std::chrono::duration_cast<std::chrono::milliseconds>(delay.toNanoseconds());
+        const int timeoutTenths = static_cast<int>(delayMs.count() / 100);
 
-    {
-        const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
-        if (!_bPortReady)
         {
-            const auto err = reset();
-            if (err != SerialError::None)
+            const std::lock_guard<std::recursive_mutex> lockParams(_mutex);
+            if (!_bPortReady)
             {
-                return {0U, err};
+                const auto err = reset();
+                if (err != SerialError::None)
+                {
+                    return {0U, err};
+                }
+            }
+
+            if ((timeoutTenths != _tio.c_cc[VTIME]) || (0 != _tio.c_cc[VMIN]))
+            {
+                _tio.c_cc[VTIME] = static_cast<cc_t>(timeoutTenths);
+                _tio.c_cc[VMIN]  = 0;
+
+                const auto err = configurePort();
+                if (err != SerialError::None)
+                {
+                    _bPortReady = false;
+                    _resilience.markDisconnected();
+                    (void)_resilience.beginReconnectAttempt();
+                    return {0U, err};
+                }
             }
         }
-
-        if ((timeoutTenths != _tio.c_cc[VTIME]) || (0 != _tio.c_cc[VMIN]))
-        {
-            _tio.c_cc[VTIME] = static_cast<cc_t>(timeoutTenths);
-            _tio.c_cc[VMIN]  = 0;
-
-            const auto err = configurePort();
-            if (err != SerialError::None)
-            {
-                _bPortReady = false;
-                _resilience.markDisconnected();
-                (void)_resilience.beginReconnectAttempt();
-                return {0U, err};
-            }
-        }
-    }
 
         fd = _fd;
     }
