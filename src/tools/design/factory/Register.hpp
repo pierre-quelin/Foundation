@@ -59,6 +59,7 @@ private:
 namespace link
 {
 
+/** @brief Returns the registrar entry associated with @p name. */
 template <typename T>
 const Registrar<T>& registrarFor(std::string_view name)
 {

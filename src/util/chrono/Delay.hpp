@@ -208,6 +208,7 @@ constexpr Delay operator""_ms(unsigned long long v)
     return Delay{std::chrono::milliseconds{v}};
 }
 
+/** @brief User-defined literal creating a seconds @ref util::chrono::Delay. */
 constexpr Delay operator""_s(unsigned long long v)
 {
     return Delay{std::chrono::seconds{v}};
