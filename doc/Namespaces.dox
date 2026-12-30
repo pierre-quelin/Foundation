@@ -169,11 +169,6 @@
  */
 
 /**
- * @namespace tools::design::ipc::android
- * @brief Android TLS bridge operations interface and frame structures.
- */
-
-/**
  * @namespace tools::design::objkit
  * @brief Shared service and configuration helper base for factory-created objects.
  */
