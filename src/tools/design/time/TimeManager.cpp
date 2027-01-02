@@ -42,8 +42,8 @@ util::chrono::Delay currentTime() noexcept
     {
         return tm->now();
     }
-    static const std::int64_t fallbackEpochNs = steadyNowNs();
-    return util::chrono::Delay::fromNanoseconds(steadyNowNs() - fallbackEpochNs);
+    static const std::int64_t FallbackEpochNs = steadyNowNs();
+    return util::chrono::Delay::fromNanoseconds(steadyNowNs() - FallbackEpochNs);
 }
 
 void sleepFor(util::chrono::Delay delay)
