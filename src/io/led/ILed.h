@@ -12,8 +12,7 @@
 #pragma once
 
 #include "io/IoError.hpp"
-
-#include <chrono>
+#include "util/chrono/Delay.hpp"
 
 /** @brief Single-channel and RGB/RGBW LED interfaces and implementations. */
 namespace io::led
@@ -57,8 +56,8 @@ public:
     class BlinkCtrl
     {
     public:
-        float percent                    = 50;                             /**< Percentage of the cycle where the LED is On [0;100] */
-        std::chrono::milliseconds period = std::chrono::milliseconds(500); /**< Blinking period - TODO - [min;max] values */
+        float percent            = 50;                                          /**< Percentage of the cycle where the LED is On [0;100] */
+        util::chrono::Delay period{util::chrono::Delay::fromMilliseconds(500)}; /**< Blinking period - TODO - [min;max] values */
     };
     /**
      * @brief Return the current blink control timing

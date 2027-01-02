@@ -17,8 +17,9 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/ipc/LinkState.hpp"
+#include "tools/design/time/ITimeManager.hpp"
+#include "util/chrono/Delay.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <utility>
 
@@ -164,10 +165,8 @@ io::IoError AdcGhost::sendCmd(const util::json::Json& body)
         return io::IoError::IoFailure;
     }
     std::unique_lock lk(p->m);
-    const auto dl = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
-    while (!p->done && p->cv.wait_until(lk, dl) != std::cv_status::timeout)
-    {
-    }
+    (void)tools::design::time::waitFor(
+        p->cv, lk, util::chrono::Delay::fromMilliseconds(500), [&]() { return p->done; });
     const bool ok = p->done && p->ok;
     lk.unlock();
     std::lock_guard ml(_mutex);

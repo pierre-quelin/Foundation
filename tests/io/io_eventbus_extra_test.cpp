@@ -93,7 +93,7 @@ BOOST_AUTO_TEST_CASE(adc_led_rgbw_pwm_and_board_roundtrip)
     io::pwm::PwmGhost pwmG(app, objs["pwm"]);
     pwmG.start();
     pwmB.start();
-    BOOST_CHECK(pwmG.dutyCycleCtrl({33.0F, std::chrono::milliseconds(25)}) == io::IoError::None);
+    BOOST_CHECK(pwmG.dutyCycleCtrl({33.0F, util::chrono::Delay::fromMilliseconds(25)}) == io::IoError::None);
     BOOST_CHECK(pwmG.state(io::pwm::IPWM::State::On) == io::IoError::None);
     BOOST_CHECK(pwmL->state() == io::pwm::IPWM::State::On);
     BOOST_CHECK_CLOSE(pwmL->dutyCycleCtrl().percent, 33.0F, 1e-5);

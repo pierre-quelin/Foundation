@@ -88,14 +88,14 @@ bool ReconnectPolicy::shouldRetry(std::uint32_t failedAttempts) const noexcept
 
 util::chrono::Delay ReconnectPolicy::nextDelay(std::uint32_t failedAttempts) const noexcept
 {
-    const double base   = static_cast<double>(_config.reconnectInitial.toNanoseconds().count());
-    const double cap    = static_cast<double>(_config.reconnectMax.toNanoseconds().count());
+    const double base   = static_cast<double>(_config.reconnectInitial.toNanosecondsCount());
+    const double cap    = static_cast<double>(_config.reconnectMax.toNanosecondsCount());
     const double scaled = base * std::pow(_config.reconnectBackoff, static_cast<double>(failedAttempts));
     if (!std::isfinite(scaled) || scaled >= cap)
     {
         return _config.reconnectMax;
     }
-    return util::chrono::Delay{std::chrono::nanoseconds{static_cast<std::int64_t>(std::llround(scaled))}};
+    return util::chrono::Delay::fromNanoseconds(static_cast<std::int64_t>(std::llround(scaled)));
 }
 
 ResilienceMonitor::ResilienceMonitor(const ResilienceConfig& config, util::chrono::Date now) :

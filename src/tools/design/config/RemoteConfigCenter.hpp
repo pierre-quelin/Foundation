@@ -7,9 +7,9 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file RemoteConfigCenter.hpp
- * @brief Placeholder for a future remote configuration proxy (post Phase 7).
+ * @brief Placeholder for a future remote configuration proxy.
  *
- * Not implemented — LocalConfigCenter is used in Phase 1.
+ * Not implemented.
  */
 #pragma once
 

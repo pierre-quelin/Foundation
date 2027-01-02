@@ -23,7 +23,7 @@ class Node;
 /**
  * @brief Application configuration service.
  *
- * Phase 1: LocalConfigCenter (JSON file in memory).
+ * LocalConfigCenter (JSON file in memory).
  * Future: RemoteConfigCenter (proxy to a distant config service).
  */
 class IConfigCenter

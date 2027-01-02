@@ -15,6 +15,7 @@
 #include "tools/design/time/SimpleTimeManager.hpp"
 #include "tools/design/time/TimeManagerByTimer.hpp"
 #include "tools/design/time/TimeRequest.hpp"
+#include "os/timer/DrivenTimer.h"
 #include "os/timer/Timer.h"
 #include "util/chrono/Delay.hpp"
 
@@ -148,49 +149,31 @@ BOOST_AUTO_TEST_CASE(application_services_time_manager_requires_service)
     BOOST_CHECK_THROW((void)app.timeManagerService(), std::logic_error);
 }
 
-BOOST_AUTO_TEST_CASE(simple_time_manager_set_date_reanchors)
+BOOST_AUTO_TEST_CASE(simple_time_manager_now_advances)
 {
     SimpleTimeManager tm;
-    const auto anchor = util::chrono::Date::now() + 10_s;
-    tm.setDate(anchor);
-
-    const auto read = tm.getDate();
-    BOOST_CHECK((read - anchor) >= -50_ms);
-    BOOST_CHECK((read - anchor) <= 50_ms);
-}
-
-BOOST_AUTO_TEST_CASE(simple_time_manager_date_advances)
-{
-    SimpleTimeManager tm;
-    const auto t0 = tm.getDate();
+    const auto t0 = tm.now();
     tm.sleep(50_ms);
-    const auto elapsed = tm.getDate() - t0;
+    const auto elapsed = tm.now() - t0;
     BOOST_CHECK(elapsed >= 40_ms);
 }
 
-BOOST_AUTO_TEST_CASE(time_manager_by_timer_set_date_reanchors)
-{
-    Timer timer;
-    TimeManagerByTimer tm(timer);
-    const auto anchor = util::chrono::Date::now() + 10_s;
-    tm.setDate(anchor);
-
-    const auto read = tm.getDate();
-    BOOST_CHECK((read - anchor) >= -50_ms);
-    BOOST_CHECK((read - anchor) <= 50_ms);
-}
-
-BOOST_AUTO_TEST_CASE(time_manager_by_timer_date_follows_os_ticks)
+BOOST_AUTO_TEST_CASE(time_manager_by_timer_now_follows_os_ticks_and_pauses)
 {
     Timer timer;
     timer.start();
     TimeManagerByTimer tm(timer);
-    const auto t0 = tm.getDate();
+    const auto t0 = tm.now();
 
     tm.sleep(100_ms);
 
-    const auto elapsed = tm.getDate() - t0;
+    const auto elapsed = tm.now() - t0;
     BOOST_CHECK(elapsed >= 90_ms);
+
+    timer.stop();
+    const auto pausedAt = tm.now();
+    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+    BOOST_CHECK(tm.now() == pausedAt);
 }
 
 BOOST_AUTO_TEST_CASE(simple_time_manager_factory_from_config)
@@ -346,4 +329,89 @@ BOOST_AUTO_TEST_CASE(time_request_suspend_and_resume_fires)
     tm.sleep(100_ms);
     BOOST_REQUIRE(evt.synchronise(50_ms));
     BOOST_CHECK(fired.load());
+}
+
+BOOST_AUTO_TEST_CASE(driven_timer_scaled_ticks_drive_now_request_and_wait_for)
+{
+    DrivenTimer driven;
+    driven.setPeriod(10_ms);
+    driven.start();
+    TimeManagerByTimer tm(driven);
+
+    ApplicationServices services;
+    services.timeManager = std::shared_ptr<ITimeManager>(&tm, [](ITimeManager*) {});
+    install(services);
+
+    EventScheduler evt(10);
+    evt.start();
+
+    std::atomic<int> fired{0};
+    TimeRequest req(25_ms, false, "ScaledReq");
+    req.setTarget(evt, [&fired]() { fired.fetch_add(1, std::memory_order_relaxed); });
+    tm.arm(req);
+
+    // Slowed-down progression: 2 x 10 ms ticks -> not expired yet
+    driven.tick(10_ms);
+    driven.tick(10_ms);
+    BOOST_CHECK(tm.now() == 20_ms);
+    BOOST_CHECK(fired.load(std::memory_order_relaxed) == 0);
+
+    // Accelerated burst: advance 30 ms at once -> request fires
+    driven.tick(30_ms);
+    std::mutex mtx;
+    std::condition_variable cv;
+    std::unique_lock lock(mtx);
+    const bool done = waitFor(
+        cv, lock, 100_ms, [&fired]() { return fired.load(std::memory_order_relaxed) == 1; });
+    BOOST_CHECK(done);
+    BOOST_CHECK(tm.now() >= 50_ms);
+
+    reset();
+}
+
+BOOST_AUTO_TEST_CASE(indirect_time_service_access_without_app_reference)
+{
+    DrivenTimer driven;
+    driven.setPeriod(10_ms);
+    driven.start();
+    auto tm = std::make_shared<TimeManagerByTimer>(driven);
+
+    ApplicationServices services;
+    services.timeManager = tm;
+    install(services);
+
+    auto readFromFreeContext = []() {
+        return std::pair<ITimeManager*, util::chrono::Delay>{
+            activeTimeManager(),
+            currentTime(),
+        };
+    };
+
+    driven.tick(15_ms);
+    const auto [active, current] = readFromFreeContext();
+    BOOST_CHECK(active == tm.get());
+    BOOST_CHECK(current == 15_ms);
+
+    std::thread sleeper([]() { sleepFor(20_ms); });
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    driven.tick(20_ms);
+    sleeper.join();
+    BOOST_CHECK(currentTime() == 35_ms);
+
+    reset();
+}
+
+BOOST_AUTO_TEST_CASE(fallback_without_installed_time_manager)
+{
+    reset();
+    BOOST_CHECK(activeTimeManager() == nullptr);
+
+    sleepFor(15_ms);
+
+    std::mutex mtx;
+    std::condition_variable cv;
+    std::unique_lock lock(mtx);
+    bool ready = false;
+    const bool ok = waitFor(cv, lock, 15_ms, [&ready]() { return ready; });
+    BOOST_CHECK(!ok);
 }

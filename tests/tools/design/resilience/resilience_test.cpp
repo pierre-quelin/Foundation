@@ -371,7 +371,7 @@ BOOST_AUTO_TEST_CASE(edge_cases_clamping_zero_periods_and_failed_mqtt_connect)
     tools::design::ipc::MqttTransportOptions opts;
     opts.brokerUri      = "tcp://127.0.0.1:1";
     opts.clientId       = "resilience-unreachable";
-    opts.connectTimeout = std::chrono::seconds(1);
+    opts.connectTimeout = util::chrono::Delay::fromSeconds(1);
     tools::design::ipc::TransportByMqtt unreachable(opts);
     BOOST_CHECK(unreachable.resilience().state() == ConnectionState::Disconnected);
 

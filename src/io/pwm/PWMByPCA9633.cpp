@@ -20,14 +20,13 @@ using namespace std;
 using namespace tools::design;
 using namespace tools::design::config;
 using namespace tools::design::factory;
-using namespace std::chrono_literals;
 
 PWMByPCA9633::PWMByPCA9633(const std::shared_ptr<PCA9633>& device,
                            const PCA9633::Led pin) :
     IPWM(),
     _device(device),
     _pin(pin),
-    _dutyCycleCtrl({0, 0ms}),
+    _dutyCycleCtrl({0, util::chrono::Delay::zero()}),
     _state(State::Off)
 {
 }

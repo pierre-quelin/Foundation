@@ -29,7 +29,6 @@
 #include "tools/design/resilience/Resilience.hpp"
 // clang-format on
 
-#include <chrono>
 #include "util/logger/Logger.hpp"
 
 #include <memory>

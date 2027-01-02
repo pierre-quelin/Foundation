@@ -18,7 +18,6 @@
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/ipc/LinkState.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <utility>
 

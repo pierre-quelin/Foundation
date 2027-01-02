@@ -14,8 +14,7 @@
 #include "tools/design/config/Reference.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Register.hpp"
-
-#include <chrono>
+#include "tools/design/time/ITimeManager.hpp"
 
 namespace tools::design::scheduler
 {
@@ -69,15 +68,7 @@ bool EventScheduler::synchronise(util::chrono::Delay timeout)
     const auto isDone = [this]()
     { return isDrained(); };
 
-    if (timeout == util::chrono::Delay::max())
-    {
-        _cv.wait(lock, isDone);
-        return true;
-    }
-
-    const auto deadline =
-        std::chrono::steady_clock::now() + timeout.toNanoseconds();
-    return _cv.wait_until(lock, deadline, isDone);
+    return tools::design::time::waitFor(_cv, lock, timeout, isDone);
 }
 
 void EventScheduler::quit()

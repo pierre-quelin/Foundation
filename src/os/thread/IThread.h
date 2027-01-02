@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file IThread.h
- * @brief Portable thread interface (Foundation Phase 0).
+ * @brief Portable thread interface.
  */
 #pragma once
 

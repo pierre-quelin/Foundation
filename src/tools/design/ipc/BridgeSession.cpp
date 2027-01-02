@@ -8,6 +8,7 @@
  */
 
 #include "tools/design/ipc/BridgeSession.hpp"
+#include "tools/design/time/ITimeManager.hpp"
 
 #include <utility>
 
@@ -39,7 +40,7 @@ void BridgeSession::setRequestHandler(BridgeMessageHandler handler)
 std::optional<BridgeMessage> BridgeSession::request(const BridgeDomain domain,
                                                     const std::string_view op,
                                                     util::json::Json payload,
-                                                    const std::chrono::milliseconds timeout)
+                                                    const util::chrono::Delay timeout)
 {
     const auto idStr = std::to_string(_nextId.fetch_add(1U, std::memory_order_relaxed));
     auto pending     = std::make_shared<PendingCall>();
@@ -63,7 +64,8 @@ std::optional<BridgeMessage> BridgeSession::request(const BridgeDomain domain,
     }
 
     std::unique_lock<std::mutex> callLock(pending->mutex);
-    const bool ok = pending->cv.wait_for(callLock, timeout, [&]() { return pending->done; });
+    const bool ok = tools::design::time::waitFor(
+        pending->cv, callLock, timeout, [&]() { return pending->done; });
     if (!ok)
     {
         std::lock_guard<std::mutex> lock(_pendingMutex);

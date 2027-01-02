@@ -15,11 +15,11 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/ipc/LinkState.hpp"
+#include "tools/design/time/ITimeManager.hpp"
 #include "os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 
 #include <algorithm>
-#include <chrono>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -203,16 +203,8 @@ bool SerportGhost::waitCmd(const std::string& corr,
     }
 
     std::unique_lock<std::mutex> lock(pending->mutex);
-    const auto deadline =
-        std::chrono::steady_clock::now() +
-        std::chrono::duration_cast<std::chrono::milliseconds>(timeout.toNanoseconds());
-    while (!pending->done)
-    {
-        if (pending->cv.wait_until(lock, deadline) == std::cv_status::timeout)
-        {
-            break;
-        }
-    }
+    (void)tools::design::time::waitFor(
+        pending->cv, lock, timeout, [&]() { return pending->done; });
     const bool ok = pending->done && pending->ok;
     if (bodyOut != nullptr)
     {
@@ -270,9 +262,9 @@ util::error::IoResult<SerialError> SerportGhost::read(char* buffer, unsigned int
         return {0U, SerialError::InvalidParameter};
     }
 
-    const auto deadline =
-        std::chrono::steady_clock::now() +
-        std::chrono::duration_cast<std::chrono::milliseconds>(delay.toNanoseconds());
+    auto* tm            = tools::design::time::activeTimeManager();
+    const auto deadline = tm != nullptr ? (tm->now() + delay) : delay;
+    auto elapsed        = util::chrono::Delay::zero();
 
     for (;;)
     {
@@ -290,11 +282,12 @@ util::error::IoResult<SerialError> SerportGhost::read(char* buffer, unsigned int
                 return {static_cast<std::size_t>(n), SerialError::None};
             }
         }
-        if (std::chrono::steady_clock::now() >= deadline)
+        if (tm != nullptr ? (tm->now() >= deadline) : (elapsed >= deadline))
         {
             return {0U, SerialError::Timeout};
         }
-        os::thread::Thread::sleep_for(5_ms);
+        tools::design::time::sleepFor(5_ms);
+        elapsed += 5_ms;
     }
 }
 

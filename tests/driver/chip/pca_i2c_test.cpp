@@ -232,7 +232,7 @@ BOOST_AUTO_TEST_CASE(pca9633_and_pwm_controls)
     BOOST_CHECK(pca->sleep() == I2cError::None);
 
     BOOST_CHECK((pwm->init()) == io::IoError::None);
-    BOOST_CHECK((pwm->dutyCycleCtrl({50u, std::chrono::milliseconds{0}})) == io::IoError::None);
+    BOOST_CHECK((pwm->dutyCycleCtrl({50u, util::chrono::Delay::zero()})) == io::IoError::None);
     BOOST_CHECK((pwm->state(io::pwm::IPWM::State::On)) == io::IoError::None);
     BOOST_CHECK((pwm->state(io::pwm::IPWM::State::Off)) == io::IoError::None);
 
@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE(pca9635_and_pwm_controls)
     BOOST_CHECK(pca->sleep() == I2cError::None);
 
     BOOST_CHECK((pwm->init()) == io::IoError::None);
-    BOOST_CHECK((pwm->dutyCycleCtrl({75u, std::chrono::milliseconds{0}})) == io::IoError::None);
+    BOOST_CHECK((pwm->dutyCycleCtrl({75u, util::chrono::Delay::zero()})) == io::IoError::None);
     BOOST_CHECK((pwm->state(io::pwm::IPWM::State::On)) == io::IoError::None);
     BOOST_CHECK((pwm->state(io::pwm::IPWM::State::Off)) == io::IoError::None);
 

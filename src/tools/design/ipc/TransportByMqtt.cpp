@@ -32,18 +32,17 @@ mqtt::connect_options buildConnectOptions(const MqttTransportOptions& options,
                                           const std::string& password,
                                           const resilience::ResilienceConfig& resCfg)
 {
-    const auto minRetry = std::chrono::duration_cast<std::chrono::seconds>(
-        resCfg.reconnectInitial.toNanoseconds());
-    const auto maxRetry = std::chrono::duration_cast<std::chrono::seconds>(
-        resCfg.reconnectMax.toNanoseconds());
-    const auto timeout = std::chrono::duration_cast<std::chrono::seconds>(
-        resCfg.ioTimeout.toNanoseconds());
+    const auto minRetrySec = resCfg.reconnectInitial.toSecondsCount();
+    const auto maxRetrySec = resCfg.reconnectMax.toSecondsCount();
+    const auto timeoutSec  = resCfg.ioTimeout.toSecondsCount();
+    const auto connectSec =
+        timeoutSec > 0 ? timeoutSec : options.connectTimeout.toSecondsCount();
     auto builder = mqtt::connect_options_builder()
                        .clean_session(true)
                        .keep_alive_interval(std::chrono::seconds(options.keepAliveSec))
-                       .connect_timeout(timeout.count() > 0 ? timeout : options.connectTimeout)
-                       .automatic_reconnect(minRetry.count() > 0 ? minRetry : std::chrono::seconds(1),
-                                            maxRetry.count() > 0 ? maxRetry : std::chrono::seconds(30));
+                       .connect_timeout(std::chrono::seconds(connectSec))
+                       .automatic_reconnect(std::chrono::seconds(minRetrySec > 0 ? minRetrySec : 1),
+                                            std::chrono::seconds(maxRetrySec > 0 ? maxRetrySec : 30));
 
     if (!options.username.empty())
     {

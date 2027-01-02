@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file EventScheduler.hpp
- * @brief FIFO event scheduler on a dedicated thread (Foundation Phase 3).
+ * @brief FIFO event scheduler on a dedicated thread.
  */
 #pragma once
 

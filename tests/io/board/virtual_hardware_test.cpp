@@ -93,7 +93,7 @@ BOOST_AUTO_TEST_CASE(virtual_board_swaps_via_platform_overlay_and_drives_all_io)
     BOOST_CHECK(pwm->state(io::pwm::IPWM::State::On) == io::IoError::None);
     io::pwm::IPWM::DutyCycleCtrl duty;
     duty.percent = 42.5F;
-    duty.period  = std::chrono::milliseconds(20);
+    duty.period  = util::chrono::Delay::fromMilliseconds(20);
     BOOST_CHECK(pwm->dutyCycleCtrl(duty) == io::IoError::None);
     BOOST_CHECK(pwm->state() == io::pwm::IPWM::State::On);
     BOOST_CHECK_CLOSE(pwm->dutyCycleCtrl().percent, 42.5F, 1e-5);
