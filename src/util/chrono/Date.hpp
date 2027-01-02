@@ -21,8 +21,7 @@ namespace util::chrono
 /**
  * @brief Time point wrapper for Foundation APIs.
  *
- * Public Phase 0 surface uses Date instead of raw std::chrono::system_clock::time_point.
- * A Date is that time point (thin wrapper); converts implicitly for std::chrono interop.
+ * A Date wraps a time point (thin wrapper); converts implicitly for std::chrono interop.
  */
 class Date
 {

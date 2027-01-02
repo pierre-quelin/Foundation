@@ -1,4 +1,5 @@
 set_inc_path(os/timer)
 add_inc(ITimer.h)
+add_inc(DrivenTimer.h)
 add_src(ITimer.cpp)
-# DrivenTimer (simulation) — sources in tree, not linked until IO/protocole simulateur (backlog).
+add_src(DrivenTimer.cpp)

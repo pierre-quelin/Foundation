@@ -9,15 +9,51 @@
 
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/time/ITimeManager.hpp"
+#include "os/thread/Thread.h"
 
+#include <chrono>
+#include <cstdint>
 #include <stdexcept>
 
 namespace tools::design::time
 {
 
-void ITimeManager::sleepFor(util::chrono::Delay delay)
+namespace
 {
-    design::current().timeManagerService().sleep(delay);
+
+[[nodiscard]] std::int64_t steadyNowNs() noexcept
+{
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
+} // namespace
+
+ITimeManager* activeTimeManager() noexcept
+{
+    auto* services = design::tryCurrent();
+    return services != nullptr ? services->timeManager.get() : nullptr;
+}
+
+util::chrono::Delay currentTime() noexcept
+{
+    if (auto* tm = activeTimeManager(); tm != nullptr)
+    {
+        return tm->now();
+    }
+    static const std::int64_t fallbackEpochNs = steadyNowNs();
+    return util::chrono::Delay::fromNanoseconds(steadyNowNs() - fallbackEpochNs);
+}
+
+void sleepFor(util::chrono::Delay delay)
+{
+    if (auto* tm = activeTimeManager(); tm != nullptr)
+    {
+        tm->sleep(delay);
+        return;
+    }
+    os::thread::Thread::sleep_for(delay);
 }
 
 void ITimeManager::ensureStopped(const TimeRequest& request)

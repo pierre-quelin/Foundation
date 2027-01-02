@@ -1,6 +1,6 @@
 #
 # Scan FOUNDATION_FACTORY_REGISTER in foundation sources and emit FactoryLink.cpp.
-# See roadmap/plan-foundation-phase2.md — link anchors for libfoundation.a.
+# link anchors for libfoundation.a.
 #
 
 include_guard(GLOBAL)

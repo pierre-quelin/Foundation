@@ -48,7 +48,7 @@ public:
 
 private:
     mutable std::mutex _mutex;
-    util::chrono::Delay _period{std::chrono::nanoseconds{0}};
+    util::chrono::Delay _period{util::chrono::Delay::zero()};
     std::atomic<bool> _running{false};
 };
 

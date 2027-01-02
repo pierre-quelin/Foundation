@@ -16,12 +16,12 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/scheduler/SchedulerService.hpp"
+#include "tools/design/time/ITimeManager.hpp"
 #include "os/sync/SemM.hpp"
 #include "os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 #include "util/json/Json.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -378,7 +378,9 @@ void EventBus::synchronize(const std::vector<std::string>& expectedPlatforms,
     std::unordered_set<std::string> expected(expectedPlatforms.begin(), expectedPlatforms.end());
     expected.erase(_platform);
 
-    const auto deadline = std::chrono::steady_clock::now() + timeout.toNanoseconds();
+    auto* tm            = tools::design::time::activeTimeManager();
+    const auto deadline = tm != nullptr ? (tm->now() + timeout) : timeout;
+    auto elapsed        = util::chrono::Delay::zero();
     while (true)
     {
         bool allOnline = true;
@@ -394,12 +396,13 @@ void EventBus::synchronize(const std::vector<std::string>& expectedPlatforms,
         {
             return;
         }
-        if (std::chrono::steady_clock::now() >= deadline)
+        if (tm != nullptr ? (tm->now() >= deadline) : (elapsed >= deadline))
         {
             throw IpcException("EventBus::synchronize: timeout waiting for peers");
         }
-        (void)_scheduler->synchronise(util::chrono::Delay(std::chrono::milliseconds(20)));
-        os::thread::Thread::sleep_for(5_ms);
+        (void)_scheduler->synchronise(20_ms);
+        tools::design::time::sleepFor(5_ms);
+        elapsed += 5_ms;
     }
 }
 

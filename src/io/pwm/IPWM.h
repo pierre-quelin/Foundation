@@ -12,8 +12,7 @@
 #pragma once
 
 #include "io/IoError.hpp"
-
-#include <chrono>
+#include "util/chrono/Delay.hpp"
 
 namespace io::pwm
 {
@@ -57,8 +56,8 @@ public:
     class DutyCycleCtrl
     {
     public:
-        float percent                    = 0;                             /**< The duty cycle of the pulse as a percent of the cycle. [0;100] */
-        std::chrono::milliseconds period = std::chrono::milliseconds(10); /**< Duty cycle period - TODO - [min;max] values */
+        float percent            = 0;                                          /**< The duty cycle of the pulse as a percent of the cycle. [0;100] */
+        util::chrono::Delay period{util::chrono::Delay::fromMilliseconds(10)}; /**< Duty cycle period - TODO - [min;max] values */
     };
 
     /**

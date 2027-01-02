@@ -14,7 +14,6 @@
 #include "util/chrono/Delay.hpp"
 #include "util/error/Result.hpp"
 
-#include <chrono>
 #include <cstdint>
 
 /** @brief Platform-independent serial port abstraction, drivers, and EventBus bridge. */

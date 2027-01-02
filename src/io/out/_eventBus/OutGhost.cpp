@@ -14,9 +14,9 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/ipc/LinkState.hpp"
+#include "tools/design/time/ITimeManager.hpp"
 #include "util/chrono/Delay.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <utility>
 
@@ -218,14 +218,11 @@ io::IoError OutGhost::sendCmd(const util::json::Json& body)
     }
 
     std::unique_lock<std::mutex> lock(pending->mutex);
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
-    while (!pending->done)
-    {
-        if (pending->cv.wait_until(lock, deadline) == std::cv_status::timeout)
-        {
-            break;
-        }
-    }
+    (void)tools::design::time::waitFor(
+        pending->cv,
+        lock,
+        util::chrono::Delay::fromMilliseconds(500),
+        [&]() { return pending->done; });
     const bool ok = pending->done && pending->ok;
     lock.unlock();
     std::lock_guard<std::mutex> mapLock(_mutex);

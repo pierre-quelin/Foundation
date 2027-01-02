@@ -146,6 +146,8 @@ struct ApplicationServices
 
 void install(ApplicationServices services);
 
+[[nodiscard]] ApplicationServices* tryCurrent() noexcept;
+
 [[nodiscard]] ApplicationServices& current();
 
 void reset();

@@ -16,10 +16,9 @@
 #pragma once
 
 #include "tools/design/time/TimeManagerBase.hpp"
-#include "util/chrono/Date.hpp"
 
-#include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <mutex>
 
 namespace tools::design
@@ -38,7 +37,7 @@ namespace tools::design::time
 /**
  * @brief Default TimeManager for early factory instantiation (no app.timer required).
  */
-class SimpleTimeManager : public TimeManagerBase<std::chrono::steady_clock::time_point>
+class SimpleTimeManager : public TimeManagerBase
 {
 public:
     /** @brief SimpleTimeManager. */
@@ -48,23 +47,18 @@ public:
 
     ~SimpleTimeManager() override;
 
-    [[nodiscard]] util::chrono::Date getDate() const override;
-    void setDate(util::chrono::Date date) override;
+    [[nodiscard]] util::chrono::Delay now() const override;
     void sleep(util::chrono::Delay delay) override;
 
 protected:
-    /** @brief now. */
-    [[nodiscard]] std::chrono::steady_clock::time_point now() const override;
     /** @brief dueThreshold. */
-    [[nodiscard]] std::chrono::steady_clock::time_point dueThreshold() const override;
+    [[nodiscard]] util::chrono::Delay dueThreshold() const override;
     /** @brief waitForDeadline. */
     void waitForDeadline(std::unique_lock<std::mutex>& lock,
-                         const std::chrono::steady_clock::time_point& deadline) override;
+                         const util::chrono::Delay& deadline) override;
 
 private:
-    mutable std::mutex _dateMutex;
-    util::chrono::Date _epochDate{std::chrono::system_clock::time_point{}};
-    std::chrono::steady_clock::time_point _epochSteady{std::chrono::steady_clock::now()};
+    std::int64_t _epochSteadyNs{0};
 };
 
 } // namespace tools::design::time

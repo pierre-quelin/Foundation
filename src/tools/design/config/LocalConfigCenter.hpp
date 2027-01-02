@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file LocalConfigCenter.hpp
- * @brief In-memory JSON configuration (Phase 1 implementation).
+ * @brief In-memory JSON configuration.
  */
 #pragma once
 

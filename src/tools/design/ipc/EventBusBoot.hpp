@@ -9,8 +9,8 @@
  * @file EventBusBoot.hpp
  * @brief Optional boot helper: factory-create EventBus, start, optional synchronize.
  *
- * Call from application boot (Phase 7.5). Remains optional — @c ApplicationServices::eventBus
- * stays null until this helper (or equivalent) runs.
+ * Call from application boot. Remains optional — @c ApplicationServices::eventBus stays
+ * null until this helper (or equivalent) runs.
  */
 #pragma once
 

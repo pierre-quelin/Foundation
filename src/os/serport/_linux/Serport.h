@@ -15,7 +15,6 @@
 #include "tools/design/resilience/Resilience.hpp"
 #include "util/logger/Logger.hpp"
 
-#include <chrono>
 #include <memory>
 #include <mutex>
 #include <string>

@@ -171,7 +171,7 @@ BOOST_FIXTURE_TEST_CASE(my_device_transfer_timeout_to_no_tray, MyDeviceFixture)
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
     BOOST_CHECK(device->stateId() == MyDevice::State::Id::Ready_WaitingTray);
 
-    ITimeManager::sleepFor(100_ms);
+    sleepFor(100_ms);
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
     BOOST_CHECK(device->stateId() == MyDevice::State::Id::Ready_NoTray);
 }
@@ -181,7 +181,7 @@ BOOST_FIXTURE_TEST_CASE(my_device_loop_back_to_waiting_tray, MyDeviceFixture)
     device->transfer();
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
 
-    ITimeManager::sleepFor(100_ms);
+    sleepFor(100_ms);
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
     BOOST_CHECK(device->stateId() == MyDevice::State::Id::Ready_NoTray);
 
@@ -274,7 +274,7 @@ BOOST_FIXTURE_TEST_CASE(my_device_tray_present_cancels_timeout, MyDeviceFixture)
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
     BOOST_CHECK(device->stateId() == MyDevice::State::Id::Ready_Tray);
 
-    ITimeManager::sleepFor(100_ms);
+    sleepFor(100_ms);
     BOOST_REQUIRE(device->scheduler().synchronise(500_ms));
     BOOST_CHECK(device->stateId() == MyDevice::State::Id::Ready_Tray);
 }

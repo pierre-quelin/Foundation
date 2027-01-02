@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file TimeRequest.hpp
- * @brief Software timer request (Foundation Phase 4).
+ * @brief Software timer request.
  */
 #pragma once
 
@@ -46,7 +46,7 @@ class TimeRequest
 {
 public:
     /** @brief TimeRequest. */
-    explicit TimeRequest(util::chrono::Delay delay = util::chrono::Delay{std::chrono::seconds{0}},
+    explicit TimeRequest(util::chrono::Delay delay = util::chrono::Delay::zero(),
                          bool retriggerable        = false,
                          std::string name          = "");
 
@@ -108,7 +108,6 @@ public:
 
 private:
     friend class ITimeManager;
-    template <typename TimePoint>
     friend class TimeManagerBase;
     friend class SimpleTimeManager;
     friend class TimeManagerByTimer;
@@ -135,7 +134,7 @@ private:
     bool _retriggerable;
     std::string _name;
     std::atomic<TimeRequestStatus> _status{TimeRequestStatus::Stopped};
-    util::chrono::Delay _remaining{std::chrono::nanoseconds{0}};
+    util::chrono::Delay _remaining{util::chrono::Delay::zero()};
     std::uint64_t _ownerId{0};
     std::atomic<ITimeManager*> _manager{nullptr};
     std::function<void()> _onExpire;

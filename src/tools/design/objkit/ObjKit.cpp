@@ -17,7 +17,6 @@
 #include "util/logger/Logger.hpp"
 
 #include <algorithm>
-#include <chrono>
 #include <stdexcept>
 #include <string>
 
@@ -175,7 +174,7 @@ scheduler::EventScheduler& ObjKit::scheduler() const
 
 util::chrono::Delay ObjKit::defaultDrainTimeout() noexcept
 {
-    return util::chrono::Delay{std::chrono::seconds{5}};
+    return util::chrono::Delay::fromSeconds(5);
 }
 
 bool ObjKit::drainScheduler()
@@ -194,9 +193,7 @@ bool ObjKit::drainScheduler(util::chrono::Delay timeout)
         return true;
     }
 
-    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-                        timeout.toNanoseconds())
-                        .count();
+    const auto ms = timeout.toMillisecondsCount();
     try
     {
         const auto msg =

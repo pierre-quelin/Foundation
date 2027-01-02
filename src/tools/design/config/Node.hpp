@@ -114,9 +114,7 @@ struct ValueTraits<util::chrono::Delay>
 
     static void set(util::json::Json& j, util::chrono::Delay value)
     {
-        const auto ms =
-            std::chrono::duration_cast<std::chrono::milliseconds>(value.toNanoseconds());
-        j = std::to_string(ms.count()) + "ms";
+        j = std::to_string(value.toMillisecondsCount()) + "ms";
     }
 };
 

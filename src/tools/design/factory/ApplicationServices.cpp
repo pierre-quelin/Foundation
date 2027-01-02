@@ -17,6 +17,7 @@
 #include "os/timer/ITimer.h"
 #include "util/logger/Logger.hpp"
 
+#include <atomic>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -28,7 +29,7 @@ namespace tools::design
 namespace
 {
 
-ApplicationServices* currentServices = nullptr;
+std::atomic<ApplicationServices*> currentServices{nullptr};
 
 [[nodiscard]] util::logger::LogService::LogLevel parseLogLevel(std::string_view name)
 {
@@ -210,6 +211,12 @@ void install(ApplicationServices services)
     currentServices = new ApplicationServices{std::move(services)};
 }
 
+/** @brief Returns the currently installed ApplicationServices instance, or nullptr. */
+ApplicationServices* tryCurrent() noexcept
+{
+    return currentServices.load(std::memory_order_acquire);
+}
+
 /** @brief current. */
 ApplicationServices& current()
 {
@@ -223,12 +230,12 @@ ApplicationServices& current()
 /** @brief reset. */
 void reset()
 {
-    if (currentServices != nullptr && currentServices->instances != nullptr)
+    auto* prev = currentServices.exchange(nullptr, std::memory_order_acq_rel);
+    if (prev != nullptr && prev->instances != nullptr)
     {
-        currentServices->instances->clear();
+        prev->instances->clear();
     }
-    delete currentServices;
-    currentServices = nullptr;
+    delete prev;
     config::reset();
 }
 

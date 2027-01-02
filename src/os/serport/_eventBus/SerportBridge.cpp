@@ -15,11 +15,11 @@
 #include "tools/design/factory/InstanceRegistry.hpp"
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
+#include "tools/design/time/ITimeManager.hpp"
 #include "os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 #include "util/json/Json.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <utility>
 
@@ -258,7 +258,7 @@ void SerportBridge::rxLoop()
         }
         else if (!res && res.error != SerialError::Timeout)
         {
-            os::thread::Thread::sleep_for(20_ms);
+            tools::design::time::sleepFor(20_ms);
         }
     }
 }

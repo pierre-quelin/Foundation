@@ -15,7 +15,6 @@
 #include "util/chrono/Delay.hpp"
 #include "util/logger/Logger.hpp"
 
-#include <chrono>
 #include <exception>
 
 using namespace actsens::solenoid;

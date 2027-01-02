@@ -18,7 +18,6 @@
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/ipc/LinkState.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <utility>
 
@@ -149,7 +148,7 @@ void PwmBridge::publishState()
     const auto d = _instance.dutyCycleCtrl();
     util::json::Json j{{"state", static_cast<int>(_instance.state())},
                        {"percent", d.percent},
-                       {"periodMs", d.period.count()}};
+                       {"periodMs", d.period.toMillisecondsCount()}};
     _transport.publish({_topics.value(), j.dump(), true});
 }
 
@@ -164,7 +163,7 @@ void PwmBridge::onSet(const tools::design::ipc::Envelope& env)
             if (j.contains("percent"))
                 d.percent = j["percent"].get<float>();
             if (j.contains("periodMs"))
-                d.period = std::chrono::milliseconds(j["periodMs"].get<long long>());
+                d.period = util::chrono::Delay::fromMilliseconds(j["periodMs"].get<long long>());
             (void)_instance.dutyCycleCtrl(d);
         }
         if (j.contains("state"))

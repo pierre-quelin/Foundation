@@ -14,17 +14,34 @@
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Register.hpp"
 
+#include <chrono>
+
 namespace tools::design::time
 {
 
-SimpleTimeManager::SimpleTimeManager(std::size_t maxArmed) : TimeManagerBase(maxArmed)
+namespace
+{
+
+[[nodiscard]] std::int64_t steadyNowNs() noexcept
+{
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
+} // namespace
+
+SimpleTimeManager::SimpleTimeManager(std::size_t maxArmed) :
+    TimeManagerBase(maxArmed),
+    _epochSteadyNs(steadyNowNs())
 {
     startWorker("SimpleTimeManager");
 }
 
 SimpleTimeManager::SimpleTimeManager(const ApplicationServices& app,
                                      const config::Node& node) :
-    TimeManagerBase(node.contains("MaxArmed") ? node["MaxArmed"].value<unsigned int>() : 256u)
+    TimeManagerBase(node.contains("MaxArmed") ? node["MaxArmed"].value<unsigned int>() : 256u),
+    _epochSteadyNs(steadyNowNs())
 {
     (void)app;
     startWorker("SimpleTimeManager");
@@ -35,19 +52,9 @@ SimpleTimeManager::~SimpleTimeManager()
     stopWorker();
 }
 
-util::chrono::Date SimpleTimeManager::getDate() const
+util::chrono::Delay SimpleTimeManager::now() const
 {
-    const std::lock_guard lock(_dateMutex);
-    const auto elapsed = std::chrono::steady_clock::now() - _epochSteady;
-    return _epochDate + util::chrono::Delay{
-                            std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed)};
-}
-
-void SimpleTimeManager::setDate(util::chrono::Date date)
-{
-    const std::lock_guard lock(_dateMutex);
-    _epochDate   = date;
-    _epochSteady = std::chrono::steady_clock::now();
+    return util::chrono::Delay::fromNanoseconds(steadyNowNs() - _epochSteadyNs);
 }
 
 void SimpleTimeManager::sleep(util::chrono::Delay delay)
@@ -55,20 +62,19 @@ void SimpleTimeManager::sleep(util::chrono::Delay delay)
     os::thread::Thread::sleep_for(delay);
 }
 
-std::chrono::steady_clock::time_point SimpleTimeManager::now() const
+util::chrono::Delay SimpleTimeManager::dueThreshold() const
 {
-    return std::chrono::steady_clock::now();
-}
-
-std::chrono::steady_clock::time_point SimpleTimeManager::dueThreshold() const
-{
-    return std::chrono::steady_clock::now();
+    return now();
 }
 
 void SimpleTimeManager::waitForDeadline(std::unique_lock<std::mutex>& lock,
-                                        const std::chrono::steady_clock::time_point& deadline)
+                                        const util::chrono::Delay& deadline)
 {
-    _cv.wait_until(lock, deadline);
+    const auto current = now();
+    if (deadline > current)
+    {
+        (void)(deadline - current).waitOn(_cv, lock);
+    }
 }
 
 } // namespace tools::design::time

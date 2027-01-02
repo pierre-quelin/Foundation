@@ -7,7 +7,7 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file StateMachineBase.hpp
- * @brief Polymorphic state machine interface (Foundation Phase 6).
+ * @brief Polymorphic state machine interface.
  */
 #pragma once
 

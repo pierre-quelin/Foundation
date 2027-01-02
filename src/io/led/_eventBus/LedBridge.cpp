@@ -18,7 +18,6 @@
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/ipc/LinkState.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <utility>
 
@@ -148,7 +147,7 @@ void LedBridge::publishState()
     const auto b = _instance.blinkCtrl();
     util::json::Json j{{"state", static_cast<int>(_instance.state())},
                        {"percent", b.percent},
-                       {"periodMs", b.period.count()}};
+                       {"periodMs", b.period.toMillisecondsCount()}};
     _transport.publish({_topics.value(), j.dump(), true});
 }
 
@@ -163,7 +162,7 @@ void LedBridge::onSet(const tools::design::ipc::Envelope& env)
             if (j.contains("percent"))
                 b.percent = j["percent"].get<float>();
             if (j.contains("periodMs"))
-                b.period = std::chrono::milliseconds(j["periodMs"].get<long long>());
+                b.period = util::chrono::Delay::fromMilliseconds(j["periodMs"].get<long long>());
             (void)_instance.blinkCtrl(b);
         }
         if (j.contains("state"))

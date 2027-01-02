@@ -12,6 +12,7 @@
 #include "tools/design/config/Node.hpp"
 #include "tools/design/factory/ApplicationServices.hpp"
 #include "tools/design/factory/Register.hpp"
+#include "tools/design/time/ITimeManager.hpp"
 #include "os/thread/Thread.h"
 #include "util/chrono/Delay.hpp"
 
@@ -19,7 +20,6 @@
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 
 using namespace driver::chip;
 using protocol::i2c::I2cError;
@@ -254,7 +254,7 @@ I2cError MCP2221::init()
     {
         if (attempt > 0)
         {
-            os::thread::Thread::sleep_for(50_ms);
+            tools::design::time::sleepFor(50_ms);
         }
         if (loadSramFromDevice())
         {
@@ -288,7 +288,7 @@ I2cError MCP2221::setSpeed(I2CMaster::Speed speed)
         if (loop > 0)
         {
             (void)_dev->statusSetParameters(CancelI2cTransfer::Cancel, SetI2cSpeedTag::NoEffect, I2cClockDivider{});
-            os::thread::Thread::sleep_for(500_ms);
+            tools::design::time::sleepFor(500_ms);
         }
         ok = _dev->statusSetParameters(CancelI2cTransfer::NoEffect, SetI2cSpeedTag::ApplyDivider, div);
         ++loop;

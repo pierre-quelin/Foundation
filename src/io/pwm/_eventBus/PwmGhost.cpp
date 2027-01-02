@@ -17,8 +17,9 @@
 #include "tools/design/factory/Register.hpp"
 #include "tools/design/ipc/IpcException.hpp"
 #include "tools/design/ipc/LinkState.hpp"
+#include "tools/design/time/ITimeManager.hpp"
+#include "util/chrono/Delay.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <utility>
 
@@ -165,10 +166,8 @@ io::IoError PwmGhost::sendCmd(const util::json::Json& body)
         return io::IoError::IoFailure;
     }
     std::unique_lock lk(p->m);
-    const auto dl = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
-    while (!p->done && p->cv.wait_until(lk, dl) != std::cv_status::timeout)
-    {
-    }
+    (void)tools::design::time::waitFor(
+        p->cv, lk, util::chrono::Delay::fromMilliseconds(500), [&]() { return p->done; });
     const bool ok = p->done && p->ok;
     lk.unlock();
     std::lock_guard ml(_mutex);
@@ -234,17 +233,17 @@ io::IoError PwmGhost::state(const State& s)
 IPWM::DutyCycleCtrl PwmGhost::dutyCycleCtrl() const
 {
     std::lock_guard lk(_mutex);
-    return DutyCycleCtrl{_percent, std::chrono::milliseconds(_periodMs)};
+    return DutyCycleCtrl{_percent, util::chrono::Delay::fromMilliseconds(_periodMs)};
 }
 
 io::IoError PwmGhost::dutyCycleCtrl(const DutyCycleCtrl& v)
 {
-    const auto err = publishPatch({{"percent", v.percent}, {"periodMs", v.period.count()}});
+    const auto err = publishPatch({{"percent", v.percent}, {"periodMs", v.period.toMillisecondsCount()}});
     if (err == io::IoError::None)
     {
         std::lock_guard lk(_mutex);
         _percent  = v.percent;
-        _periodMs = v.period.count();
+        _periodMs = v.period.toMillisecondsCount();
     }
     return err;
 }

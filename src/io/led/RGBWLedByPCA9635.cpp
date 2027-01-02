@@ -15,7 +15,6 @@
 #include "tools/design/factory/Obtain.hpp"
 #include "tools/design/factory/Register.hpp"
 
-#include <chrono>
 #include <map>
 #include <mutex>
 #include <utility>
@@ -25,7 +24,6 @@ using namespace driver::chip;
 using namespace io;
 using namespace io::led;
 using namespace std;
-using namespace std::chrono_literals;
 using namespace tools::design;
 using namespace tools::design::config;
 using namespace tools::design::factory;
@@ -174,8 +172,8 @@ ILed::BlinkCtrl RGBWLedByPCA9635::blinkCtrl() const
 io::IoError RGBWLedByPCA9635::blinkCtrl(const BlinkCtrl& blinkCtrl)
 {
     // Check min/max values
-    std::chrono::milliseconds min = 1000ms / 24;
-    std::chrono::milliseconds max = 256000ms / 24;
+    const auto min = util::chrono::Delay::fromMilliseconds(1000 / 24);
+    const auto max = util::chrono::Delay::fromMilliseconds(256000 / 24);
     if ((blinkCtrl.period < min) ||
         (blinkCtrl.period > max))
     {
@@ -189,7 +187,7 @@ io::IoError RGBWLedByPCA9635::blinkCtrl(const BlinkCtrl& blinkCtrl)
 
     // Apply
     return (_device->setBlinkingGrpCtrl(static_cast<uint8_t>(blinkCtrl.percent * 255 / 100),
-                                       static_cast<uint8_t>((blinkCtrl.period.count() * 25) / 1000 - 1)) == protocol::i2c::I2cError::None) ? io::IoError::None : io::IoError::IoFailure;
+                                       static_cast<uint8_t>((blinkCtrl.period.toMillisecondsCount() * 25) / 1000 - 1)) == protocol::i2c::I2cError::None) ? io::IoError::None : io::IoError::IoFailure;
 }
 
 IRGBWLed::Color RGBWLedByPCA9635::brightness() const

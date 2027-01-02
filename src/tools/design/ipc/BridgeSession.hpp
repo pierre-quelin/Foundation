@@ -12,9 +12,9 @@
 #pragma once
 
 #include "tools/design/ipc/IBridgeTransport.hpp"
+#include "util/chrono/Delay.hpp"
 
 #include <atomic>
-#include <chrono>
 #include <condition_variable>
 #include <map>
 #include <memory>
@@ -45,8 +45,8 @@ public:
     [[nodiscard]] std::optional<BridgeMessage> request(
         BridgeDomain domain,
         std::string_view op,
-        util::json::Json payload        = util::json::Json::object(),
-        std::chrono::milliseconds timeout = std::chrono::milliseconds{3000});
+        util::json::Json payload    = util::json::Json::object(),
+        util::chrono::Delay timeout = util::chrono::Delay::fromMilliseconds(3000));
 
     /** @brief Send an asynchronous @c Evt message. */
     bool emitEvent(BridgeDomain domain,

@@ -7,13 +7,17 @@
  * https://opensource.org/license/lgpl-3-0
  *
  * @file Delay.hpp
- * @brief Foundation duration type (Delay) — Phase 0 prelude.
+ * @brief Foundation duration type.
  */
 #pragma once
 
 #include <cctype>
 #include <charconv>
 #include <chrono>
+#include <cmath>
+#include <condition_variable>
+#include <cstdint>
+#include <mutex>
 #include <stdexcept>
 #include <string_view>
 
@@ -22,8 +26,6 @@ namespace util::chrono
 
 /**
  * @brief Duration wrapper for Foundation APIs.
- *
- * Public Phase 0 surface uses Delay instead of raw std::chrono types.
  *
  * Construction examples:
  * @code
@@ -49,6 +51,9 @@ namespace util::chrono
 class Delay
 {
 public:
+    /** @brief Zero duration. */
+    constexpr Delay() noexcept : _ns(0) {}
+
     template <typename Rep, typename Period>
     /** @brief Delay. */
     constexpr explicit Delay(std::chrono::duration<Rep, Period> d) noexcept
@@ -60,6 +65,36 @@ public:
     constexpr explicit Delay(std::chrono::nanoseconds ns) noexcept
         : _ns(ns)
     {
+    }
+
+    /** @brief zero. */
+    [[nodiscard]] static constexpr Delay zero() noexcept
+    {
+        return Delay{};
+    }
+
+    /** @brief fromNanoseconds. */
+    [[nodiscard]] static constexpr Delay fromNanoseconds(std::int64_t ns) noexcept
+    {
+        return Delay{std::chrono::nanoseconds{ns}};
+    }
+
+    /** @brief fromMicroseconds. */
+    [[nodiscard]] static constexpr Delay fromMicroseconds(std::int64_t us) noexcept
+    {
+        return Delay{std::chrono::microseconds{us}};
+    }
+
+    /** @brief fromMilliseconds. */
+    [[nodiscard]] static constexpr Delay fromMilliseconds(std::int64_t ms) noexcept
+    {
+        return Delay{std::chrono::milliseconds{ms}};
+    }
+
+    /** @brief fromSeconds. */
+    [[nodiscard]] static constexpr Delay fromSeconds(std::int64_t s) noexcept
+    {
+        return Delay{std::chrono::seconds{s}};
     }
 
     /** @brief parse. */
@@ -131,6 +166,55 @@ public:
         return _ns;
     }
 
+    /** @brief toNanosecondsCount. */
+    [[nodiscard]] constexpr std::int64_t toNanosecondsCount() const noexcept
+    {
+        return _ns.count();
+    }
+
+    /** @brief toMicrosecondsCount. */
+    [[nodiscard]] constexpr std::int64_t toMicrosecondsCount() const noexcept
+    {
+        return std::chrono::duration_cast<std::chrono::microseconds>(_ns).count();
+    }
+
+    /** @brief toMillisecondsCount. */
+    [[nodiscard]] constexpr std::int64_t toMillisecondsCount() const noexcept
+    {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(_ns).count();
+    }
+
+    /** @brief toSecondsCount. */
+    [[nodiscard]] constexpr std::int64_t toSecondsCount() const noexcept
+    {
+        return std::chrono::duration_cast<std::chrono::seconds>(_ns).count();
+    }
+
+    /** @brief Waits on @p cv until @p pred becomes true or this delay elapses. */
+    template <typename Predicate>
+    bool waitOn(std::condition_variable& cv,
+                std::unique_lock<std::mutex>& lock,
+                Predicate pred) const
+    {
+        if (*this == max())
+        {
+            cv.wait(lock, pred);
+            return true;
+        }
+        return cv.wait_for(lock, _ns, pred);
+    }
+
+    /** @brief Waits on @p cv until notified or this delay elapses (returns true if notified). */
+    bool waitOn(std::condition_variable& cv, std::unique_lock<std::mutex>& lock) const
+    {
+        if (*this == max())
+        {
+            cv.wait(lock);
+            return true;
+        }
+        return cv.wait_for(lock, _ns) != std::cv_status::timeout;
+    }
+
     /** @brief Overloaded operator+=. */
     Delay& operator+=(const Delay& rhs) noexcept
     {
@@ -197,6 +281,19 @@ private:
 [[nodiscard]] inline constexpr Delay operator*(int scalar, Delay delay) noexcept
 {
     return Delay{delay.toNanoseconds() * scalar};
+}
+
+/** @brief Overloaded operator*. */
+[[nodiscard]] inline Delay operator*(Delay delay, double scalar) noexcept
+{
+    return Delay::fromNanoseconds(
+        static_cast<std::int64_t>(std::llround(static_cast<double>(delay.toNanosecondsCount()) * scalar)));
+}
+
+/** @brief Overloaded operator/. */
+[[nodiscard]] inline constexpr Delay operator/(Delay delay, std::int64_t divisor) noexcept
+{
+    return Delay{delay.toNanoseconds() / divisor};
 }
 
 namespace literals

@@ -87,7 +87,7 @@ io::IoError LedByPCA9539::state(const State& state)
 
 ILed::BlinkCtrl LedByPCA9539::blinkCtrl() const
 {
-    BlinkCtrl blinkCtrl = {0, 0ms};
+    BlinkCtrl blinkCtrl = {0, util::chrono::Delay::zero()};
     return blinkCtrl;
 }
 

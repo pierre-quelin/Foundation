@@ -11,7 +11,8 @@
  */
 #pragma once
 
-#include <chrono>
+#include "util/chrono/Delay.hpp"
+
 #include <string>
 
 namespace tools::design::ipc
@@ -21,7 +22,6 @@ namespace tools::design::ipc
  * @brief Broker / credentials / optional TLS paths for TransportByMqtt.
  *
  * Interim secrets: clear @c password and/or @c passwordEnv (@c getenv).
- * Strict resolution via ISecretProvider is Phase 1.7.
  */
 struct MqttTransportOptions
 {
@@ -49,7 +49,7 @@ struct MqttTransportOptions
     std::string keyPassword;
 
     /** @brief connectTimeout. */
-    std::chrono::seconds connectTimeout{10};
+    util::chrono::Delay connectTimeout{util::chrono::Delay::fromSeconds(10)};
 };
 
 } // namespace tools::design::ipc

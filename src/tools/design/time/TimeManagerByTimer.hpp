@@ -32,9 +32,9 @@ namespace tools::design::time
 {
 
 /**
- * @brief Production TimeManager — functional time advances on ITimer ticks.
+ * @brief Production TimeManager — monotonic time advances on ITimer ticks.
  */
-class TimeManagerByTimer : public TimeManagerBase<util::chrono::Date>,
+class TimeManagerByTimer : public TimeManagerBase,
                            private os::timer::ITimerListener
 {
 public:
@@ -45,29 +45,26 @@ public:
 
     ~TimeManagerByTimer() override;
 
-    [[nodiscard]] util::chrono::Date getDate() const override;
-    void setDate(util::chrono::Date date) override;
+    [[nodiscard]] util::chrono::Delay now() const override;
     void sleep(util::chrono::Delay delay) override;
 
 protected:
-    /** @brief now. */
-    [[nodiscard]] util::chrono::Date now() const override;
     /** @brief dueThreshold. */
-    [[nodiscard]] util::chrono::Date dueThreshold() const override;
+    [[nodiscard]] util::chrono::Delay dueThreshold() const override;
     /** @brief waitForDeadline. */
     void waitForDeadline(std::unique_lock<std::mutex>& lock,
-                         const util::chrono::Date& deadline) override;
+                         const util::chrono::Delay& deadline) override;
 
 private:
     void onTick(util::chrono::Delay elapsed) override;
     void refreshMidIncrement();
 
     os::timer::ITimer& _timer;
-    util::chrono::Delay _midIncrement{std::chrono::nanoseconds{0}};
+    util::chrono::Delay _midIncrement{util::chrono::Delay::zero()};
 
-    mutable std::mutex _dateMutex;
-    std::condition_variable _dateCv;
-    util::chrono::Date _currentDate{std::chrono::system_clock::time_point{}};
+    mutable std::mutex _timeMutex;
+    std::condition_variable _timeCv;
+    util::chrono::Delay _currentTime{util::chrono::Delay::zero()};
 };
 
 } // namespace tools::design::time

@@ -16,12 +16,10 @@
 #include "tools/design/time/ITimeManager.hpp"
 #include "util/chrono/Delay.hpp"
 
-#include <chrono>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
-#include <type_traits>
 #include <mutex>
 #include <queue>
 #include <stdexcept>
@@ -31,8 +29,7 @@
 namespace tools::design::time
 {
 
-template <typename TimePoint>
-/** @brief CRTP/template base implementing deadline scheduling for @ref tools::design::time::ITimeManager. */
+/** @brief Shared scheduling engine implementing deadline scheduling for @ref tools::design::time::ITimeManager. */
 class TimeManagerBase : public tools::design::factory::IObject,
                         public ITimeManager,
                         protected os::thread::Thread
@@ -83,7 +80,7 @@ public:
     /** @brief suspend. */
     void suspend(TimeRequest& request) override
     {
-        const TimePoint nowPoint = now();
+        const util::chrono::Delay nowPoint = now();
         std::unique_lock lock(_mutex);
 
         if (!request.isRunning())
@@ -114,37 +111,11 @@ public:
     }
 
 protected:
-    /** @brief defaultTimePoint. */
-    [[nodiscard]] static TimePoint defaultTimePoint() noexcept
-    {
-        if constexpr (std::is_same_v<TimePoint, std::chrono::steady_clock::time_point>)
-        {
-            return TimePoint{};
-        }
-        else
-        {
-            return util::chrono::Date{std::chrono::system_clock::time_point{}};
-        }
-    }
-
-    /** @brief addDelay. */
-    [[nodiscard]] static TimePoint addDelay(const TimePoint& tp, util::chrono::Delay delay) noexcept
-    {
-        if constexpr (std::is_same_v<TimePoint, std::chrono::steady_clock::time_point>)
-        {
-            return tp + delay.toNanoseconds();
-        }
-        else
-        {
-            return tp + delay;
-        }
-    }
-
     /** @brief Per-request scheduling metadata (deadline, generation, and armed flag). */
     struct Slot
     {
         /** @brief deadline. */
-        TimePoint deadline{defaultTimePoint()};
+        util::chrono::Delay deadline{util::chrono::Delay::zero()};
         /** @brief generation. */
         std::uint64_t generation{0};
         /** @brief armed. */
@@ -157,7 +128,7 @@ protected:
         /** @brief request. */
         TimeRequest* request{nullptr};
         /** @brief deadline. */
-        TimePoint deadline{defaultTimePoint()};
+        util::chrono::Delay deadline{util::chrono::Delay::zero()};
         /** @brief generation. */
         std::uint64_t generation{0};
 
@@ -168,12 +139,11 @@ protected:
         }
     };
 
-    /** @brief now. */
-    [[nodiscard]] virtual TimePoint now() const = 0;
     /** @brief dueThreshold. */
-    [[nodiscard]] virtual TimePoint dueThreshold() const = 0;
+    [[nodiscard]] virtual util::chrono::Delay dueThreshold() const = 0;
     /** @brief waitForDeadline. */
-    virtual void waitForDeadline(std::unique_lock<std::mutex>& lock, const TimePoint& deadline) = 0;
+    virtual void waitForDeadline(std::unique_lock<std::mutex>& lock,
+                                 const util::chrono::Delay& deadline) = 0;
 
     /** @brief startWorker. */
     void startWorker(const char* name)
@@ -227,22 +197,14 @@ protected:
 private:
     static inline thread_local TimeManagerBase* g_activeWorker = nullptr;
 
-    [[nodiscard]] static util::chrono::Delay computeRemaining(const TimePoint& nowPoint,
-                                                             const TimePoint& deadline)
+    [[nodiscard]] static util::chrono::Delay computeRemaining(const util::chrono::Delay& nowPoint,
+                                                             const util::chrono::Delay& deadline)
     {
         if (!(deadline > nowPoint))
         {
-            return util::chrono::Delay{std::chrono::nanoseconds{0}};
+            return util::chrono::Delay::zero();
         }
-        if constexpr (std::is_same_v<TimePoint, std::chrono::steady_clock::time_point>)
-        {
-            return util::chrono::Delay{
-                std::chrono::duration_cast<std::chrono::nanoseconds>(deadline - nowPoint)};
-        }
-        else
-        {
-            return deadline - nowPoint;
-        }
+        return deadline - nowPoint;
     }
 
     void invalidateAndWait(std::unique_lock<std::mutex>& lock,
@@ -262,7 +224,7 @@ private:
         }
     }
 
-    void enqueueLocked(TimeRequest& request, Slot& slot, const TimePoint& deadline)
+    void enqueueLocked(TimeRequest& request, Slot& slot, const util::chrono::Delay& deadline)
     {
         if (_queue.size() >= _maxArmed)
         {
@@ -278,7 +240,7 @@ private:
 
     void armInternal(TimeRequest& request, util::chrono::Delay delay)
     {
-        const TimePoint deadline = addDelay(now(), delay);
+        const util::chrono::Delay deadline = now() + delay;
         std::lock_guard lock(_mutex);
         enqueueLocked(request, _slots[&request], deadline);
     }
@@ -287,7 +249,7 @@ private:
     {
         request.dispatch();
 
-        const TimePoint nextDeadline = addDelay(now(), request.delay());
+        const util::chrono::Delay nextDeadline = now() + request.delay();
 
         std::lock_guard lock(_mutex);
         auto& slot = _slots[&request];

@@ -22,7 +22,7 @@ namespace tools::design::time
 TimeManagerByTimer::TimeManagerByTimer(os::timer::ITimer& timer, std::size_t maxArmed) :
     TimeManagerBase(maxArmed),
     _timer(timer),
-    _midIncrement(std::chrono::nanoseconds{0})
+    _midIncrement(util::chrono::Delay::zero())
 {
     refreshMidIncrement();
     _timer.addListener(*this);
@@ -53,42 +53,30 @@ TimeManagerByTimer::~TimeManagerByTimer()
 
 void TimeManagerByTimer::refreshMidIncrement()
 {
-    _midIncrement = util::chrono::Delay{_timer.period().toNanoseconds() / 2};
+    _midIncrement = _timer.period() / 2;
 }
 
-util::chrono::Date TimeManagerByTimer::getDate() const
+util::chrono::Delay TimeManagerByTimer::now() const
 {
-    const std::lock_guard lock(_dateMutex);
-    return _currentDate;
-}
-
-void TimeManagerByTimer::setDate(util::chrono::Date date)
-{
-    const std::lock_guard lock(_dateMutex);
-    _currentDate = date;
-    _dateCv.notify_all();
+    const std::lock_guard lock(_timeMutex);
+    return _currentTime;
 }
 
 void TimeManagerByTimer::sleep(util::chrono::Delay delay)
 {
-    std::unique_lock lock(_dateMutex);
-    const auto deadline = _currentDate + delay;
-    _dateCv.wait(lock, [this, deadline]()
-                 { return _currentDate >= deadline; });
+    std::unique_lock lock(_timeMutex);
+    const auto deadline = _currentTime + delay;
+    _timeCv.wait(lock, [this, deadline]()
+                 { return _currentTime >= deadline; });
 }
 
-util::chrono::Date TimeManagerByTimer::now() const
+util::chrono::Delay TimeManagerByTimer::dueThreshold() const
 {
-    return getDate();
-}
-
-util::chrono::Date TimeManagerByTimer::dueThreshold() const
-{
-    return getDate() + _midIncrement;
+    return now() + _midIncrement;
 }
 
 void TimeManagerByTimer::waitForDeadline(std::unique_lock<std::mutex>& lock,
-                                         const util::chrono::Date& deadline)
+                                         const util::chrono::Delay& deadline)
 {
     _cv.wait(lock, [this, &deadline]()
              { return isQuitting() || dueThreshold() >= deadline; });
@@ -97,9 +85,9 @@ void TimeManagerByTimer::waitForDeadline(std::unique_lock<std::mutex>& lock,
 void TimeManagerByTimer::onTick(util::chrono::Delay elapsed)
 {
     {
-        const std::lock_guard lock(_dateMutex);
-        _currentDate += elapsed;
-        _dateCv.notify_all();
+        const std::lock_guard lock(_timeMutex);
+        _currentTime += elapsed;
+        _timeCv.notify_all();
     }
     notifyScheduleChanged();
 }

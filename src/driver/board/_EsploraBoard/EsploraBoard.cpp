@@ -16,6 +16,7 @@
 #include "tools/design/config/ResolvePlatform.hpp"
 #include "tools/design/factory/Obtain.hpp"
 #include "tools/design/factory/Register.hpp"
+#include "tools/design/time/ITimeManager.hpp"
 #include "util/chrono/Delay.hpp"
 #include "util/json/Json.hpp"
 #include "util/logger/Logger.hpp"
@@ -228,7 +229,7 @@ void EsploraBoard::hidPumpLoop()
                          _hid->lastLibusbErrorName());
             break;
         }
-        os::thread::Thread::sleep_for(10_ms);
+        tools::design::time::sleepFor(10_ms);
     }
     _hidPumpRunning.store(false, memory_order_relaxed);
 }
